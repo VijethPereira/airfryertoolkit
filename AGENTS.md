@@ -115,7 +115,6 @@ re-read), `.dev.vars`, `.agents/`.
 | `imagetoolkit/` | snapimagetools.com | GitHub `imagetoolkit`, **main** | `git push`, then `npm run deploy` (check + build + wrangler + IndexNow) |
 | `quickmeasuretool/` | quickmeasuretool.com | GitHub `quickmeasuretool`, **master** | `git push`, then `npm run deploy` (build + wrangler + IndexNow) |
 | `portfolio/` | vijeth-portfolio.pages.dev | GitHub `portfolio`, **master** | `git push`, then `npm run deploy` (Cloudflare Pages) |
-| `Finance tracker dashboard/` | finance-tracker-1n0.pages.dev | **not a git repo** | `npm run build` + `npx wrangler pages deploy dist --project-name finance-tracker --branch main` |
 | `microtool-template/` | none (starter) | GitHub `microtool-template`, main | never deployed |
 
 The three tool sites (airfryertoolkit, imagetoolkit, quickmeasuretool) are a **sister-site
