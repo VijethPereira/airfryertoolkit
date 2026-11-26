@@ -125,13 +125,13 @@ const eurostatQuery = (geo: string) =>
  */
 export const TARIFFS: Record<TariffId, Tariff> = {
   uk: {
-    id: 'uk', currency: 'GBP', perKwh: 0.2632, standingChargePerDay: 0.5483, period: '2026-10-01/2026-12-31', validUntil: '2026-12-31',
-    sourceName: 'Ofgem', source: 'https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-october-and-31-december-2026',
-    vatRemoved: { from: '2026-10-01', to: '2027-03-31' }, checked: '2026-11-04',
+    id: 'uk', currency: 'GBP', perKwh: 0.3269, standingChargePerDay: 0.5477, period: '2027-01-01/2027-03-31', validUntil: '2027-03-31',
+    sourceName: 'Ofgem', source: 'https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027',
+    vatRemoved: { from: '2026-10-01', to: '2027-06-30' }, checked: '2026-11-25',
   },
   us: {
-    id: 'us', currency: 'USD', perKwh: 0.1816, period: '2026-08', validUntil: '2026-12-31',
-    sourceName: 'EIA', source: 'https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_3', checked: '2026-11-04',
+    id: 'us', currency: 'USD', perKwh: 0.1817, period: '2026-09', validUntil: '2027-03-31',
+    sourceName: 'EIA', source: 'https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_3', checked: '2026-11-25',
   },
   es: { id: 'es', currency: 'EUR', perKwh: 0.2509, period: '2026-S1', validUntil: '2027-05-31', sourceName: 'Eurostat', source: EUROSTAT, query: eurostatQuery('ES'), checked: '2026-11-04' },
   pt: { id: 'pt', currency: 'EUR', perKwh: 0.2367, period: '2026-S1', validUntil: '2027-05-31', sourceName: 'Eurostat', source: EUROSTAT, query: eurostatQuery('PT'), checked: '2026-11-04' },

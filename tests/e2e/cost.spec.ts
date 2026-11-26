@@ -127,8 +127,8 @@ test.describe('cost model data (src/data/energy.ts)', () => {
       expect(t.perKwh, t.id).toBeLessThan(1);
       if (t.sourceName === 'Eurostat') expect(t.query, t.id).toMatch(/^https:\/\/ec\.europa\.eu\/eurostat\/api\/.*nrg_pc_204/);
     }
-    expect(TARIFFS.uk.standingChargePerDay).toBe(0.5483);
-    expect(TARIFFS.uk.vatRemoved).toEqual({ from: '2026-10-01', to: '2027-03-31' });
+    expect(TARIFFS.uk.standingChargePerDay).toBe(0.5477);
+    expect(TARIFFS.uk.vatRemoved).toEqual({ from: '2026-10-01', to: '2027-06-30' });
     // Fails once any default has expired: refresh the number, its period and validUntil.
     expect(expiredTariffs(today).map((t) => `${t.id} (valid until ${t.validUntil})`)).toEqual([]);
   });
@@ -169,7 +169,8 @@ test.describe('cost math, checked by hand (3 cases per locale, default tariff)',
   const EXPECTED: Record<LocaleCode, [number, number][]> = {
     // Air fryer costs of cases 0 and 1 moved with the preheat default (2026-11-09, row 15): en 5.5 → 5.8, 8.9 → 9.1;
     // es 5.3 → 5.5, 8.5 → 8.7; pt 5.0 → 5.2, 8.0 → 8.2; fr 5.2 → 5.4, 8.4 → 8.6; de 7.6 → 7.9, 12.2 → 12.5. Ovens unchanged.
-    en: [[5.8, 20.6], [9.1, 23.5], [12.2, 28.3]],
+    // UK cap Jan–Mar 2027 (26.32p → 32.69p, 2026-11-25): en 5.8 → 7.2, 20.6 → 25.6, 9.1 → 11.3, 23.5 → 29.2, 12.2 → 15.2, 28.3 → 35.2.
+    en: [[7.2, 25.6], [11.3, 29.2], [15.2, 35.2]],
     es: [[5.5, 19.6], [8.7, 22.4], [11.7, 27.0]],
     pt: [[5.2, 18.5], [8.2, 21.1], [11.0, 25.5]],
     fr: [[5.4, 19.5], [8.6, 22.2], [11.6, 26.7]],
@@ -294,13 +295,13 @@ test.describe('the page', () => {
     test.use({ timezoneId: 'Europe/London' });
     test('UK in the server HTML and in a UK browser; the toggle switches to US', async ({ page }) => {
       const res = await page.request.get(COST_PATH);
-      expect(await res.text()).toContain('value="26.32"');
+      expect(await res.text()).toContain('value="32.69"');
       await page.goto(COST_PATH);
-      await expect(page.locator('#afc-tariff')).toHaveValue('26.32');
+      await expect(page.locator('#afc-tariff')).toHaveValue('32.69');
       // Air fryer preheat comes from the Cosori charts (4 min at 375°F; was a flat 3): 5.5p → 5.8p.
-    await expect(page.locator('#afc-af-cost')).toHaveText('5.8p');
+    await expect(page.locator('#afc-af-cost')).toHaveText('7.2p'); // 5.8p at the Oct–Dec 2026 cap
       await page.locator('#afc-region-us').click();
-      await expect(page.locator('#afc-tariff')).toHaveValue('18.16');
+      await expect(page.locator('#afc-tariff')).toHaveValue('18.17');
       await expect(page.locator('#afc-af-cost')).toHaveText('4.0¢'); // was 3.8¢
       await expect(page).toHaveURL(/region=us/);
     });
@@ -311,10 +312,10 @@ test.describe('the page', () => {
     test('starts on the US tariff; ?region=uk and ?tariff= override it', async ({ page }) => {
       expect(US_TIME_ZONES).toContain('America/Chicago');
       await page.goto(COST_PATH);
-      await expect(page.locator('#afc-tariff')).toHaveValue('18.16');
+      await expect(page.locator('#afc-tariff')).toHaveValue('18.17');
       await expect(page.locator('#afc-region-us')).toHaveClass(/active/);
       await page.goto(`${COST_PATH}?region=uk`);
-      await expect(page.locator('#afc-tariff')).toHaveValue('26.32');
+      await expect(page.locator('#afc-tariff')).toHaveValue('32.69');
       await page.goto(`${COST_PATH}?tariff=0.25`);
       await expect(page.locator('#afc-tariff')).toHaveValue('25.00');
       await expect(page.locator('#afc-tariff-note')).toHaveText(getDictionary('en').cost.tariffCustom);
@@ -325,14 +326,14 @@ test.describe('the page', () => {
     await page.goto(COST_PATH);
     await page.locator('#afc-time').fill('40');
     await page.locator('#afc-style-oven').click();
-    await expect(page.locator('#afc-af-cost')).toHaveText('9.1p'); // was 8.9p with the flat 3-minute preheat
-    await expect(page.locator('#afc-ov-cost')).toHaveText('23.5p');
+    await expect(page.locator('#afc-af-cost')).toHaveText('11.3p'); // 9.1p at the Oct–Dec 2026 cap (8.9p with the flat 3-minute preheat)
+    await expect(page.locator('#afc-ov-cost')).toHaveText('29.2p');
     const shared = page.url();
     expect(shared).toMatch(/t=40/);
     expect(shared).toMatch(/style=oven/);
     await page.goto(shared);
     await expect(page.locator('#afc-time')).toHaveValue('40');
-    await expect(page.locator('#afc-ov-cost')).toHaveText('23.5p');
+    await expect(page.locator('#afc-ov-cost')).toHaveText('29.2p');
     await page.locator('#afc-time').fill('0');
     await expect(page.locator('#afc-af-cost')).toHaveText('—');
   });
