@@ -106,7 +106,9 @@ const jsonLd = {
           and message you submit are sent directly to us by email via Cloudflare's infrastructure
           and are not stored in a database. We use Cloudflare Turnstile to verify submissions are
           not automated; Turnstile does not use cookies to track you across sites. We retain
-          contact messages only as long as necessary to respond.
+          contact messages only as long as necessary to respond. To prevent abuse, your IP address
+          (or its network prefix) and a submission count are kept for one hour after you submit, then
+          deleted automatically.
         </p>
 
         <h2>6. Third-Party Services</h2>

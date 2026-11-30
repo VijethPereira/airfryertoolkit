@@ -4,7 +4,7 @@ import { defineConfig } from '@playwright/test';
 // public/_redirects). `npm run test:urls` builds first; dist/ must be current.
 export default defineConfig({
   testDir: './tests/e2e',
-  testMatch: ['urls.spec.ts', 'crawl.spec.ts'],
+  testMatch: ['urls.spec.ts', 'crawl.spec.ts', 'contact-api.spec.ts'],
   reporter: 'list',
   use: {
     baseURL: 'http://127.0.0.1:8788',
