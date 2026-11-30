@@ -215,8 +215,8 @@ runs, not agents.
 
 - The path contains a space: always quote `"D:\Part time\SaaS\..."` (Git Bash:
   `"/d/Part time/SaaS/..."`).
-- **`git` says "dubious ownership"** in `quickmeasuretool` / `portfolio` because the folders were
-  moved from `D:\SaaS`. The owner fixes this once, by running
+- **`git` "dubious ownership"** in `quickmeasuretool` / `portfolio` is already fixed: both are in the
+  global `safe.directory` list. If another project ever shows it, the owner runs
   `git config --global --add safe.directory "D:/Part time/SaaS/<project>"`. For a read-only check
   you can use `git -c safe.directory="*" ...`.
 - Stopping `wrangler dev` leaves `workerd.exe` and wrangler `node` processes alive. They lock
