@@ -113,7 +113,7 @@ re-read), `.dev.vars`, `.agents/`.
 |---|---|---|---|
 | `airfryertoolkit/` | airfryertoolkit.com | GitHub `airfryertoolkit`, **main** | `git push` → Cloudflare Workers Builds auto-deploys → `npm run indexnow` |
 | `imagetoolkit/` | snapimagetools.com | GitHub `imagetoolkit`, **main** | `git push`, then `npm run deploy` (check + build + wrangler + IndexNow) |
-| `quickmeasuretool/` | quickmeasuretool.com | GitHub `quickmeasuretool`, **master** | `git push`, then `npm run deploy` (build + wrangler + IndexNow) |
+| `quickmeasuretool/` | quickmeasuretool.com | GitHub `quickmeasuretool`, **master** | `git push` → Cloudflare Workers Builds auto-deploys → `npm run indexnow` |
 | `portfolio/` | vijeth-portfolio.pages.dev | GitHub `portfolio`, **master** | `git push`, then `npm run deploy` (Cloudflare Pages) |
 | `microtool-template/` | none (starter) | GitHub `microtool-template`, main | never deployed |
 
