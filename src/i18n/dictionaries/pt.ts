@@ -145,7 +145,7 @@ const pt: Dictionary = {
     },
   },
   home: {
-    metaTitle: 'Conversor de forno para air fryer',
+    metaTitle: 'Calculadoras para air fryer: forno, °C, pré-aquecimento e custo',
     metaDescription:
       'Conversor gratuito de forno para air fryer. Converta temperatura e tempo de forno para os ajustes da air fryer por tipo de alimento e cesto vs. tipo forno — sem a regra fixa de 25° e sem cadastro.',
     metaKeywords:

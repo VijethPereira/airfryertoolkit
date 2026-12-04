@@ -145,7 +145,7 @@ const es: Dictionary = {
     },
   },
   home: {
-    metaTitle: 'Conversor de horno a freidora de aire',
+    metaTitle: 'Calculadoras para freidora de aire: horno, °C, precalentado y coste',
     metaDescription:
       'Conversor gratuito de horno a freidora de aire. Convierte temperatura y tiempo de horno a los ajustes de la freidora de aire según el tipo de alimento y si es de cesta o tipo horno — sin la regla plana de 25° ni registro.',
     metaKeywords:

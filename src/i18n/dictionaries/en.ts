@@ -145,7 +145,7 @@ const en: Dictionary = {
     },
   },
   home: {
-    metaTitle: 'Oven to Air Fryer Converter',
+    metaTitle: 'Air Fryer Calculators: Oven Conversion, °C, Preheat and Cost',
     metaDescription:
       'Free oven to air fryer converter. Convert oven temperature and time to air fryer settings by food type and basket vs. oven-style — no flat 25° guesswork, no sign-up.',
     metaKeywords:

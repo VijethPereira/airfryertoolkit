@@ -145,7 +145,7 @@ const fr: Dictionary = {
     },
   },
   home: {
-    metaTitle: 'Convertisseur four vers friteuse à air',
+    metaTitle: 'Calculateurs pour friteuse à air : four, °C, préchauffage et coût',
     metaDescription:
       'Convertisseur gratuit four vers friteuse à air. Convertissez la température et le temps de cuisson du four en réglages de friteuse à air selon le type d’aliment et panier vs. type four — sans règle fixe de 25°, sans inscription.',
     metaKeywords:

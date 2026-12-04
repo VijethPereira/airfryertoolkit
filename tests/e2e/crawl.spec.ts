@@ -105,6 +105,28 @@ test('FAQ answers are in the server-rendered HTML, word for word as in the FAQPa
   expect(failures).toEqual([]);
 });
 
+test('every sitemap page has its own <title> and meta description: no two pages share either', async ({ request }) => {
+  test.setTimeout(180_000);
+  const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim();
+  const titles = new Map<string, string[]>();
+  const descriptions = new Map<string, string[]>();
+  const failures: string[] = [];
+  const paths = await sitemapPaths(request);
+  for (const path of paths) {
+    const body = (await html(request, path)) ?? '';
+    const title = decode(body.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '');
+    const description = decode(body.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '');
+    if (!title) failures.push(`${path}: no <title>`);
+    if (!description) failures.push(`${path}: no meta description`);
+    titles.set(title, [...(titles.get(title) ?? []), path]);
+    descriptions.set(description, [...(descriptions.get(description) ?? []), path]);
+  }
+  for (const [t, ps] of titles) if (t && ps.length > 1) failures.push(`title "${t}" on ${ps.join(', ')}`);
+  for (const [d, ps] of descriptions) if (d && ps.length > 1) failures.push(`description "${d.slice(0, 60)}…" on ${ps.join(', ')}`);
+  expect(paths.length).toBeGreaterThan(300);
+  expect(failures).toEqual([]);
+});
+
 test('every translated page below the homepage carries a BreadcrumbList with absolute apex URLs', async ({ request }) => {
   test.setTimeout(180_000);
   const failures: string[] = [];

@@ -145,7 +145,7 @@ const de: Dictionary = {
     },
   },
   home: {
-    metaTitle: 'Ofen-zu-Heißluftfritteuse-Umrechner',
+    metaTitle: 'Umrechner für die Heißluftfritteuse: Ofen, °C, Vorheizen und Kosten',
     metaDescription:
       'Kostenloser Ofen-zu-Heißluftfritteuse-Umrechner. Rechne Ofentemperatur und -zeit in Heißluftfritteusen-Einstellungen um — nach Lebensmittelart und Korb- oder Ofentyp, ohne pauschale 25°-Regel, ohne Anmeldung.',
     metaKeywords:
