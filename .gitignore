@@ -22,3 +22,10 @@ manuals/
 test-results/
 playwright-report/
 blob-report/
+
+# Secrets and personal settings (security audit 2026-12-06): every .env / .dev.vars variant
+.env.*
+!.env.example
+.dev.vars.*
+.claude/settings.local.json
+scratch/
