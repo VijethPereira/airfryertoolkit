@@ -97,3 +97,15 @@ test.describe('live http → https apex', () => {
     });
   }
 });
+
+// public/_redirects turns "/x/" into "/x" (308). A doubled leading slash must never turn that
+// into a protocol-relative "//host" Location that sends visitors to another site. Ported from
+// imagetoolkit (security audit 2026-12-06: the lead was ruled out; this keeps it covered).
+test('the slash redirect never leaves this site', async ({ request }, testInfo) => {
+  const origin = new URL(String(testInfo.project.use.baseURL)).origin;
+  for (const path of ['//evil.example/', '///evil.example/', '/%2Fevil.example/', '/%5Cevil.example/', '//evil.example/a/']) {
+    const res = await request.get(origin + path, { maxRedirects: 0 });
+    const to = res.headers()['location'];
+    if (to) expect(new URL(to, origin + '/').origin, path + ' -> ' + to).toBe(origin);
+  }
+});

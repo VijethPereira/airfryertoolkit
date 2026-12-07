@@ -35,7 +35,8 @@ const fullTitle = title ? `${title} | ${siteConfig.siteName}` : siteConfig.siteN
 const metaDesc = description ?? siteConfig.tagline;
 const canonicalUrl = canonical ?? `${siteConfig.domain}/`;
 const ogImg = ogImage ?? `${siteConfig.domain}/og-image.png`;
-const jsonLdStr = jsonLd ? JSON.stringify(jsonLd) : null;
+// "<" escaped so no string in the data can close the <script> element early.
+const jsonLdStr = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
 // Every translated page below the homepage, and English-only pages that pass breadcrumbSlug, get a BreadcrumbList derived from the slug.
 const crumbSlug = translatedSlug ?? breadcrumbSlug;
 const breadcrumbs = crumbSlug !== undefined ? breadcrumbJsonLd(locale, crumbSlug) : null;
@@ -107,7 +108,7 @@ const breadcrumbs = crumbSlug !== undefined ? breadcrumbJsonLd(locale, crumbSlug
 
     <!-- JSON-LD structured data -->
     {jsonLdStr && <script is:inline type="application/ld+json" set:html={jsonLdStr} />}
-    {breadcrumbs && <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbs)} />}
+    {breadcrumbs && <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbs).replace(/</g, '\\u003c')} />}
 
     <!-- Google Analytics -->
     {siteConfig.gaId && (

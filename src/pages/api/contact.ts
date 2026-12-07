@@ -10,6 +10,10 @@ const MAX_PER_HOUR = 5;
 const MAX_BODY_BYTES = 32 * 1024;
 // An oversized body is read to its end and thrown away up to here, then cut off.
 const MAX_DRAIN_BYTES = 1024 * 1024;
+// Must match data-action on the widget in src/pages/contact.astro.
+const TURNSTILE_ACTION = 'turnstile-spin-v1';
+// RATE_KV is shared with quickmeasuretool, so every key carries this site's prefix.
+const KV_PREFIX = 'afk:';
 
 // One plain address only: no list separators, quotes or brackets that could add Reply-To recipients.
 const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:".]{2,}$/;
@@ -62,7 +66,8 @@ export const POST: APIRoute = async ({ request }) => {
       body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: turnstileToken, remoteip: ip }),
       signal: AbortSignal.timeout(5000),
     });
-    verified = ((await res.json()) as { success?: boolean }).success === true;
+    const outcome = (await res.json()) as { success?: boolean; hostname?: string; action?: string };
+    verified = turnstileOk(outcome, env.TURNSTILE_SECRET, new URL(request.url).hostname);
   } catch {
     return json({ error: 'CAPTCHA check unavailable. Please retry.' }, 502);
   }
@@ -71,7 +76,7 @@ export const POST: APIRoute = async ({ request }) => {
   // Hourly limit, counted only for verified visitors so junk can't use up the daily KV writes.
   // Skipped when KV is unbound or down: Turnstile still applies.
   if (env.RATE_KV) {
-    const key = `rl:${client}`;
+    const key = `${KV_PREFIX}rl:${client}`;
     try {
       const count = parseInt((await env.RATE_KV.get(key)) ?? '0', 10);
       if (count >= MAX_PER_HOUR) return json({ error: 'Too many requests. Try again later.' }, 429);
@@ -97,6 +102,20 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: 'Delivery failed' }, 502);
   }
 };
+
+// Turnstile must have been solved on this site's own page for this form: a token minted on
+// another hostname, or for another widget action, is refused. Cloudflare's always-pass test
+// secrets (1x/2x/3x000...AA) report a placeholder hostname, so those skip the two checks.
+const TURNSTILE_TEST_SECRET = /^[123]x0{33}AA$/;
+function turnstileOk(
+  outcome: { success?: boolean; hostname?: string; action?: string },
+  secret: string,
+  hostname: string,
+): boolean {
+  if (outcome.success !== true) return false;
+  if (TURNSTILE_TEST_SECRET.test(secret)) return true;
+  return outcome.hostname === hostname && outcome.action === TURNSTILE_ACTION;
+}
 
 // Rate-limit key. One IPv6 customer usually controls a whole /64, so those count as one client.
 function clientKey(ip: string): string {

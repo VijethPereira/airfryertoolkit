@@ -1,7 +1,9 @@
 name = "airfryertoolkit"
 compatibility_date = "2025-01-01"
 compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
-workers_dev = true
+# Serve only on airfryertoolkit.com, like the sister sites: no *.workers.dev copy of the site
+# and its contact API (security audit 2026-12-06).
+workers_dev = false
 
 [assets]
 directory = "./dist/client"
