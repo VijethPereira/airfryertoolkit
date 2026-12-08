@@ -192,6 +192,28 @@ site's accent.
 - If an action is blocked (by a permission prompt, the classifier or a missing login), say
   exactly which command was blocked and why. Don't claim it ran.
 
+## 5a. Security review of every change (owner's standing rule, 2026-12-08)
+
+- **Before you report a change as done**, review your own diff for security when it touches any
+  of these: sign-in, sessions or cookies; forms, the contact form, Turnstile or CAPTCHA; API
+  routes, server actions, route handlers or middleware; uploads or storage; database migrations,
+  RLS policies, grants or `SECURITY DEFINER` functions; response headers, CSP or HSTS; secrets,
+  env handling, bindings, `wrangler` or framework config; redirects and `next`/return URLs.
+- Use the **security-audit skill in guidance mode** (a focused review of the diff, not the full
+  six-phase audit). Models without Claude skills read
+  `C:\Users\Vijju\.claude\skills\security-audit\SKILL.md` and follow it.
+- Ask of every changed boundary: who can call this, what can they send, what stops them, and
+  what does the new code read or write on their behalf. Check the failure paths too.
+- Report it in your summary as one line, for example
+  `Security review: contact API + Turnstile check, no issues` or the issues found and fixed.
+  Fix real issues before you report done. If a fix is out of scope, say so plainly.
+- Claude Code also runs a Stop hook (`~/.claude/hooks/security-review-reminder.mjs`) that asks
+  for this review once per new set of sensitive changes. Do the review it asks for. Don't
+  disable or work around it.
+- A **full audit** of every project runs on a monthly schedule (scheduled task
+  `monthly-security-audit`). Its reports go to `C:\Users\Vijju\security-audit-skill\`. Fixes from
+  it still follow §2: nothing is committed or deployed without the owner.
+
 ## 6. Browser, accounts and tools
 
 - When a task needs a website (Cloudflare dashboard, Google Search Console, AdSense, Bing
