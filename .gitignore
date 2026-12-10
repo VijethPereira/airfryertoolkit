@@ -29,3 +29,5 @@ blob-report/
 .dev.vars.*
 .claude/settings.local.json
 scratch/
+# Skills are installed globally (workspace AGENTS.md §6), never per project.
+.claude/skills/
