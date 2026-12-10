@@ -6,34 +6,10 @@
 **What:** airfryertoolkit.com is a set of niche air-fryer conversion calculators. The engine is the
 product: food-type multipliers, basket vs oven-style airflow, a model max-temp ceiling (time is
 added back when the temperature is clamped), and °F/°C/gas mark.
-**Stack:** Astro 6 with `output: 'server'` and prerendered pages, `@astrojs/cloudflare`, a
+**Stack:** Astro 7 with `output: 'server'` and prerendered pages, `@astrojs/cloudflare`, a
 Cloudflare Worker with static assets, Tailwind CSS 4.
 **Locales:** en (root, unprefixed), es, pt, fr, de, set by `i18n` in `astro.config.mjs`.
 **Branch:** `main`.
-
-> **Do this first, before any other work: upgrade to Astro 7** (owner's request, 2026-12-08).
->
-> Why: `npm audit` still shows astro 6.4.8 (critical, AVIF image RCE), sharp (high) and
-> esbuild (low). Their fixes need the Astro 7 major upgrade.
->
-> 1. Copy what the sister sites already did:
->    - quickmeasuretool commit `c196a35` (Astro 7, `@astrojs/cloudflare` 14, a small
->      `astro.config.mjs` change);
->    - imagetoolkit commit `c3d17ce` (also vite 8, plus `sharp`/`esbuild` overrides in
->      `package.json`).
->
->    Read both diffs with `git -C ../<site> show <commit>`, then upgrade `astro`,
->    `@astrojs/cloudflare`, `vite` and `wrangler` to the versions those sites use now. Keep
->    `tailwindcss` and `@tailwindcss/vite` at 4.3.0. Drop the "pin vite ^7.3.2" workaround only
->    if the build passes on vite 8.
-> 2. Read the Astro 7 upgrade guide (astro-docs MCP) for breaking changes that touch this site:
->    i18n routing, `output: 'server'` plus prerender, image service, content collections.
-> 3. Run the full gate below. Every count must match or beat the last run (e2e 704 passed,
->    1 skipped; test:urls 28 passed; check 0 errors). Also run `npm audit`; the target is
->    0 critical and 0 high.
-> 4. Commit as one change, and do not push or deploy until the owner asks (common §2).
->    Then remove this block from `_agent-docs/airfryertoolkit.md`, re-run `sync.mjs`, and
->    continue with the task you were given.
 
 ## Read first, every session
 1. `competitor-analysis.md` (local only): **Section 0** (build guide and non-negotiables),
@@ -142,7 +118,7 @@ re-read), `.dev.vars`, `.agents/`.
 | `microtool-template/` | none (starter) | GitHub `microtool-template`, main | never deployed |
 
 The three tool sites (airfryertoolkit, imagetoolkit, quickmeasuretool) are a **sister-site
-family**: same stack (Astro 6 + Tailwind CSS 4 + `@astrojs/cloudflare`), cross-linked in footer,
+family**: same stack (Astro 7 + Tailwind CSS 4 + `@astrojs/cloudflare`), cross-linked in footer,
 about and contact pages. Shared boilerplate (contact form, about, footer sister links, SEO/JSON-LD
 pattern) is kept in sync. When you change one of those shared pieces, check the other two and
 match them. Tool logic and design stay distinct per site. Accent colors: airfryertoolkit uses
@@ -274,8 +250,10 @@ runs, not agents.
   The build still succeeded, so rerun only the step after it.
 - Memory is tight. Claude Code may kill an idle dev server or test run with a "low memory" note.
   Don't restart it on your own; report it. Run one Playwright suite at a time.
-- Astro 6 + `@tailwindcss/vite`: pin `"vite": "^7.3.2"` (and `tailwindcss` /
-  `@tailwindcss/vite` `4.3.0`) or npm pulls vite 8 and the build breaks.
+- The tool sites run Astro 7 on vite 8; keep `tailwindcss` / `@tailwindcss/vite` at `4.3.0`. Astro 7
+  needs `compressHTML: true` (or explicit `{" "}`) to keep spaces between inline elements, and its
+  compiler fails the build on unbalanced tags the old one ignored. The template is still on Astro 6
+  with the `"vite": "^7.3.2"` pin until its own upgrade lands.
 - `npx wrangler types` crashes on this machine. Bindings are declared by hand in `env.d.ts`.
 
 ## 8. Content and SEO rules shared by the tool sites
