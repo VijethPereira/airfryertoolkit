@@ -8,7 +8,7 @@
  * /model-max-temp is still English-only.
  */
 import { MODELS, type BrandKey, type FryerModel, type Market, type ModelType } from '../data/models';
-import { DIAL_STEP, computeAirFryerSetting, convertTempUnit, modelCeiling, type FoodKey, type FryerStyle } from './converter';
+import { DIAL_STEP, computeAirFryerSetting, convertTempUnit, fToC, fToCDial, fToCDialFloor, modelCeiling, type FoodKey, type FryerStyle } from './converter';
 import { PRESETS, type FoodPreset, type PresetSlug } from '../data/presets';
 import { fillPlaceholders } from './temp-landings';
 import type { BrandsDictionary } from '../i18n/dictionaries/brands/en';
@@ -78,8 +78,10 @@ export function modelCapacity(m: FryerModel): { qt: number; L: number; stated: '
 }
 
 /** °C for display: exact for °C sources (200), rounded to 5 like the converter for °F sources. */
-export const modelMaxC = (m: FryerModel) => (m.tempUnit === 'C' ? Math.round(((m.maxF - 32) * 5) / 9) : convertTempUnit(m.maxF, 'F'));
-export const modelMinC = (m: FryerModel) => (m.minF === null ? null : m.tempUnit === 'C' ? Math.round(((m.minF - 32) * 5) / 9) : convertTempUnit(m.minF, 'F'));
+// For °F sources the maximum is the highest 5°C step at or below it (400°F -> 200°C, not 205°C), the
+// same limit the converter caps its °C result at; the minimum is rounded to 5 like the converter.
+export const modelMaxC = (m: FryerModel) => (m.tempUnit === 'C' ? fToC(m.maxF) : fToCDialFloor(m.maxF));
+export const modelMinC = (m: FryerModel) => (m.minF === null ? null : m.tempUnit === 'C' ? fToC(m.minF) : fToCDial(m.minF));
 /** "200°C / 392°F" for a °C source, "450°F / 230°C" for a °F source: the source's unit first (or °C first when asked). */
 export function formatMax(m: FryerModel, cFirst = false): string {
   const f = `${Math.round(m.maxF)}°F`;
@@ -120,7 +122,7 @@ export function brandValues(brand: BrandKey): Record<string, string> {
     N_MODELS: String(models.length),
     MAX_HI: String(Math.round(Math.max(...maxes))),
     MAX_LO: String(Math.round(Math.min(...maxes))),
-    MAX_HI_C: String(convertTempUnit(Math.max(...maxes), 'F')),
+    MAX_HI_C: String(Math.max(...models.map(modelMaxC))),
     BASKET_CEIL: String(styleCeiling('basket')),
     OVEN_CEIL: String(styleCeiling('oven')),
     F_MAX: String(Math.round(featured.maxF)),
@@ -161,7 +163,7 @@ export function brandValues(brand: BrandKey): Record<string, string> {
   const internalF = cfg.internal ? (PRESETS.find((p) => p.slug === cfg.internal) as FoodPreset).internalF : undefined;
   if (internalF !== undefined) {
     values.INT_F = String(internalF);
-    values.INT_C = String(Math.round(((internalF - 32) * 5) / 9));
+    values.INT_C = String(fToC(internalF));
   }
   for (const p of featured.programs ?? []) {
     const k = p.key.replace(/[A-Z]/g, (c) => `_${c}`).toUpperCase();

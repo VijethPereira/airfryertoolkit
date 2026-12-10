@@ -1,0 +1,36 @@
+---
+// /{es,pt,fr,de}/preheat: same body, picker and per-model table as the English route, with each locale's copy (EU models first, °C first).
+export const prerender = false;
+import { isPrefixedLocale } from '../../i18n/locales';
+import Layout from '../../layouts/Layout.astro';
+import SiteNav from '../../components/SiteNav.astro';
+import Footer from '../../components/Footer.astro';
+import PreheatBody from '../../components/PreheatBody.astro';
+import PreheatModelsTable from '../../components/PreheatModelsTable.astro';
+import { getDictionary } from '../../i18n/dictionaries';
+import { localizedUrl } from '../../i18n/utils';
+import { PREHEAT_PATH } from '../../lib/preheat';
+import { preheatJsonLd } from '../../lib/preheat-jsonld';
+
+const locale = Astro.params.locale;
+// Rendered on request, so the route also matches /en/… or /anything/…: only the prefixed locales are pages.
+// A bodyless 404 makes Astro serve the site's 404 page (a rewrite to the prerendered /404 fails in the worker).
+if (!isPrefixedLocale(locale)) return new Response(null, { status: 404 });
+const dict = getDictionary(locale).preheat;
+---
+
+<Layout
+  title={dict.metaTitle}
+  description={dict.metaDescription}
+  canonical={localizedUrl(locale, PREHEAT_PATH)}
+  keywords={dict.metaKeywords}
+  jsonLd={preheatJsonLd(locale)}
+  locale={locale}
+  translatedSlug={PREHEAT_PATH}
+>
+  <SiteNav currentPath={PREHEAT_PATH} locale={locale} translatedSlug={PREHEAT_PATH} />
+  <PreheatBody locale={locale}>
+    <PreheatModelsTable locale={locale} />
+  </PreheatBody>
+  <Footer locale={locale} />
+</Layout>

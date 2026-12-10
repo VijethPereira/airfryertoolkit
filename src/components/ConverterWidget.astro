@@ -177,7 +177,9 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
     type FryerStyle,
     type OvenMarkScale,
     type PackType,
+    switchTempInput,
     type TempUnit,
+    type TypedTemp,
   } from '../lib/converter';
   import { preheatForSetting } from '../lib/preheat';
   import type { Dictionary } from '../i18n/types';
@@ -295,7 +297,7 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
     outMain.textContent = ok ? `${state.unit === 'C' ? result.outC : result.outF}°${state.unit}` : '—';
     outAlt.textContent = ok ? `/ ${state.unit === 'C' ? result.outF : result.outC}°${state.unit === 'C' ? 'F' : 'C'}` : '/ —';
     outTime.textContent = okT ? String(result.outMinutes) : '—';
-    checkAt.textContent = okT ? String(result.checkAtMinutes) : '—';
+    checkAt.textContent = okT && result.checkAtMinutes !== null ? String(result.checkAtMinutes) : '—';
     const pre = preheatForSetting(result.outF, state.style);
     preheat.textContent = pre.kind === 'minutes' ? `${pre.minutes} ${dict.min}` : pre.kind === 'auto' ? dict.preheatAuto : '—';
     const mark = ovenMarkFor(result.outF, markScale);
@@ -319,7 +321,12 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
     flash(outTime);
   }
 
-  tempInput.addEventListener('input', render);
+  // The figure the user last typed, in its unit: switching back to that unit restores it exactly.
+  let typed: TypedTemp | null = { value: tempInput.value, unit: state.unit };
+  tempInput.addEventListener('input', () => {
+    typed = { value: tempInput.value, unit: state.unit };
+    render();
+  });
   timeInput.addEventListener('input', render);
   foodSelect.addEventListener('change', render);
   modelSelect?.addEventListener('change', () => {
@@ -330,8 +337,7 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
 
   unitFBtn.addEventListener('click', () => {
     if (state.unit === 'F') return;
-    const v = parseFloat(tempInput.value);
-    if (Number.isFinite(v)) tempInput.value = String(Math.round(((v * 9) / 5 + 32) / 5) * 5);
+    tempInput.value = switchTempInput(tempInput.value, 'C', typed);
     state.unit = 'F';
     unitFBtn.setAttribute('aria-pressed', 'true');
     unitCBtn.setAttribute('aria-pressed', 'false');
@@ -340,8 +346,7 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
 
   unitCBtn.addEventListener('click', () => {
     if (state.unit === 'C') return;
-    const v = parseFloat(tempInput.value);
-    if (Number.isFinite(v)) tempInput.value = String(Math.round(((v - 32) * 5) / 9 / 5) * 5);
+    tempInput.value = switchTempInput(tempInput.value, 'F', typed);
     state.unit = 'C';
     unitFBtn.setAttribute('aria-pressed', 'false');
     unitCBtn.setAttribute('aria-pressed', 'true');
@@ -384,6 +389,7 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
       unitCBtn.setAttribute('aria-pressed', String(detail.unit === 'C'));
     }
     if (detail.temp !== undefined && Number.isFinite(detail.temp)) tempInput.value = String(detail.temp);
+    if (detail.unit || detail.temp !== undefined) typed = { value: tempInput.value, unit: state.unit };
     render();
   });
 

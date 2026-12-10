@@ -1,0 +1,35 @@
+---
+// /{es,pt,fr,de} brand pages: same body and data as the English route, with each locale's copy (src/i18n/dictionaries/brands/{locale}.ts).
+export const prerender = true;
+import { PREFIXED_LOCALES, type PrefixedLocale } from '../../i18n/locales';
+import Layout from '../../layouts/Layout.astro';
+import SiteNav from '../../components/SiteNav.astro';
+import Footer from '../../components/Footer.astro';
+import BrandBody from '../../components/BrandBody.astro';
+import { getBrandsDictionary } from '../../i18n/dictionaries/brands';
+import { localizedUrl } from '../../i18n/utils';
+import { LIVE_BRANDS, fillBrand } from '../../lib/brands';
+import { brandJsonLd } from '../../lib/brand-jsonld';
+
+export function getStaticPaths() {
+  return PREFIXED_LOCALES.flatMap((locale) => LIVE_BRANDS.map((b) => ({ params: { locale, brand: b.path.slice(1) }, props: { locale, brand: b.key, path: b.path } })));
+}
+
+const { locale, brand, path } = Astro.props as { locale: PrefixedLocale; brand: (typeof LIVE_BRANDS)[number]['key']; path: string };
+const copy = getBrandsDictionary(locale).pages[brand]!;
+const fill = (text: string) => fillBrand(brand, text);
+---
+
+<Layout
+  title={fill(copy.metaTitle)}
+  description={fill(copy.metaDescription)}
+  canonical={localizedUrl(locale, path)}
+  keywords={copy.metaKeywords}
+  jsonLd={brandJsonLd(brand, locale)}
+  locale={locale}
+  translatedSlug={path}
+>
+  <SiteNav currentPath={path} locale={locale} translatedSlug={path} />
+  <BrandBody brand={brand} locale={locale} />
+  <Footer locale={locale} />
+</Layout>

@@ -11,7 +11,9 @@ import {
   CONVECTION_FOODS,
   computeAirFryerSetting,
   computeAirFryerSettingFromConvection,
+  cToF,
   convertTempUnit,
+  fToC,
   ovenMarkFor,
   type ConversionResult,
   type FoodKey,
@@ -83,7 +85,7 @@ export function tempLandingValues(landing: TempLanding, locale: LocaleCode = DEF
   return {
     OVEN_F: String(tempF),
     OVEN_C: String(convertTempUnit(tempF, 'F')),
-    OVEN_C_EXACT: String(Math.round(((tempF - 32) * 5) / 9)),
+    OVEN_C_EXACT: String(fToC(tempF)),
     OVEN_MARK: String(ovenMarkFor(tempF, scale) ?? '—'),
     AF_F: String(basket.outF),
     AF_C: String(basket.outC),
@@ -188,7 +190,7 @@ export function cTempLandingValues(landing: CTempLanding, locale: LocaleCode = D
   const exOvenFan = exFan('oven');
 
   // Gas mark for the conventional temperature
-  const ovenF = (tempC * 9) / 5 + 32;
+  const ovenF = cToF(tempC);
   const gasMark = ovenMarkFor(ovenF, scale);
 
   return {
@@ -205,14 +207,14 @@ export function cTempLandingValues(landing: CTempLanding, locale: LocaleCode = D
     OS_PCT: String(timeCutPercent(Math.round(ovenF), 'general', 'oven')),
     // Fan column
     FAN_C: String(fanC),
-    FAN_F: String(Math.round((fanC * 9) / 5 + 32)),
+    FAN_F: String(Math.round(cToF(fanC))),
     FAN_AF_C: String(basketFan.outC),
     FAN_AF_F: String(basketFan.outF),
     FAN_AF_MARK: String(ovenMarkFor(basketFan.outF!, scale) ?? '—'),
-    FAN_PCT: String(timeCutPercent(Math.round((fanC * 9) / 5 + 32), 'general', 'basket')),
+    FAN_PCT: String(timeCutPercent(Math.round(cToF(fanC)), 'general', 'basket')),
     FAN_OS_C: String(ovenFan.outC),
     FAN_OS_F: String(ovenFan.outF),
-    FAN_OS_PCT: String(timeCutPercent(Math.round((fanC * 9) / 5 + 32), 'general', 'oven')),
+    FAN_OS_PCT: String(timeCutPercent(Math.round(cToF(fanC)), 'general', 'oven')),
     // Shared constants used in prose: the fan offset (°C) and the frozen-pack time cut (%).
     FAN_OFFSET_C: String(FAN_OFFSET_C),
     FROZEN_PCT: String(FROZEN_TIME_CUT),
@@ -254,8 +256,8 @@ export interface CTempLandingRow {
 
 export function cTempLandingRows(tempC: number): CTempLandingRow[] {
   const fanC = tempC - FAN_OFFSET_C;
-  const ovenF = Math.round((tempC * 9) / 5 + 32);
-  const fanF = Math.round((fanC * 9) / 5 + 32);
+  const ovenF = Math.round(cToF(tempC));
+  const fanF = Math.round(cToF(fanC));
 
   const convCell = (food: FoodKey, style: FryerStyle) => {
     const r = computeAirFryerSetting({ ovenTemp: tempC, unit: 'C', ovenMinutes: TEMP_LANDING_MINUTES, food, style });

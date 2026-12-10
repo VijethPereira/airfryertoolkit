@@ -9,6 +9,7 @@
  * its °F equivalent unrounded (200°C -> 392°F), so the table can show it as the source does.
  * Unsourced models are left out.
  */
+import { cToF } from '../lib/converter';
 
 export type BrandKey = 'ninja' | 'cosori' | 'philips' | 'instant';
 export type ModelType = 'basket' | 'oven-style' | 'dual-zone' | 'toaster-oven';
@@ -58,7 +59,8 @@ export interface FryerModel {
   sourced: string;
 }
 
-const C = (c: number) => (c * 9) / 5 + 32;
+/** A °C-stated limit as its unrounded °F (200 -> 392). */
+const C = cToF;
 const COSORI = 'https://cosori.com/cdn/shop/files/';
 const INSTANT = 'https://p.widencdn.net/';
 const NINJA = 'https://support.sharkninja.com/article/';

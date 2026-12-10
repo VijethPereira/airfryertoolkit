@@ -6,7 +6,7 @@ import { MODELS, type FryerModel } from '../data/models';
 import { MODEL_PREHEAT, PREHEAT_CHARTS, type ModelPreheat, type PreheatChart } from '../data/preheat';
 import type { PreheatCopy } from '../i18n/types';
 import type { PreheatModelCopy } from '../i18n/dictionaries/preheat/en';
-import type { FryerStyle, TempUnit } from './converter';
+import { cToF, fToCDial, type FryerStyle, type TempUnit } from './converter';
 import {
   DEFAULT_MINUTES, DEFAULT_RANGE_F, chartMinutes, defaultChartRows, defaultPreheatMinutes, modelAnswer, modelPreheat, preheatSource,
 } from './preheat';
@@ -22,9 +22,7 @@ const PRO = () => PREHEAT_CHARTS.find((c) => c.modelId === 'cosori-pro-le-5')!;
 const TB = () => PREHEAT_CHARTS.find((c) => c.modelId === 'cosori-turboblaze-6')!;
 
 /** °F → °C, rounded to 5 like the converter. */
-export const toC5 = (f: number) => Math.round(((f - 32) * 5) / 9 / 5) * 5;
-/** °C → °F, exact to the degree (what the charts are read at). */
-export const cToF = (c: number) => Math.round((c * 9) / 5 + 32);
+const toC5 = fToCDial;
 
 export const tempLabel = (f: number, unit: TempUnit) => (unit === 'C' ? `${toC5(f)}°C` : `${f}°F`);
 const rangeLabel = (a: number, b: number) => `${a}–${b}°F (${toC5(a)}–${toC5(b)}°C)`;
@@ -65,7 +63,8 @@ export type Answer = { answer: string; source: string; minutes: number | null };
 /** Parse the widget input to °F at the dial; null when out of the accepted input range. */
 export function inputToF(value: number, unit: TempUnit): number | null {
   if (!Number.isFinite(value)) return null;
-  const f = unit === 'C' ? cToF(value) : Math.round(value);
+  // °C input → °F exact to the degree (what the charts are read at).
+  const f = unit === 'C' ? Math.round(cToF(value)) : Math.round(value);
   return f >= INPUT_RANGE_F.min && f <= INPUT_RANGE_F.max ? f : null;
 }
 

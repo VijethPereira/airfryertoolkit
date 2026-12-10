@@ -12,7 +12,7 @@ import {
   type TariffId,
 } from '../data/energy';
 import { MODELS } from '../data/models';
-import { computeAirFryerSetting, type FoodKey, type FryerStyle, type TempUnit } from './converter';
+import { computeAirFryerSetting, cToF, type FoodKey, type FryerStyle, type TempUnit } from './converter';
 import { defaultPreheatMinutes } from './preheat';
 import type { LocaleCode } from '../i18n/locales';
 
@@ -159,12 +159,12 @@ export interface CostResult {
 
 const finite = (n: number, lo: number, hi: number) => Number.isFinite(n) && n >= lo && n <= hi;
 
-/** Null when an input is out of range (temp 100–600°F via the engine, time 1–480 min, tariff 0–5/kWh, preheat 0–60, watts 100–6000). */
+/** Null when an input is out of range (oven temp 200–550°F or its °C equivalent, time 1–480 min, tariff 0–5/kWh, preheat 0–60, watts 100–6000). */
 export function computeCost(input: CostInput): CostResult | null {
   const p = input.params ?? DEFAULT_PARAMS;
   if (
     // Oven recipes run 200–550°F (about 95–290°C); outside that the engine would extrapolate.
-    !finite(input.unit === 'F' ? input.ovenTemp : input.ovenTemp * 9 / 5 + 32, 200, 550) ||
+    !finite(input.unit === 'F' ? input.ovenTemp : cToF(input.ovenTemp), 200, 550) ||
     !finite(input.ovenMinutes, 1, 480) || !finite(input.tariff, 0, 5) || !finite(input.ovenPreheat, 0, 60) || (input.airFryerPreheat !== undefined && !finite(input.airFryerPreheat, 0, 60)) ||
     !finite(input.ovenWatts, 100, 6000) || !finite(input.airFryerWatts, 100, 6000) ||
     !finite(p.ovenWarmUpKwh, 0, 10) || !finite(p.ovenHoldKw, 0, 10) || !finite(p.airFryerKw, 0, 10)

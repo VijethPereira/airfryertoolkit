@@ -28,3 +28,14 @@ export const OVEN_MARK_SCALE: Record<LocaleCode, OvenMarkScale> = {
   fr: 'thermostat',
   de: 'gasMark',
 };
+
+/** The locales served under a /{code} prefix: every locale but the unprefixed default. */
+// 'en' rather than typeof DEFAULT_LOCALE: that constant is typed LocaleCode, which would exclude everything.
+export type PrefixedLocale = Exclude<LocaleCode, 'en'>;
+export const PREFIXED_LOCALES = LOCALES.map((l) => l.code).filter((c): c is PrefixedLocale => c !== DEFAULT_LOCALE);
+
+export const isPrefixedLocale = (value: unknown): value is PrefixedLocale =>
+  typeof value === 'string' && (PREFIXED_LOCALES as readonly string[]).includes(value);
+
+/** getStaticPaths for a src/pages/[locale]/ route with no other parameter: one page per prefixed locale. */
+export const localeStaticPaths = () => PREFIXED_LOCALES.map((locale) => ({ params: { locale }, props: { locale } }));

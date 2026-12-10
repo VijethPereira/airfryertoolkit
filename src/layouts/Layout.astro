@@ -5,10 +5,13 @@ import { DEFAULT_LOCALE, LOCALES, OG_LOCALE_MAP, type LocaleCode } from '../i18n
 import { localizedUrl } from '../i18n/utils';
 import { breadcrumbJsonLd } from '../lib/breadcrumbs';
 
-interface Props {
+// A page is either indexable with its own canonical, or an error page with noindex and no canonical.
+// (Before 2026-12-10 a missing canonical fell back to the homepage, so 404/500 declared the homepage.)
+type IndexProps = { canonical: string; noindex?: false } | { canonical?: undefined; noindex: true };
+
+type Props = IndexProps & {
   title?: string;
   description?: string;
-  canonical?: string;
   ogImage?: string;
   keywords?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
@@ -17,12 +20,13 @@ interface Props {
   translatedSlug?: string;
   /** English-only pages: the slug to build the BreadcrumbList from (translated pages use translatedSlug). */
   breadcrumbSlug?: string;
-}
+};
 
 const {
   title,
   description,
   canonical,
+  noindex = false,
   ogImage,
   keywords,
   jsonLd,
@@ -33,7 +37,7 @@ const {
 
 const fullTitle = title ? `${title} | ${siteConfig.siteName}` : siteConfig.siteName;
 const metaDesc = description ?? siteConfig.tagline;
-const canonicalUrl = canonical ?? `${siteConfig.domain}/`;
+const canonicalUrl = noindex ? null : canonical;
 const ogImg = ogImage ?? `${siteConfig.domain}/og-image.png`;
 // "<" escaped so no string in the data can close the <script> element early.
 const jsonLdStr = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
@@ -60,9 +64,9 @@ const breadcrumbs = crumbSlug !== undefined ? breadcrumbJsonLd(locale, crumbSlug
     <title>{fullTitle}</title>
     <meta name="description" content={metaDesc} />
     {keywords && <meta name="keywords" content={keywords} />}
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
 
-    <link rel="canonical" href={canonicalUrl} />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     {translatedSlug !== undefined && (
       <>
         {LOCALES.map((l) => (
@@ -89,7 +93,7 @@ const breadcrumbs = crumbSlug !== undefined ? breadcrumbJsonLd(locale, crumbSlug
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonicalUrl} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:site_name" content={siteConfig.siteName} />
     <meta property="og:locale" content={OG_LOCALE_MAP[locale]} />
     <meta property="og:title" content={fullTitle} />

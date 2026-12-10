@@ -21,6 +21,27 @@ export type FoodKey =
 export type FryerStyle = 'basket' | 'oven';
 export type TempUnit = 'F' | 'C';
 
+// The only °F/°C formulas on the site. Pages, data helpers and widgets import these
+// instead of writing (f - 32) * 5 / 9 or c * 9 / 5 + 32 themselves.
+
+/** Exact °F → °C, unrounded. */
+export const fToCExact = (f: number): number => ((f - 32) * 5) / 9;
+
+/** Exact °C → °F, unrounded. */
+export const cToF = (c: number): number => (c * 9) / 5 + 32;
+
+/** °F → whole °C, for probe targets and model limits (165 → 74, 145 → 63). */
+export const fToC = (f: number): number => Math.round(fToCExact(f));
+
+/** °F → °C on a 5° dial step (350 → 175). */
+export const fToCDial = (f: number): number => Math.round(fToCExact(f) / 5) * 5;
+
+/** °C → °F on a 5° dial step (180 → 355). */
+export const cToFDial = (c: number): number => Math.round(cToF(c) / 5) * 5;
+
+/** The highest 5° °C dial step at or below a °F limit: never above it (400°F → 200°C, not 205°C). */
+export const fToCDialFloor = (f: number): number => Math.floor(fToCExact(f) / 5 + 1e-9) * 5;
+
 export interface FoodProfile {
   /** Degrees F subtracted from the oven temperature (basket baseline). */
   dT: number;
@@ -167,8 +188,7 @@ export function gasMarkFor(tempF: number): number | null {
  * clamped to the 1–10 range French dials print. Not the UK gas mark: gas mark 6 is ~200°C.
  */
 export function thermostatFor(tempF: number): number {
-  const c = ((tempF - 32) * 5) / 9;
-  return Math.min(10, Math.max(1, Math.round(c / 30)));
+  return Math.min(10, Math.max(1, Math.round(fToCExact(tempF) / 30)));
 }
 
 /** Which oven-dial scale a locale reads: UK gas mark, or the French thermostat. */
@@ -226,9 +246,25 @@ export interface ConversionResult {
 
 /** Rounds an °F/°C conversion to the nearest 5, matching the design's display rounding. */
 export function convertTempUnit(value: number, from: TempUnit): number {
-  return from === 'F'
-    ? Math.round(((value - 32) * 5) / 9 / 5) * 5
-    : Math.round(((value * 9) / 5 + 32) / 5) * 5;
+  return from === 'F' ? fToCDial(value) : cToFDial(value);
+}
+
+/** The figure a user typed into a temperature box, in the unit it was typed in. */
+export interface TypedTemp {
+  value: string;
+  unit: TempUnit;
+}
+
+/**
+ * What the temperature box shows after switching away from `from`. Switching back to the unit the
+ * user typed in restores their own figure (350°F → °C → °F stays 350, not 345); any other switch
+ * converts the shown value with `convertTempUnit`. A blank or non-numeric box is left as it is.
+ */
+export function switchTempInput(current: string, from: TempUnit, typed: TypedTemp | null): string {
+  const to: TempUnit = from === 'F' ? 'C' : 'F';
+  if (typed && typed.unit === to) return typed.value;
+  const v = parseFloat(current);
+  return Number.isFinite(v) ? String(convertTempUnit(v, from)) : current;
 }
 
 /** Air fryer dials step in 5°F. */
@@ -238,7 +274,7 @@ export const DIAL_STEP = 5;
 export const modelCeiling = (maxF: number) => Math.floor(maxF / DIAL_STEP) * DIAL_STEP;
 
 function toAirFryer(profile: StyledProfile, input: Omit<ConversionInput, 'food'>): ConversionResult {
-  const ovenF = input.unit === 'C' ? (input.ovenTemp * 9) / 5 + 32 : input.ovenTemp;
+  const ovenF = input.unit === 'C' ? cToF(input.ovenTemp) : input.ovenTemp;
   const { dT, f: baseF } = profile;
   const ceiling = input.maxF !== undefined ? modelCeiling(input.maxF) : profile.ceiling;
   let f = baseF;
@@ -254,8 +290,10 @@ function toAirFryer(profile: StyledProfile, input: Omit<ConversionInput, 'food'>
   const outMinutes: number | null = Number.isFinite(input.ovenMinutes)
     ? Math.max(1, Math.round(input.ovenMinutes * f))
     : null;
-  const outC: number | null = outF !== null ? Math.round(((outF - 32) * 5) / 9 / 5) * 5 : null;
-
+  // A result at the ceiling must not read hotter in °C than the dial allows: 400°F is 204.4°C, which
+  // rounds to 205°C on a 200°C basket. Cap °C at the limit's own floored dial step, taken from the
+  // model's stated maximum before the 5°F floor, so a 200°C (392°F) model still reads 200°C.
+  const outC: number | null = outF !== null ? Math.min(fToCDial(outF), fToCDialFloor(input.maxF ?? ceiling)) : null;
 
   return {
     outF,
@@ -263,7 +301,8 @@ function toAirFryer(profile: StyledProfile, input: Omit<ConversionInput, 'food'>
     outMinutes,
     capped,
     ceiling,
-    checkAtMinutes: outMinutes !== null ? Math.max(2, Math.round(outMinutes * 0.7)) : null,
+    // At ~70% of the cook, and always before it ends: a 1-minute cook has no check, a 2-minute one checks at 1.
+    checkAtMinutes: outMinutes !== null && outMinutes >= 2 ? Math.min(outMinutes - 1, Math.max(2, Math.round(outMinutes * 0.7))) : null,
     gasMark: outF !== null ? gasMarkFor(outF) : null,
   };
 }
@@ -333,7 +372,7 @@ export function computeAirFryerSettingFromFrozen(input: FrozenConversionInput): 
         ? Array.from({ length: turns }, (_, i) => Math.max(1, Math.round((outMinutes * (i + 1)) / (turns + 1))))
         : [],
     internalF: food.internalF,
-    internalC: food.internalF !== null ? Math.round(((food.internalF - 32) * 5) / 9) : null,
+    internalC: food.internalF !== null ? fToC(food.internalF) : null,
     raw: food.raw,
   };
 }
@@ -372,7 +411,7 @@ export function computePackSetting(input: PackSettingInput): ReverseConversionRe
   }
   const capped = outF !== null && Math.round((outF - dT) / 5) * 5 > ceiling;
   const outMinutes: number | null = Number.isFinite(input.minutes) ? Math.max(1, Math.round(input.minutes / (capped ? f + 0.08 : f))) : null;
-  const outC: number | null = outF !== null ? Math.round(((outF - 32) * 5) / 9 / 5) * 5 : null;
+  const outC: number | null = outF !== null ? fToCDial(outF) : null;
 
   return {
     outF,
@@ -448,7 +487,7 @@ export function computeConvectionSetting(input: ReverseConversionInput): Reverse
 }
 
 function fromAirFryer(profile: StyledProfile, input: ReverseConversionInput): ReverseConversionResult {
-  const airFryerF = input.unit === 'C' ? (input.airFryerTemp * 9) / 5 + 32 : input.airFryerTemp;
+  const airFryerF = input.unit === 'C' ? cToF(input.airFryerTemp) : input.airFryerTemp;
   const { dT, f, ceiling } = profile;
 
   const outF: number | null = Number.isFinite(airFryerF)
@@ -459,7 +498,7 @@ function fromAirFryer(profile: StyledProfile, input: ReverseConversionInput): Re
     ? Math.max(1, Math.round(input.airFryerMinutes / f))
     : null;
 
-  const outC: number | null = outF !== null ? Math.round(((outF - 32) * 5) / 9 / 5) * 5 : null;
+  const outC: number | null = outF !== null ? fToCDial(outF) : null;
 
 
   return {

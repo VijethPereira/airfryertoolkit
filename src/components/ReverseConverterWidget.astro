@@ -99,7 +99,9 @@ const foodKeys = Object.keys(FOODS) as FoodKey[];
     type FoodKey,
     type FryerStyle,
     type OvenMarkScale,
+    switchTempInput,
     type TempUnit,
+    type TypedTemp,
   } from '../lib/converter';
   import type { Dictionary } from '../i18n/types';
 
@@ -174,14 +176,18 @@ const foodKeys = Object.keys(FOODS) as FoodKey[];
     flash(outTime);
   }
 
-  tempInput.addEventListener('input', render);
+  // The figure the user last typed, in its unit: switching back to that unit restores it exactly.
+  let typed: TypedTemp | null = { value: tempInput.value, unit: state.unit };
+  tempInput.addEventListener('input', () => {
+    typed = { value: tempInput.value, unit: state.unit };
+    render();
+  });
   timeInput.addEventListener('input', render);
   foodSelect.addEventListener('change', render);
 
   unitFBtn.addEventListener('click', () => {
     if (state.unit === 'F') return;
-    const v = parseFloat(tempInput.value);
-    if (Number.isFinite(v)) tempInput.value = String(Math.round(((v * 9) / 5 + 32) / 5) * 5);
+    tempInput.value = switchTempInput(tempInput.value, 'C', typed);
     state.unit = 'F';
     unitFBtn.setAttribute('aria-pressed', 'true');
     unitCBtn.setAttribute('aria-pressed', 'false');
@@ -190,8 +196,7 @@ const foodKeys = Object.keys(FOODS) as FoodKey[];
 
   unitCBtn.addEventListener('click', () => {
     if (state.unit === 'C') return;
-    const v = parseFloat(tempInput.value);
-    if (Number.isFinite(v)) tempInput.value = String(Math.round(((v - 32) * 5) / 9 / 5) * 5);
+    tempInput.value = switchTempInput(tempInput.value, 'F', typed);
     state.unit = 'C';
     unitFBtn.setAttribute('aria-pressed', 'false');
     unitCBtn.setAttribute('aria-pressed', 'true');

@@ -109,3 +109,22 @@ test('the slash redirect never leaves this site', async ({ request }, testInfo) 
     if (to) expect(new URL(to, origin + '/').origin, path + ' -> ' + to).toBe(origin);
   }
 });
+
+// src/pages/[locale]/ (code review AFK-3): the rendered-on-request routes match any first segment, so only
+// es/pt/fr/de may answer; /en/… (the English page lives unprefixed) and anything else must be a 404.
+for (const path of ['/en/preheat', '/xx/preheat', '/en/model-max-temp', '/cosori/model-max-temp']) {
+  test(`${path} is a 404, not a page`, async ({ request }) => {
+    const res = await request.get(path, { maxRedirects: 0 });
+    expect(res.status()).toBe(404);
+    const html = await res.text();
+    expect(html).toContain("Page Not Found");
+    expect(html).not.toContain("rel=\"canonical\"");
+  });
+}
+for (const path of ['/de/preheat', '/fr/model-max-temp']) {
+  test(`${path} still renders in its locale`, async ({ request }) => {
+    const res = await request.get(path, { maxRedirects: 0 });
+    expect(res.status()).toBe(200);
+    expect(await res.text()).toContain(`<html lang="${path.split('/')[1]}"`);
+  });
+}

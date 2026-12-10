@@ -8,6 +8,8 @@
 // no existing preset, temperature page or grid number changed.
 // Regenerated 2026-11-17 (10.13): turkey-breast re-timed from sourced recipes (50 min, flip 25, sizes 55/50/60);
 // the 23 changed values are all under presets/turkey-breast.
+// Regenerated 2026-12-10 (code review AFK-1): a basket result held at the 400°F ceiling now reads 200°C, not
+// 205°C (400°F is 204.4°C, above a 200°C dial). The 499 changed values are all outC/AF_C/EX_C 205 -> 200.
 import { writeFileSync } from 'node:fs';
 import { PRESETS } from '../../src/data/presets';
 import { presetValues, presetRoundTrip, presetSizeRows, presetOven, presetFan } from '../../src/lib/presets';

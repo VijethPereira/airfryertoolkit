@@ -18,6 +18,7 @@ import {
   computeOvenSetting,
   computePackSetting,
   convertTempUnit,
+  fToC,
   gasMarkFor,
   ovenMarkFor,
   type ConversionResult,
@@ -193,7 +194,7 @@ export function relatedPresets(preset: FoodPreset, n = 3): FoodPreset[] {
   return [...fresh, ...rest.filter((p) => p.category === preset.category), ...rest.filter((p) => p.category !== preset.category)].slice(0, n);
 }
 
-const toC = (f: number) => Math.round(((f - 32) * 5) / 9);
+const toC = fToC;
 
 /** Placeholder values for one preset's copy, in `locale` (sets the oven-dial scale of {OVEN_MARK}). */
 export function presetValues(preset: FoodPreset, locale: LocaleCode = DEFAULT_LOCALE): Record<string, string> {
