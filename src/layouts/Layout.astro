@@ -1,5 +1,7 @@
 ---
+import '../styles/fonts.css';
 import '../styles/global.css';
+import ConsentDefaults from '../components/ConsentDefaults.astro';
 import siteConfig from '../site.config.ts';
 import { DEFAULT_LOCALE, LOCALES, OG_LOCALE_MAP, type LocaleCode } from '../i18n/locales';
 import { localizedUrl } from '../i18n/utils';
@@ -83,13 +85,8 @@ const breadcrumbs = crumbSlug !== undefined ? breadcrumbJsonLd(locale, crumbSlug
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 
-    <!-- Fraunces (display) + Archivo (everything else) — from DESIGN.md Section 2.1 -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap"
-    />
+    <!-- Fraunces (display) + Archivo (everything else), DESIGN.md Section 2.1. Self-hosted in
+         src/styles/fonts.css: no request to Google Fonts, so no visitor IP goes to Google. -->
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -113,6 +110,9 @@ const breadcrumbs = crumbSlug !== undefined ? breadcrumbJsonLd(locale, crumbSlug
     <!-- JSON-LD structured data -->
     {jsonLdStr && <script is:inline type="application/ld+json" set:html={jsonLdStr} />}
     {breadcrumbs && <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbs).replace(/</g, '\\u003c')} />}
+
+    <!-- Consent Mode v2 defaults: before any Google tag -->
+    {(siteConfig.gaId || siteConfig.adsenseId) && <ConsentDefaults />}
 
     <!-- Google Analytics -->
     {siteConfig.gaId && (

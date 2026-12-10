@@ -6,7 +6,7 @@ import Footer from '../components/Footer.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import siteConfig from '../site.config.ts';
 
-const effectiveDate = 'August 18, 2026';
+const effectiveDate = 'December 10, 2026';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -69,6 +69,13 @@ const jsonLd = {
             <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a>.
           </li>
         </ul>
+        <p>
+          <strong>Visitors in the European Economic Area, the UK and Switzerland:</strong> Google
+          Analytics and Google advertising cookies are not set until you make a choice in the
+          consent message shown on your first visit. Until then, and if you decline, Google
+          receives only cookieless signals and you see non-personalised ads. You can change your
+          choice at any time with the privacy and cookie settings link the message adds to the page.
+        </p>
         <p>You can clear cookies at any time via your browser settings.</p>
 
         <h2>3. Analytics</h2>
@@ -114,10 +121,6 @@ const jsonLd = {
         <h2>6. Third-Party Services</h2>
         <ul>
           <li>
-            <strong>Google Fonts</strong> — loads the typeface used on this site, resulting in a
-            request to <code>fonts.googleapis.com</code> that may log your IP address.
-          </li>
-          <li>
             <strong>Cloudflare</strong> — hosts this site and processes contact form submissions.
             See <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's Privacy Policy</a>.
           </li>
@@ -125,10 +128,15 @@ const jsonLd = {
 
         <h2>7. Children's Privacy</h2>
         <p>
-          {siteConfig.siteName} is a general-purpose cooking tool suitable for all ages. We do not
-          knowingly collect any personally identifiable information from children under 13. Google
-          AdSense may display non-personalised ads to users in regions where personalised
-          advertising is restricted.
+          {siteConfig.siteName} is a general-audience cooking tool. It is not directed at children
+          under 13, and we do not knowingly collect personal information from them. If a child under
+          13 (or under 16 in the European Economic Area and the UK) has sent us personal information
+          through the contact form, ask us through the <a href="/contact">contact page</a> and we
+          will delete it.
+        </p>
+        <p>
+          The fonts on this site are served from our own domain, so loading a page sends no request
+          to Google Fonts.
         </p>
 
         <h2>8. Changes to This Policy</h2>

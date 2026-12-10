@@ -30,14 +30,13 @@ This file describes airfryertoolkit only. It borrows structure from editorial pr
 
 | Role | Family | Weights | Token |
 |---|---|---|---|
-| Display (h1–h3, the result number, card titles) | **Fraunces** (Google Fonts, variable, `opsz` 9–144) | 400, 500 | `--font-display` |
-| Everything else: body, labels, nav, buttons, inputs, tables | **Archivo** (Google Fonts) | 400, 500, 600 | `--font-sans` |
+| Display (h1–h3, the result number, card titles) | **Fraunces** (variable, `opsz` 9–144) | 400, 500 | `--font-display` |
+| Everything else: body, labels, nav, buttons, inputs, tables | **Archivo** (variable) | 400, 500, 600 | `--font-sans` |
 
-```html
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap" rel="stylesheet">
-```
+Both fonts are **self-hosted** from `@fontsource-variable/archivo` and
+`@fontsource-variable/fraunces` (`src/styles/fonts.css`, latin + latin-ext). Never load them
+from `fonts.googleapis.com`: that sends every visitor's IP address to Google, which EU courts
+have ruled a GDPR breach.
 
 Fallbacks: `Fraunces, Georgia, 'Times New Roman', serif` and `Archivo, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`. Keep `font-feature-settings: 'ss01' on` on Archivo.
 
