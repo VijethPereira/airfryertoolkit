@@ -24,7 +24,17 @@ const es: Dictionary = {
     contact: 'Contacto',
     privacyPolicy: 'Política de privacidad',
     termsConditions: 'Términos y condiciones',
-    moreFreeTools: 'Más herramientas gratuitas:',
+    maker: {
+      heading: 'Más del mismo creador',
+      cta: 'Abrir',
+      previewCta: 'Ver cómo va',
+      badge: 'En desarrollo',
+      hooks: {
+        quickmeasure: 'Una regla a tamaño real en la pantalla, un transportador y calculadoras para medir de verdad.',
+        snapimage: 'Comprime, redimensiona y convierte fotos en tu navegador. No se sube nada.',
+        recipe: 'Recetas que recalculan cada ingrediente con exactitud al cambiar las raciones. Aún en construcción: échale un vistazo.',
+      },
+    },
     copyrightSuffix: 'herramientas gratuitas de conversión de cocina en el navegador',
   },
   converter: {

@@ -24,7 +24,17 @@ const en: Dictionary = {
     contact: 'Contact',
     privacyPolicy: 'Privacy Policy',
     termsConditions: 'Terms & Conditions',
-    moreFreeTools: 'More free tools:',
+    maker: {
+      heading: 'More from the same maker',
+      cta: 'Open',
+      previewCta: 'See how it’s going',
+      badge: 'In development',
+      hooks: {
+        quickmeasure: 'A real-size on-screen ruler, a protractor and calculators for real-world measuring jobs.',
+        snapimage: 'Compress, resize and convert photos right in your browser. Nothing is uploaded.',
+        recipe: 'Recipes that rescale every ingredient exactly when you change the servings. Still being built: take a look.',
+      },
+    },
     copyrightSuffix: 'free browser-based cooking conversion tools',
   },
   converter: {

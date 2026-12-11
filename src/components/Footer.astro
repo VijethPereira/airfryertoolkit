@@ -3,6 +3,7 @@ import siteConfig from '../site.config.ts';
 import { getDictionary } from '../i18n/dictionaries';
 import { DEFAULT_LOCALE, type LocaleCode } from '../i18n/locales';
 import { localizedPath } from '../i18n/utils';
+import MakerSites from './MakerSites.astro';
 
 interface Props {
   locale?: LocaleCode;
@@ -26,6 +27,14 @@ const footerLinks = [
 
 <footer class="site-footer">
   <div class="footer-inner">
+    <MakerSites
+      heading={dict.maker.heading}
+      cta={dict.maker.cta}
+      previewCta={dict.maker.previewCta}
+      badge={dict.maker.badge}
+      sites={siteConfig.sisterSites.map((site) => ({ id: site.id, label: site.label, href: site.href, hook: dict.maker.hooks[site.id], preview: 'preview' in site && site.preview }))}
+    />
+
     <p class="footer-brand">{siteConfig.siteName}</p>
 
     <nav aria-label="Footer navigation">
@@ -35,16 +44,6 @@ const footerLinks = [
         ))}
       </ul>
     </nav>
-
-    <div class="sister-pill">
-      <span>{dict.moreFreeTools}</span>
-      {siteConfig.sisterSites.map((site, i) => (
-        <>
-          {i > 0 && <span class="sep">&middot;</span>}
-          <a href={site.href} title={site.title} target="_blank" rel="noopener">{site.label}</a>
-        </>
-      ))}
-    </div>
 
     <p class="copyright">&copy; 2026 {siteConfig.siteName} — {dict.copyrightSuffix}</p>
   </div>
@@ -97,35 +96,6 @@ const footerLinks = [
   }
 
   .footer-links a:hover {
-    color: var(--site-on-panel-muted);
-  }
-
-  .sister-pill {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    padding: 0;
-    background: none;
-    border-radius: 0;
-    font-size: 13px;
-  }
-
-  .sister-pill > span:first-child {
-    color: var(--site-on-panel-muted);
-  }
-
-  .sister-pill a {
-    color: var(--site-on-panel);
-    font-weight: 600;
-  }
-
-  .sister-pill a:hover {
-    color: var(--site-on-panel-muted);
-  }
-
-  .sep {
     color: var(--site-on-panel-muted);
   }
 

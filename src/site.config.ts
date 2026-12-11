@@ -4,6 +4,8 @@ import { BRAND_PATHS, MODEL_MAX_TEMP_PATH } from './lib/brands';
 import { COST_PATH } from './lib/cost';
 import { PREHEAT_PATH } from './lib/preheat';
 
+export const RECIPE_PREVIEW_URL = 'https://recipe-platform.pereiravijeth.workers.dev';
+
 const siteConfig = {
   siteName: 'Air Fryer Toolkit',
   domain: 'https://airfryertoolkit.com',
@@ -39,17 +41,13 @@ const siteConfig = {
       badge: 'Free',
     },
   ],
+  /** Sister sites and the recipe preview, shown by MakerSites in the footer and on the contact page.
+   *  The recipe site has no domain yet: when it gets one, change RECIPE_PREVIEW_URL here, in
+   *  imagetoolkit, quickmeasuretool and portfolio. */
   sisterSites: [
-    {
-      label: 'Quick Measure Tool',
-      href: 'https://quickmeasuretool.com',
-      title: 'Quick Measure Tool — free online unit and measurement converter',
-    },
-    {
-      label: 'Snap Image Tools',
-      href: 'https://snapimagetools.com',
-      title: 'Snap Image Tools — free online image editing, resize, and compression',
-    },
+    { id: 'quickmeasure', label: 'Quick Measure', href: 'https://quickmeasuretool.com', title: 'Quick Measure: free online ruler, protractor and measuring calculators' },
+    { id: 'snapimage', label: 'SnapImageTools', href: 'https://snapimagetools.com', title: 'SnapImageTools: free in-browser image compressor, resizer and converter' },
+    { id: 'recipe', label: 'Recipe Platform', href: RECIPE_PREVIEW_URL, title: 'Recipe Platform (in development): recipes that rescale every ingredient exactly', preview: true },
   ],
 } as const;
 

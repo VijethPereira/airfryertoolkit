@@ -4,7 +4,7 @@ import Layout from '../layouts/Layout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
-import siteConfig from '../site.config.ts';
+import siteConfig, { RECIPE_PREVIEW_URL } from '../site.config.ts';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -108,7 +108,8 @@ const jsonLd = {
           {siteConfig.siteName} is designed and built by <strong>Vijeth Pereira</strong>, an
           independent developer focused on building fast, free, single-purpose web tools. You can
           learn more at <a href="https://vijeth-portfolio.pages.dev/" target="_blank" rel="noopener noreferrer">vijeth-portfolio.pages.dev</a>.
-          {siteConfig.siteName} is part of a small family of free browser-based tools: <a href="https://quickmeasuretool.com" title="Quick Measure Tool — free online unit and measurement converter" target="_blank" rel="noopener">Quick Measure Tool</a> for unit and measurement conversions, and <a href="https://snapimagetools.com" title="Snap Image Tools — free online image editing, resize, and compression" target="_blank" rel="noopener">Snap Image Tools</a> for free online image editing, resizing, and compression.
+          {siteConfig.siteName} is part of a small family of free browser-based tools: <a href="https://quickmeasuretool.com" title="Quick Measure: free online ruler, protractor and measuring calculators" target="_blank" rel="noopener">Quick Measure</a>, a real-size on-screen ruler with a protractor and measuring calculators, and <a href="https://snapimagetools.com" title="SnapImageTools: free in-browser image compressor, resizer and converter" target="_blank" rel="noopener">SnapImageTools</a>, which compresses, resizes and converts images without uploading them.
+          The next one is a recipe site that rescales every ingredient exactly when you change the servings. It is still in development, and you can <a href={RECIPE_PREVIEW_URL} title="Recipe Platform (in development)" target="_blank" rel="noopener">see how the recipe site is coming along</a>.
         </p>
 
       </div>

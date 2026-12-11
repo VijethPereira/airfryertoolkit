@@ -24,7 +24,17 @@ const fr: Dictionary = {
     contact: 'Contact',
     privacyPolicy: 'Politique de confidentialité',
     termsConditions: 'Conditions d’utilisation',
-    moreFreeTools: 'Plus d’outils gratuits :',
+    maker: {
+      heading: 'Du même créateur',
+      cta: 'Ouvrir',
+      previewCta: 'Voir où ça en est',
+      badge: 'En développement',
+      hooks: {
+        quickmeasure: 'Une règle à taille réelle à l’écran, un rapporteur et des calculateurs pour les vrais travaux de mesure.',
+        snapimage: 'Compressez, redimensionnez et convertissez vos photos dans le navigateur. Rien n’est envoyé.',
+        recipe: 'Des recettes qui recalculent chaque ingrédient exactement quand vous changez le nombre de portions. Encore en construction : jetez un œil.',
+      },
+    },
     copyrightSuffix: 'outils gratuits de conversion culinaire dans le navigateur',
   },
   converter: {
