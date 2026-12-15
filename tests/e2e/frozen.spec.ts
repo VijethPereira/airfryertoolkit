@@ -54,7 +54,11 @@ test.describe('/frozen', () => {
   });
 
   test('widget result matches computeAirFryerSettingFromFrozen for the default inputs', async ({ page }) => {
-    await page.goto('/frozen');
+    // Under memory pressure the dev server's hop into workerd can throw "fetch failed", and Vite then serves
+    // its own 500 page with no widget in it. Check the status first so that shows up as a 500, not as
+    // "#afk-out-main not found" (flaky full-suite run, 2026-12-15).
+    const response = await page.goto('/frozen');
+    expect(response?.status()).toBe(200);
 
     // Defaults come from ConverterWidget.astro frozen mode: 425°F / 20 min, fries, basket, conventional pack.
     const expected = computeAirFryerSettingFromFrozen({ ovenTemp: 425, unit: 'F', ovenMinutes: 20, food: 'fries', style: 'basket', pack: 'conventional' });
