@@ -25,6 +25,7 @@ export const presets: Dictionary['presets'] = {
   relatedFlagshipLink: 'Umrechner Backofen zu Heißluftfritteuse',
   relatedIndexLink: 'Alle Lebensmittel-Voreinstellungen',
   relatedChartLink: 'Umrechnungstabelle zum Ausdrucken',
+  recipeLinkTemplate: '{RECIPE}: das vollständige Rezept (auf Englisch), mit Zutaten, die sich an deine Portionen anpassen',
   faqHeading: 'Häufige Fragen',
   frozen: {
     ovenHeading: 'Was auf der Packung steht',

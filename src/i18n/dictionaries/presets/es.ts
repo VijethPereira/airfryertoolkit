@@ -25,6 +25,7 @@ export const presets: Dictionary['presets'] = {
   relatedFlagshipLink: 'Conversor de horno a freidora de aire',
   relatedIndexLink: 'Todas las preconfiguraciones de alimentos',
   relatedChartLink: 'Tabla de conversión imprimible',
+  recipeLinkTemplate: '{RECIPE}: la receta completa (en inglés), con ingredientes que se ajustan a tus porciones',
   faqHeading: 'Preguntas frecuentes',
   frozen: {
     ovenHeading: 'Lo que dice el paquete',

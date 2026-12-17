@@ -25,6 +25,7 @@ export const presets: Dictionary['presets'] = {
   relatedFlagshipLink: 'Convertisseur four vers friteuse à air',
   relatedIndexLink: 'Tous les préréglages d’aliments',
   relatedChartLink: 'Tableau de conversion à imprimer',
+  recipeLinkTemplate: '{RECIPE} : la recette complète (en anglais), avec des ingrédients qui s’adaptent à vos portions',
   faqHeading: 'Questions fréquentes',
   frozen: {
     ovenHeading: 'Ce que dit l’emballage',

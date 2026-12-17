@@ -25,6 +25,7 @@ export const presets: Dictionary['presets'] = {
   relatedFlagshipLink: 'Conversor de forno para air fryer',
   relatedIndexLink: 'Todas as predefinições de alimentos',
   relatedChartLink: 'Tabela de conversão para imprimir',
+  recipeLinkTemplate: '{RECIPE}: a receita completa (em inglês), com ingredientes que se ajustam às suas porções',
   faqHeading: 'Perguntas frequentes',
   frozen: {
     ovenHeading: 'O que diz a embalagem',

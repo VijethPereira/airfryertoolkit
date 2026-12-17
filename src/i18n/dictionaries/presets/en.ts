@@ -25,6 +25,7 @@ export const presets: Dictionary['presets'] = {
   relatedFlagshipLink: 'Oven to air fryer converter',
   relatedIndexLink: 'All food presets',
   relatedChartLink: 'Printable conversion chart',
+  recipeLinkTemplate: '{RECIPE}: the full recipe, with ingredients that scale to your servings',
   faqHeading: 'Frequently asked questions',
   frozen: {
     ovenHeading: 'What the pack says',

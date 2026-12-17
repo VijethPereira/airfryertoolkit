@@ -30,10 +30,11 @@ import {
   relatedPresets,
 } from '../../src/lib/presets';
 import { TEMP_LANDINGS, fillPlaceholders, tempLandingSlug } from '../../src/lib/temp-landings';
-import { LIVE_PAGES, TRANSLATED_PAGES } from '../../src/site.config';
+import { LIVE_PAGES, RECIPE_PREVIEW_URL, TRANSLATED_PAGES } from '../../src/site.config';
 import { getDictionary } from '../../src/i18n/dictionaries';
 import { LOCALES, DEFAULT_LOCALE, type LocaleCode } from '../../src/i18n/locales';
 import { localizedPath, localizedUrl } from '../../src/i18n/utils';
+import { PRESET_RECIPES } from '../../src/lib/recipe-links';
 
 const ALL: readonly FoodPreset[] = PRESETS;
 const PROTEINS = ['poultry', 'meat', 'fish'];
@@ -868,6 +869,39 @@ test.describe('food presets: index, homepage and locales', () => {
           .all()) {
           expect((await box.boundingBox())!.height, path).toBeGreaterThanOrEqual(44);
         }
+      }
+    });
+  }
+});
+
+test.describe('recipe links to the recipe site', () => {
+  const withRecipe = PRESETS.filter((p) => PRESET_RECIPES[p.slug as PresetSlug]);
+
+  test('only presets with a full recipe link to it, and the list names real presets', async ({ page }) => {
+    expect(withRecipe.map((p) => p.slug).sort()).toEqual(Object.keys(PRESET_RECIPES).sort());
+    for (const p of [...withRecipe, PRESETS.find((x) => !PRESET_RECIPES[x.slug as PresetSlug])!]) {
+      await page.goto(presetPath(p.slug));
+      await expect(page.locator('.recipe-link a'), p.slug).toHaveCount(PRESET_RECIPES[p.slug as PresetSlug] ? 1 : 0);
+    }
+  });
+
+  for (const l of LOCALES) {
+    test(`/${l.code} recipe links open the matching recipe in a new tab, tagged for analytics`, async ({ page }) => {
+      for (const p of withRecipe) {
+        const recipe = PRESET_RECIPES[p.slug as PresetSlug]!;
+        await page.goto(localizedPath(l.code, presetPath(p.slug)));
+        const link = page.locator('.recipe-link a');
+        await expect(link).toHaveText(fillPlaceholders(getDictionary(l.code).presets.recipeLinkTemplate, { RECIPE: recipe.title }));
+        await expect(link).toHaveAttribute('target', '_blank');
+        await expect(link).toHaveAttribute('rel', 'noopener');
+        const url = new URL((await link.getAttribute('href'))!);
+        expect(url.origin + url.pathname).toBe(`${RECIPE_PREVIEW_URL}/recipes/${recipe.slug}`);
+        expect(Object.fromEntries(url.searchParams)).toEqual({
+          utm_source: 'airfryertoolkit',
+          utm_medium: 'referral',
+          utm_campaign: 'preset-recipe-link',
+        });
+        expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       }
     });
   }

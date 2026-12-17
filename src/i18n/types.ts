@@ -503,6 +503,8 @@ export interface Dictionary {
     relatedFlagshipLink: string;
     relatedIndexLink: string;
     relatedChartLink: string;
+    /** {RECIPE}: link to the matching full recipe on the recipe site (lib/recipe-links.ts). */
+    recipeLinkTemplate: string;
     faqHeading: string;
     /** Frozen presets (engine.kind 'frozen') read these instead: the equivalent is the pack instruction, not an oven recipe. Same placeholders. */
     frozen: {

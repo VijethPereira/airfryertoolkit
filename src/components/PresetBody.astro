@@ -24,6 +24,7 @@ import {
 } from '../lib/presets';
 import { fillPlaceholders, tempLandingSlug } from '../lib/temp-landings';
 import { LIVE_PAGES } from '../site.config';
+import { presetRecipeLink } from '../lib/recipe-links';
 
 interface Props {
   locale?: LocaleCode;
@@ -86,6 +87,8 @@ const links = [
     .filter(({ slug }) => LIVE_PAGES.has(slug))
     .map(({ slug, query, label }) => ({ href: `${localizedPath(locale, slug)}${query}`, label, cls: '' })),
 ];
+// The full recipe for this food on the recipe site, where there is one.
+const recipe = presetRecipeLink(preset.slug);
 // turkey-breast: the converter ratio is wrong for large roasts, so no oven equivalent on the page.
 const showOven = preset.slug !== 'turkey-breast';
 const backHref = localizedPath(locale, LIVE_PAGES.has(PRESETS_INDEX_PATH) ? PRESETS_INDEX_PATH : '/');
@@ -179,6 +182,12 @@ const backHref = localizedPath(locale, LIVE_PAGES.has(PRESETS_INDEX_PATH) ? PRES
             ))}
           </ul>
         </>
+      )}
+
+      {recipe && (
+        <p class="related-link recipe-link">
+          <a href={recipe.href} target="_blank" rel="noopener">{fillPlaceholders(dict.recipeLinkTemplate, { RECIPE: recipe.title })}</a> &rarr;
+        </p>
       )}
 
       {links.map(({ href, label, cls }) => (
