@@ -4,23 +4,25 @@
 //
 // 1. Consent Mode v2 defaults. Visitors in the EEA, the UK and Switzerland start with every Google
 //    storage purpose denied; everyone else starts granted. Region codes: EU 27 + Iceland,
-//    Liechtenstein, Norway (EEA), GB, CH. A browser that sends Global Privacy Control (GPC) is
+//    Liechtenstein, Norway (EEA), GB, CH, then places covered by the same rules that have their own
+//    code: Åland (AX), the French overseas regions (GP, MQ, GF, RE, YT, MF) and Gibraltar (GI). A browser that sends Global Privacy Control (GPC) is
 //    treated as an opt-out of sale/sharing: analytics, ad personalisation and ad user data are denied.
 //    AdSense does not read these gtag signals, so requestNonPersonalizedAds tells it directly.
 //
 // 2. window.whenAnalyticsAllowed(load) calls load() at most once, and only when Analytics may load:
 //    - GPC on: never.
-//    - Country (Cloudflare's /cdn-cgi/trace) outside the list: straight away.
-//    - Country in the list, or unknown: only when Google's consent message reports analytics
+//    - Country (Cloudflare's /cdn-cgi/trace) outside the list: as soon as that is known.
+//    - Country in the list, or still unknown after 3 seconds: only when Google's consent message reports analytics
 //      consent as granted (1) or not applicable (3). If Google never answers, never.
 //    The wait is not used everywhere because Google only answers on sites AdSense has approved.
-//    Nothing is stored on the device.
+//    This loader stores nothing on the device.
 ---
 <script is:inline>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   (function () {
-    var consentRegions = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'];
+    var consentRegions = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH',
+      'AX','GP','MQ','GF','RE','YT','MF','GI'];
     var gpc = navigator.globalPrivacyControl === true;
 
     gtag('consent', 'default', {
@@ -41,7 +43,7 @@
     window.whenAnalyticsAllowed = function (load) {
       if (gpc) return;
       var loaded = false;
-      var decided = false;
+      var waiting = false;
 
       function loadOnce() {
         if (loaded) return;
@@ -50,6 +52,8 @@
       }
 
       function waitForConsent() {
+        if (loaded || waiting) return;
+        waiting = true;
         var fc = window.googlefc = window.googlefc || {};
         fc.callbackQueue = fc.callbackQueue || [];
         fc.callbackQueue.push({
@@ -60,15 +64,13 @@
         });
       }
 
-      // country is '' when it could not be read
+      // country is '' when it could not be read. An answer after the 3 seconds still counts.
       function decide(country) {
-        if (decided) return;
-        decided = true;
         if (country && consentRegions.indexOf(country) === -1) loadOnce();
         else waitForConsent();
       }
 
-      setTimeout(function () { decide(''); }, 3000);
+      setTimeout(waitForConsent, 3000);
       fetch('/cdn-cgi/trace', { cache: 'no-store' })
         .then(function (res) { return res.ok ? res.text() : ''; })
         .then(function (text) {

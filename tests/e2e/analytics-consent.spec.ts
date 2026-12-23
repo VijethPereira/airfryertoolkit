@@ -6,25 +6,32 @@ const GRANTED = 1;
 const DENIED = 2;
 const NOT_APPLICABLE = 3;
 
-type Lookup = { loc: string } | 'missing' | 'network error' | 'hangs';
+// The one line that differs between the three sites.
+const SITE_LOADS_ADSENSE = true;
 
-async function open(page: Page, opts: { lookup: Lookup; consent?: number; gpc?: boolean }) {
-  const seen = { analytics: 0, lookups: 0, errors: [] as string[] };
+type Lookup = { loc: string; afterMs?: number } | 'missing' | 'network error' | 'hangs';
+
+async function open(page: Page, opts: { lookup: Lookup; consent?: number; consentAfterMs?: number; gpc?: boolean }) {
+  const seen = { analytics: 0, adsense: 0, lookups: 0, answered: 0, errors: [] as string[] };
   page.on('pageerror', (err) => seen.errors.push(err.message));
 
   await page.route((url) => !['127.0.0.1', 'localhost'].includes(url.hostname), (route) => {
     if (route.request().url().includes('googletagmanager.com/gtag/js')) seen.analytics++;
+    if (route.request().url().includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')) seen.adsense++;
     return route.abort();
   });
-  await page.route('**/cdn-cgi/trace', (route) => {
+  await page.route('**/cdn-cgi/trace', async (route) => {
     seen.lookups++;
     if (opts.lookup === 'hangs') return;
     if (opts.lookup === 'network error') return route.abort();
     if (opts.lookup === 'missing') return route.fulfill({ status: 404, contentType: 'text/html', body: 'loc=US' });
+    const { afterMs } = opts.lookup;
+    if (afterMs) await new Promise((resolve) => setTimeout(resolve, afterMs));
+    seen.answered++;
     return route.fulfill({ contentType: 'text/plain', body: `fl=1\nip=192.0.2.1\nloc=${opts.lookup.loc}\ntls=TLSv1.3\n` });
   });
 
-  await page.addInitScript(({ consent, gpc }) => {
+  await page.addInitScript(({ consent, consentAfterMs, gpc }) => {
     const w = window as any;
     w.consentCallbacks = 0;
     Object.defineProperty(navigator, 'globalPrivacyControl', { value: gpc, configurable: true });
@@ -33,13 +40,17 @@ async function open(page: Page, opts: { lookup: Lookup; consent?: number; gpc?: 
         push(item: any) {
           w.consentCallbacks++;
           if (consent === undefined) return; // Google never answers
+          if (consentAfterMs) {
+            setTimeout(() => item.CONSENT_MODE_DATA_READY(), consentAfterMs);
+            return;
+          }
           item.CONSENT_MODE_DATA_READY();
           item.CONSENT_MODE_DATA_READY(); // a second answer must not load Analytics twice
         },
       },
       getGoogleConsentModeValues: () => ({ analyticsStoragePurposeConsentStatus: consent }),
     };
-  }, { consent: opts.consent, gpc: opts.gpc ?? false });
+  }, { consent: opts.consent, consentAfterMs: opts.consentAfterMs, gpc: opts.gpc ?? false });
 
   await page.goto('/');
   return seen;
@@ -99,10 +110,42 @@ test.describe('Google Analytics loading', () => {
     await expectLoadedOnce(page, await open(page, { lookup: 'missing', consent: GRANTED }));
   });
 
+  test('country answer outside the list after the 3 second wait: still loads once', async ({ page }) => {
+    const seen = await open(page, { lookup: { loc: 'US', afterMs: 5_000 } });
+    await expect.poll(() => askedGoogle(page), { timeout: 10_000 }).toBe(1);
+    expect(seen.analytics).toBe(0);
+    await expectLoadedOnce(page, seen);
+  });
+
+  test('country answer inside the list after the 3 second wait: changes nothing', async ({ page }) => {
+    const seen = await open(page, { lookup: { loc: 'DE', afterMs: 5_000 } });
+    await expect.poll(() => seen.answered, { timeout: 15_000 }).toBe(1);
+    await expectNotLoaded(page, seen);
+  });
+
+  test('Germany, one consent answer that comes late: loads once', async ({ page }) => {
+    const seen = await open(page, { lookup: { loc: 'DE' }, consent: GRANTED, consentAfterMs: 1_500 });
+    await expect.poll(() => askedGoogle(page), { timeout: 10_000 }).toBe(1);
+    expect(seen.analytics).toBe(0);
+    await expectLoadedOnce(page, seen);
+  });
+
+  for (const loc of ['RE', 'GI']) {
+    test(`${loc} follows the European rule: does not load without consent`, async ({ page }) => {
+      await expectNotLoaded(page, await open(page, { lookup: { loc } }));
+    });
+  }
+
+  test(`Germany without consent: AdSense ${SITE_LOADS_ADSENSE ? 'still loads' : 'is not used'}`, async ({ page }) => {
+    const seen = await open(page, { lookup: { loc: 'DE' } });
+    await expectNotLoaded(page, seen);
+    expect(seen.adsense).toBe(SITE_LOADS_ADSENSE ? 1 : 0);
+  });
+
   test('Global Privacy Control: never loads, and signals are denied', async ({ page }) => {
     const seen = await open(page, { lookup: { loc: 'US' }, consent: GRANTED, gpc: true });
     await page.waitForTimeout(5_000); // longer than any site's idle delay
-    expect(seen).toEqual({ analytics: 0, lookups: 0, errors: [] });
+    expect(seen).toEqual({ analytics: 0, adsense: SITE_LOADS_ADSENSE ? 1 : 0, lookups: 0, answered: 0, errors: [] });
     expect(await askedGoogle(page)).toBe(0);
 
     const state = await page.evaluate(() => {

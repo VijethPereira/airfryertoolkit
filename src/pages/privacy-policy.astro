@@ -48,14 +48,15 @@ const jsonLd = {
         <p>
           {siteConfig.siteName} does <strong>not</strong> require you to create an account or
           provide any personal information to use the converter. We do not sell personal data.
-          The temperature, time, food type, and air fryer style you enter are processed entirely
-          in your browser and are never sent to a server.
+          Calculations run in your browser. Some pages put your settings, such as temperature, time
+          and food, in the page address so you can share them. That address can reach our server and,
+          when it is loaded, Google Analytics.
         </p>
 
         <h2>2. Cookies</h2>
         <p>
-          {siteConfig.siteName} does not set any cookies of its own. If we enable the services
-          described below, they may set the following:
+          {siteConfig.siteName} does not set any cookies of its own. The services described
+          below may set the following:
         </p>
         <ul>
           <li>
@@ -70,12 +71,17 @@ const jsonLd = {
           </li>
         </ul>
         <p>
-          <strong>Visitors in the European Economic Area, the UK and Switzerland:</strong> Google
-          Analytics does not load and Google advertising cookies are not set unless you agree in
-          Google's consent message. If no message is shown, they stay off. Refusing only
-          personalised ads does not stop all advertising cookies: Google says non-personalised ads
+          <strong>Visitors in the European Economic Area (including Åland and the French overseas
+          regions), the UK, Gibraltar and Switzerland:</strong> Google
+          Analytics loads only if Google's consent message system reports that you agreed or that
+          consent does not apply to your visit. If it gives no answer, Analytics stays off. If this
+          site shows ads and you have not agreed, Google may show limited ads, which are not
+          personalised. Google may still use cookies or local storage to detect invalid traffic and
+          fraud. Refusing only personalised ads does not stop all advertising cookies: Google says non-personalised ads
           can still use them. If you were shown a message, you can change your choice at any time
-          with the privacy and cookie settings link it adds to the page.
+          with the privacy and cookie settings link it adds to the page. If you withdraw consent,
+          Analytics stops loading from the next page you open. Cookies already set stay until they
+          expire or you clear them.
         </p>
         <p>You can clear cookies at any time via your browser settings.</p>
 
@@ -114,7 +120,7 @@ const jsonLd = {
           information for targeted advertising. We do not sell personal information for money, but
           personalised Google ads may count as sharing under these laws. To opt out,
           turn on Global Privacy Control in your browser: {siteConfig.siteName} treats that signal as an
-          opt-out, so Google Analytics is not loaded and ads are not personalised. If Google shows a
+          opt-out, so Google Analytics is not loaded and we ask Google for non-personalised ads only. If Google shows a
           "Do Not Sell or Share My Personal Information" link on this site in your state, you can
           use that too. For any other request, use the
           <a href="/contact">contact page</a>. We will not treat you differently for using these rights.
