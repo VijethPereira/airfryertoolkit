@@ -114,17 +114,18 @@ const breadcrumbs = crumbSlug !== undefined ? breadcrumbJsonLd(locale, crumbSlug
     <!-- Consent Mode v2 defaults: before any Google tag -->
     {(siteConfig.gaId || siteConfig.adsenseId) && <ConsentDefaults />}
 
-    <!-- Google Analytics -->
+    <!-- Google Analytics: loads only when ConsentDefaults allows it. Earlier gtag() calls queue in dataLayer. -->
     {siteConfig.gaId && (
-      <>
-        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${siteConfig.gaId}`}></script>
-        <script is:inline define:vars={{ gaId: siteConfig.gaId }}>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', gaId);
-        </script>
-      </>
+      <script is:inline define:vars={{ gaId: siteConfig.gaId }}>
+        gtag('js', new Date());
+        gtag('config', gaId);
+        window.whenAnalyticsAllowed(function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+          document.head.appendChild(s);
+        });
+      </script>
     )}
 
     <!-- Google AdSense -->
