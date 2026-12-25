@@ -27,12 +27,10 @@ const es: Dictionary = {
     maker: {
       heading: 'Más del mismo creador',
       cta: 'Abrir',
-      previewCta: 'Ver cómo va',
-      badge: 'En desarrollo',
       hooks: {
         quickmeasure: 'Una regla a tamaño real en la pantalla, un transportador y calculadoras para medir de verdad.',
         snapimage: 'Comprime, redimensiona y convierte fotos en tu navegador. No se sube nada.',
-        recipe: 'Recetas que recalculan cada ingrediente con exactitud al cambiar las raciones. Aún en construcción: échale un vistazo.',
+        recipe: 'Recetas que recalculan cada ingrediente con exactitud al cambiar las raciones.',
       },
     },
     copyrightSuffix: 'herramientas gratuitas de conversión de cocina en el navegador',

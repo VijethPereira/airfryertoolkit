@@ -1,5 +1,5 @@
 ---
-// "More from the same maker": cards linking to the sister sites and the recipe preview.
+// "More from the same maker": cards linking to the sister sites and the recipe site.
 // Shared pattern across airfryertoolkit, imagetoolkit and quickmeasuretool (keep in sync).
 // Marks are drawn in this site's own colours: never another site's accent.
 
@@ -10,19 +10,15 @@ export interface MakerSite {
   label: string;
   href: string;
   hook: string;
-  /** Still in development: shows the badge and the preview call to action. */
-  preview?: boolean;
 }
 
 interface Props {
   heading: string;
   sites: MakerSite[];
   cta: string;
-  previewCta: string;
-  badge: string;
 }
 
-const { heading, sites, cta, previewCta, badge } = Astro.props;
+const { heading, sites, cta } = Astro.props;
 ---
 
 <section class="maker" aria-labelledby="maker-heading">
@@ -48,10 +44,9 @@ const { heading, sites, cta, previewCta, badge } = Astro.props;
           <span class="maker-body">
             <span class="maker-name">
               {site.label}
-              {site.preview && <span class="maker-badge">{badge}</span>}
             </span>
             <span class="maker-hook">{site.hook}</span>
-            <span class="maker-cta">{site.preview ? previewCta : cta} <span class="maker-arrow" aria-hidden="true">&rarr;</span></span>
+            <span class="maker-cta">{cta} <span class="maker-arrow" aria-hidden="true">&rarr;</span></span>
           </span>
         </a>
       </li>
@@ -148,17 +143,6 @@ const { heading, sites, cta, previewCta, badge } = Astro.props;
     font-size: 15px;
     font-weight: 600;
     letter-spacing: -0.01em;
-  }
-
-  .maker-badge {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 2px 7px;
-    border-radius: 999px;
-    border: 1px solid var(--site-accent);
-    color: var(--site-accent);
   }
 
   .maker-hook {

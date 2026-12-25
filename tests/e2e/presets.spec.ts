@@ -30,7 +30,7 @@ import {
   relatedPresets,
 } from '../../src/lib/presets';
 import { TEMP_LANDINGS, fillPlaceholders, tempLandingSlug } from '../../src/lib/temp-landings';
-import { LIVE_PAGES, RECIPE_PREVIEW_URL, TRANSLATED_PAGES } from '../../src/site.config';
+import { LIVE_PAGES, RECIPE_SITE_URL, TRANSLATED_PAGES } from '../../src/site.config';
 import { getDictionary } from '../../src/i18n/dictionaries';
 import { LOCALES, DEFAULT_LOCALE, type LocaleCode } from '../../src/i18n/locales';
 import { localizedPath, localizedUrl } from '../../src/i18n/utils';
@@ -895,7 +895,7 @@ test.describe('recipe links to the recipe site', () => {
         await expect(link).toHaveAttribute('target', '_blank');
         await expect(link).toHaveAttribute('rel', 'noopener');
         const url = new URL((await link.getAttribute('href'))!);
-        expect(url.origin + url.pathname).toBe(`${RECIPE_PREVIEW_URL}/recipes/${recipe.slug}`);
+        expect(url.origin + url.pathname).toBe(`${RECIPE_SITE_URL}/recipes/${recipe.slug}`);
         expect(Object.fromEntries(url.searchParams)).toEqual({
           utm_source: 'airfryertoolkit',
           utm_medium: 'referral',

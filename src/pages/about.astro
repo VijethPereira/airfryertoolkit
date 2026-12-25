@@ -4,7 +4,7 @@ import Layout from '../layouts/Layout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
-import siteConfig, { RECIPE_PREVIEW_URL } from '../site.config.ts';
+import siteConfig, { RECIPE_SITE_URL } from '../site.config.ts';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -109,7 +109,7 @@ const jsonLd = {
           independent developer focused on building fast, free, single-purpose web tools. You can
           learn more at <a href="https://vijeth-portfolio.pages.dev/" target="_blank" rel="noopener noreferrer">vijeth-portfolio.pages.dev</a>.
           {siteConfig.siteName} is part of a small family of free browser-based tools: <a href="https://quickmeasuretool.com" title="Quick Measure: free online ruler, protractor and measuring calculators" target="_blank" rel="noopener">Quick Measure</a>, a real-size on-screen ruler with a protractor and measuring calculators, and <a href="https://snapimagetools.com" title="SnapImageTools: free in-browser image compressor, resizer and converter" target="_blank" rel="noopener">SnapImageTools</a>, which compresses, resizes and converts images without uploading them.
-          The next one is a recipe site that rescales every ingredient exactly when you change the servings. It is still in development, and you can <a href={RECIPE_PREVIEW_URL} title="Recipe Platform (in development)" target="_blank" rel="noopener">see how the recipe site is coming along</a>.
+          The next one is a recipe site, <a href={RECIPE_SITE_URL} title="All Servings" target="_blank" rel="noopener">All Servings</a>, that rescales every ingredient exactly when you change the servings.
         </p>
 
       </div>

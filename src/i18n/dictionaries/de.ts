@@ -27,12 +27,10 @@ const de: Dictionary = {
     maker: {
       heading: 'Mehr vom selben Entwickler',
       cta: 'Öffnen',
-      previewCta: 'Stand ansehen',
-      badge: 'In Entwicklung',
       hooks: {
         quickmeasure: 'Ein Lineal in Originalgröße auf dem Bildschirm, ein Winkelmesser und Rechner für echte Messaufgaben.',
         snapimage: 'Fotos direkt im Browser komprimieren, skalieren und umwandeln. Nichts wird hochgeladen.',
-        recipe: 'Rezepte, die jede Zutat exakt umrechnen, wenn Sie die Portionen ändern. Noch im Aufbau: schauen Sie rein.',
+        recipe: 'Rezepte, die jede Zutat exakt umrechnen, wenn Sie die Portionen ändern.',
       },
     },
     copyrightSuffix: 'kostenlose browserbasierte Koch-Umrechnungstools',

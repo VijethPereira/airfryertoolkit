@@ -30,9 +30,7 @@ const footerLinks = [
     <MakerSites
       heading={dict.maker.heading}
       cta={dict.maker.cta}
-      previewCta={dict.maker.previewCta}
-      badge={dict.maker.badge}
-      sites={siteConfig.sisterSites.map((site) => ({ id: site.id, label: site.label, href: site.href, hook: dict.maker.hooks[site.id], preview: 'preview' in site && site.preview }))}
+      sites={siteConfig.sisterSites.map((site) => ({ id: site.id, label: site.label, href: site.href, hook: dict.maker.hooks[site.id] }))}
     />
 
     <p class="footer-brand">{siteConfig.siteName}</p>

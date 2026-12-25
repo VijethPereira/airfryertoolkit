@@ -238,7 +238,7 @@ export interface Dictionary {
     contact: string;
     privacyPolicy: string;
     termsConditions: string;
-    maker: { heading: string; cta: string; previewCta: string; badge: string; hooks: { quickmeasure: string; snapimage: string; recipe: string } };
+    maker: { heading: string; cta: string; hooks: { quickmeasure: string; snapimage: string; recipe: string } };
     copyrightSuffix: string;
   };
   converter: {
