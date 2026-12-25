@@ -10,7 +10,6 @@ test.describe('All Servings link', () => {
     const card = page.locator('footer .maker-card', { hasText: 'All Servings' });
     await expect(card).toHaveAttribute('href', 'https://allservings.com');
     await expect(card.locator('.maker-cta')).toContainText('Open');
-    await expect(page.locator('.maker-badge')).toHaveCount(0);
   });
 
   for (const path of PAGES) {
@@ -20,6 +19,7 @@ test.describe('All Servings link', () => {
       expect(html).not.toContain('recipe-platform');
       expect(html).not.toContain('workers.dev');
       expect(html.toLowerCase()).not.toContain('in development');
+      await expect(page.locator('.maker-badge')).toHaveCount(0);
     });
   }
 });

@@ -41,7 +41,7 @@ const siteConfig = {
       badge: 'Free',
     },
   ],
-  /** Sister sites and the recipe preview, shown by MakerSites in the footer and on the contact page.
+  /** Sister sites and the recipe site, shown by MakerSites in the footer and on the contact page.
    *  The recipe site (All Servings) lives at RECIPE_SITE_URL: if it moves, change it here, in
    *  imagetoolkit, quickmeasuretool and portfolio. */
   sisterSites: [
