@@ -129,6 +129,9 @@ site's accent.
 
 - **Never commit, push or deploy unless the owner asks** in this conversation ("commit",
   "push", "deploy", "ship it"). Finish the work, report it, and stop.
+  - **One exception (owner, 2026-12-23):** the master agent's `builder`, started from
+    `D:\Part time`, may commit its own files on a local `master/<slug>` branch in its own worktree
+    once the project's full gate passes. Pushing, merging and deploying still need the owner's yes.
 - "commit" means **stage every change in the repo**, including files left over from earlier
   sessions (the owner often continues across sessions). Run `git status` first. Leave out only
   the local-only files in §3. After `git add -A`, run `git status` again and unstage anything
@@ -175,6 +178,12 @@ site's accent.
 - When a round is done: update the doc's tracker or shipped log, mark rows ✅ with the date, and
   bump the doc's "Last updated" date.
 
+- **Write it down first (owner, 2026-12-25):** before starting any task the owner gives you, add a row
+  to section 1 of `D:\Part time\WHERE-WE-ARE.md` (next W number, date, project, task in plain words,
+  In progress), then start. If it is already listed, update that row. When you stop, set the state and
+  the result or next step in one line, and correct sections 2 to 4 if they changed. Skip it for plain
+  questions, scheduled tasks and sub-agents.
+
 ## 5. Verification and reporting
 
 - **Nothing counts as "passed" without a number.** Report the counts, for example
@@ -220,6 +229,9 @@ site's accent.
   Webmaster, manufacturer support pages), use the **owner's already-open Chrome** (claude-in-chrome
   extension), not a hidden or headless browser. Cloudflare, Search Console and AdSense are
   already logged in there.
+- **Always use the D: drive** (owner, 2026-12-20). Put every new file, download, backup, cache,
+  temp or build folder and tool install on D:, never on C: (C: is small). If a program can only
+  use C:, say so before you use it.
 - Files the owner downloads land in the Downloads folder on the D: drive.
 - MCP servers, skills and connectors are installed **globally** (Claude Code user scope +
   Claude desktop config), never per project.
