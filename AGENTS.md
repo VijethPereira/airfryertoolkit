@@ -178,12 +178,6 @@ site's accent.
 - When a round is done: update the doc's tracker or shipped log, mark rows ✅ with the date, and
   bump the doc's "Last updated" date.
 
-- **Write it down first (owner, 2026-12-25):** before starting any task the owner gives you, add a row
-  to section 1 of `D:\Part time\WHERE-WE-ARE.md` (next W number, date, project, task in plain words,
-  In progress), then start. If it is already listed, update that row. When you stop, set the state and
-  the result or next step in one line, and correct sections 2 to 4 if they changed. Skip it for plain
-  questions, scheduled tasks and sub-agents.
-
 ## 5. Verification and reporting
 
 - **Nothing counts as "passed" without a number.** Report the counts, for example
