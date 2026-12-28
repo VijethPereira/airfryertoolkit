@@ -45,6 +45,8 @@ test.describe('oven-dial marks per locale', () => {
     test(`widget (${code}) shows the ${OVEN_MARK_SCALE[code]} under the result`, async ({ page }) => {
       const label = getDictionary(code).converter.gasMark;
       await page.goto(localizedPath(code, '/oven-to-air-fryer'));
+      // Translated converters open in °C; these figures are °F.
+      await page.locator('#afk-unit-f').click();
       for (const tempF of [350, 400, 450]) {
         await page.fill('#afk-temp', String(tempF));
         const outF = general(tempF).outF!;

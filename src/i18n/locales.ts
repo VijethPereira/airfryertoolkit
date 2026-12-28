@@ -1,4 +1,4 @@
-import type { OvenMarkScale } from '../lib/converter';
+import type { OvenMarkScale, TempUnit } from '../lib/converter';
 
 export const LOCALES = [
   { code: 'en', label: 'English' },
@@ -19,6 +19,9 @@ export const OG_LOCALE_MAP: Record<LocaleCode, string> = {
   fr: 'fr_FR',
   de: 'de_DE',
 };
+
+/** The unit a locale's recipes and packs are written in, which is how the converters open there. */
+export const RECIPE_UNIT: Record<LocaleCode, TempUnit> = { en: 'F', es: 'C', pt: 'C', fr: 'C', de: 'C' };
 
 /** Oven-dial scale shown beside every °F/°C result: French readers get the thermostat (°C ÷ 30), everyone else the UK gas mark. */
 export const OVEN_MARK_SCALE: Record<LocaleCode, OvenMarkScale> = {

@@ -1,7 +1,7 @@
 ---
 import { FOODS, type FoodKey } from '../lib/converter';
 import { getDictionary } from '../i18n/dictionaries';
-import { DEFAULT_LOCALE, OVEN_MARK_SCALE, type LocaleCode } from '../i18n/locales';
+import { DEFAULT_LOCALE, OVEN_MARK_SCALE, RECIPE_UNIT, type LocaleCode } from '../i18n/locales';
 
 interface Props {
   locale?: LocaleCode;
@@ -14,6 +14,9 @@ const markScale = OVEN_MARK_SCALE[locale];
 const dict = target === 'convection' ? getDictionary(locale).reverseConvectionConverter : getDictionary(locale).reverseConverter;
 const converterDict = getDictionary(locale).converter;
 const foodKeys = Object.keys(FOODS) as FoodKey[];
+const tools = getDictionary(locale).widgetTools;
+const startTemps = { F: 375, C: 190 };
+const initialUnit = RECIPE_UNIT[locale];
 ---
 
 <div class="widget-card">
@@ -26,19 +29,24 @@ const foodKeys = Object.keys(FOODS) as FoodKey[];
     <div class="field grow">
       <label for="afo-temp">{dict.airFryerTemperature}</label>
       <div class="input-with-toggle">
-        <input id="afo-temp" type="number" inputmode="numeric" value="375" />
-        <button type="button" id="afo-unit-f" class="seg-btn" aria-pressed="true">°F</button>
-        <button type="button" id="afo-unit-c" class="seg-btn" aria-pressed="false">°C</button>
+        <input id="afo-temp" type="number" inputmode="numeric" value={startTemps[initialUnit]} aria-describedby="afo-temp-error" />
+        <div class="seg" role="group" aria-label={tools.temperatureUnit}>
+          <button type="button" id="afo-unit-f" class="seg-btn" aria-pressed={initialUnit === 'F' ? 'true' : 'false'}>°F</button>
+          <button type="button" id="afo-unit-c" class="seg-btn" aria-pressed={initialUnit === 'C' ? 'true' : 'false'}>°C</button>
+        </div>
       </div>
     </div>
     <div class="field narrow">
       <label for="afo-time">{dict.airFryerTime}</label>
       <div class="input-with-suffix">
-        <input id="afo-time" type="number" inputmode="numeric" value="20" />
+        <input id="afo-time" type="number" inputmode="numeric" value="20" aria-describedby="afo-time-error" />
         <span class="suffix">{converterDict.min}</span>
       </div>
     </div>
   </div>
+
+  <p id="afo-temp-error" class="input-error" role="alert" hidden></p>
+  <p id="afo-time-error" class="input-error" role="alert" hidden></p>
 
   <div class="field-row">
     <div class="field">
@@ -50,8 +58,8 @@ const foodKeys = Object.keys(FOODS) as FoodKey[];
       </select>
     </div>
     <div class="field">
-      <span class="field-label">{converterDict.airFryerStyle}</span>
-      <div class="input-with-toggle wide">
+      <span id="afo-style-label" class="field-label">{converterDict.airFryerStyle}</span>
+      <div class="seg wide" role="group" aria-labelledby="afo-style-label">
         <button type="button" id="afo-style-basket" class="seg-btn wide" aria-pressed="true">{converterDict.basket}</button>
         <button type="button" id="afo-style-oven" class="seg-btn wide" aria-pressed="false">{converterDict.ovenStyle}</button>
       </div>
@@ -80,10 +88,17 @@ const foodKeys = Object.keys(FOODS) as FoodKey[];
   </p>
   <p class="oven-note">{dict.ovenCaveat}</p>
 
+  <div class="widget-actions">
+    <button type="button" id="afo-copy" class="btn-secondary">{tools.copyLink}</button>
+    <span id="afo-copy-status" class="widget-status" role="status"></span>
+  </div>
+
   <slot />
 </div>
 
-<script is:inline define:vars={{ dict, converterDict, target, markScale }}>
+<script is:inline define:vars={{ dict, converterDict, target, markScale, tools, startTemps, initialUnit }}>
+  window.__afoTools = tools;
+  window.__afoStart = { temps: startTemps, unit: initialUnit };
   window.__afoDict = dict;
   window.__afoConverterDict = converterDict;
   window.__afoTarget = target;
@@ -103,6 +118,8 @@ const foodKeys = Object.keys(FOODS) as FoodKey[];
     type TempUnit,
     type TypedTemp,
   } from '../lib/converter';
+  import { loadPrefs, readSettings, savePrefs, settingsUrl } from '../lib/widget-settings';
+  import { setupCopyLink, setupRangeMessages } from '../lib/widget-ui';
   import type { Dictionary } from '../i18n/types';
 
   const {
@@ -110,11 +127,15 @@ const foodKeys = Object.keys(FOODS) as FoodKey[];
     __afoConverterDict: converterDict,
     __afoTarget: target,
     __afoMarkScale: markScale,
+    __afoTools: tools,
+    __afoStart: start,
   } = window as unknown as {
     __afoDict: Dictionary['reverseConverter'];
     __afoConverterDict: Dictionary['converter'];
     __afoTarget: 'oven' | 'convection';
     __afoMarkScale: OvenMarkScale;
+    __afoTools: Dictionary['widgetTools'];
+    __afoStart: { temps: Record<TempUnit, number>; unit: TempUnit };
   };
   const compute = target === 'convection' ? computeConvectionSetting : computeOvenSetting;
 
@@ -133,7 +154,44 @@ const foodKeys = Object.keys(FOODS) as FoodKey[];
   const ambiguousEl = document.getElementById('afo-ambiguous') as HTMLElement;
   const ambiguousTextEl = document.getElementById('afo-ambiguous-text')!;
 
-  const state: { unit: TempUnit; style: FryerStyle } = { unit: 'F', style: 'basket' };
+  const state: { unit: TempUnit; style: FryerStyle } = { unit: start.unit, style: 'basket' };
+
+  // The visitor's own unit and appliance first, then whatever a shared link asks for.
+  const prefs = loadPrefs();
+  const shared = readSettings(window.location.search);
+  if (prefs.style) state.style = prefs.style;
+  if (prefs.unit && prefs.unit !== state.unit) {
+    state.unit = prefs.unit;
+    tempInput.value = String(start.temps[state.unit]);
+  }
+  if (shared.food && [...foodSelect.options].some((o) => o.value === shared.food)) foodSelect.value = shared.food;
+  if (shared.temp !== undefined) {
+    state.unit = shared.unit!;
+    tempInput.value = String(shared.temp);
+  }
+  if (shared.minutes !== undefined) timeInput.value = String(shared.minutes);
+  if (shared.style) state.style = shared.style;
+
+  const rangeMessages = setupRangeMessages('afo', tools, () => state.unit);
+  setupCopyLink('afo', tools, () => {
+    const temp = parseFloat(tempInput.value);
+    const minutes = parseFloat(timeInput.value);
+    return settingsUrl(window.location.origin, window.location.pathname, {
+      temp: Number.isFinite(temp) ? temp : undefined,
+      unit: state.unit,
+      minutes: Number.isFinite(minutes) ? minutes : undefined,
+      food: foodSelect.value,
+      style: state.style,
+    });
+  });
+
+  /** Marks the chosen button of a pair, for the eye and for a screen reader. */
+  function press(on: HTMLElement, off: HTMLElement) {
+    on.classList.add('active');
+    on.setAttribute('aria-pressed', 'true');
+    off.classList.remove('active');
+    off.setAttribute('aria-pressed', 'false');
+  }
 
   function flash(el: HTMLElement) {
     el.classList.remove('flash');
@@ -162,15 +220,16 @@ const foodKeys = Object.keys(FOODS) as FoodKey[];
     if (result.ceilingAmbiguous) {
       ambiguousEl.hidden = false;
       const unitLabel = state.style === 'oven' ? converterDict.unitOven : converterDict.unitBasket;
-      ambiguousTextEl.textContent = cappedNote(dict.ambiguousCeilingNoteTemplate, unitLabel, result);
+      ambiguousTextEl.textContent = cappedNote(dict.ambiguousCeilingNoteTemplate, unitLabel, result, state.unit);
     } else {
       ambiguousEl.hidden = true;
     }
 
-    unitFBtn.classList.toggle('active', state.unit === 'F');
-    unitCBtn.classList.toggle('active', state.unit === 'C');
-    styleBasketBtn.classList.toggle('active', state.style === 'basket');
-    styleOvenBtn.classList.toggle('active', state.style === 'oven');
+    if (state.unit === 'C') press(unitCBtn, unitFBtn);
+    else press(unitFBtn, unitCBtn);
+    if (state.style === 'oven') press(styleOvenBtn, styleBasketBtn);
+    else press(styleBasketBtn, styleOvenBtn);
+    rangeMessages.recheckTemp();
 
     flash(outMain);
     flash(outTime);
@@ -189,8 +248,7 @@ const foodKeys = Object.keys(FOODS) as FoodKey[];
     if (state.unit === 'F') return;
     tempInput.value = switchTempInput(tempInput.value, 'C', typed);
     state.unit = 'F';
-    unitFBtn.setAttribute('aria-pressed', 'true');
-    unitCBtn.setAttribute('aria-pressed', 'false');
+    savePrefs({ unit: 'F' });
     render();
   });
 
@@ -198,21 +256,18 @@ const foodKeys = Object.keys(FOODS) as FoodKey[];
     if (state.unit === 'C') return;
     tempInput.value = switchTempInput(tempInput.value, 'F', typed);
     state.unit = 'C';
-    unitFBtn.setAttribute('aria-pressed', 'false');
-    unitCBtn.setAttribute('aria-pressed', 'true');
+    savePrefs({ unit: 'C' });
     render();
   });
 
   styleBasketBtn.addEventListener('click', () => {
     state.style = 'basket';
-    styleBasketBtn.setAttribute('aria-pressed', 'true');
-    styleOvenBtn.setAttribute('aria-pressed', 'false');
+    savePrefs({ style: 'basket' });
     render();
   });
   styleOvenBtn.addEventListener('click', () => {
     state.style = 'oven';
-    styleBasketBtn.setAttribute('aria-pressed', 'false');
-    styleOvenBtn.setAttribute('aria-pressed', 'true');
+    savePrefs({ style: 'oven' });
     render();
   });
 
@@ -363,11 +418,26 @@ const foodKeys = Object.keys(FOODS) as FoodKey[];
     margin-right: 12px;
   }
 
+  /* Segmented control: a track with the chosen side raised on it. Buttons stay 44px tall inside the 48px track. */
+  .seg {
+    display: flex;
+    flex: 0 0 auto;
+    height: 48px;
+    padding: 2px;
+    border-radius: var(--radius-md);
+    background: var(--site-bg-segment);
+  }
+
+  .seg.wide {
+    width: 100%;
+  }
+
   .seg-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 48px;
+    height: 44px;
+    min-width: 44px;
     padding: 0 14px;
     border-radius: var(--radius-sm);
     font-family: var(--font-archivo);
@@ -375,10 +445,10 @@ const foodKeys = Object.keys(FOODS) as FoodKey[];
     font-weight: 600;
     cursor: pointer;
     flex: 0 0 auto;
-    background: var(--site-bg-segment);
+    background: transparent;
     border: 1px solid transparent;
     color: var(--site-text-muted);
-    transition: all 0.12s ease;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
   }
 
   .seg-btn.wide {
@@ -386,9 +456,10 @@ const foodKeys = Object.keys(FOODS) as FoodKey[];
     min-width: 0;
   }
 
-  .seg-btn.active {
-    background: var(--site-bg-card);
-    border: 1px solid transparent;
+  /* On aria-pressed, so the choice shows before the script runs. The border is 3:1 on the track in both themes. */
+  .seg-btn[aria-pressed='true'] {
+    background: var(--site-bg-segment-active);
+    border-color: var(--site-segment-border);
     color: var(--site-text);
     box-shadow: 0 1px 2px rgba(30,30,30,0.08);
     font-weight: 600;

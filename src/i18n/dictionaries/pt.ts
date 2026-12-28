@@ -54,7 +54,7 @@ const pt: Dictionary = {
     unitBasket: 'air fryer de cesto',
     unitOven: 'unidade tipo forno',
     cappedNoteTemplate:
-      'Sua receita pede mais calor do que uma {unit} consegue atingir. Foi limitada a {ceiling}°F com tempo extra adicionado — verifique antes e espere uma superfície um pouco menos crocante.',
+      'Sua receita pede mais calor do que uma {unit} consegue atingir. Foi limitada a {ceiling} com tempo extra adicionado — verifique antes e espere uma superfície um pouco menos crocante.',
     foods: {
       general: { label: 'Geral / variado', tip: 'Agite ou vire na metade do tempo.' },
       fries: { label: 'Batata frita', tip: 'Agite duas vezes — uma no início, outra na metade. Mantenha em uma única camada.' },
@@ -70,6 +70,32 @@ const pt: Dictionary = {
       casserole: { label: 'Gratinados e assados espessos', tip: 'Cubra com papel-alumínio se o topo dourar antes do centro esquentar.' },
     },
   },
+  widgetTools: {
+    copyLink: 'Copiar link',
+    linkCopied: 'Link copiado',
+    linkManual: 'Copie o link da barra de endereço',
+    temperatureUnit: 'Unidade de temperatura',
+    tempRangeTemplate: 'Digite uma temperatura de {min} a {max} °{unit}.',
+    timeRangeTemplate: 'Digite um tempo de {min} a {max} minutos.',
+    timer: {
+      startTemplate: 'Iniciar timer de {n} min',
+      heading: 'Timer de preparo',
+      nextCheckTemplate: 'A seguir: verifique a comida aos {n} min',
+      nextShakeTemplate: 'A seguir: agite aos {n} min',
+      nextFlipTemplate: 'A seguir: vire aos {n} min',
+      nextDone: 'A seguir: fim do preparo',
+      check: 'Verifique a comida agora',
+      shake: 'Agite o cesto agora',
+      flip: 'Vire a comida agora',
+      done: 'O tempo acabou. Confira se está bem cozido.',
+      pause: 'Pausar',
+      resume: 'Retomar',
+      addMinuteTemplate: '+{n} min',
+      stop: 'Parar',
+      close: 'Fechar',
+      keepOpen: 'Deixe esta página aberta para ouvir os avisos.',
+    },
+  },
   reverseConverter: {
     widgetLabel: 'Air fryer → Forno',
     airFryerTemperature: 'Temperatura da air fryer',
@@ -79,7 +105,7 @@ const pt: Dictionary = {
     ovenCaveat:
       'Um forno convencional não faz o ar circular como o cesto de uma air fryer — pré-aqueça por completo antes de colocar o alimento, e espere que uma única camada fique um pouco menos crocante do que na air fryer.',
     ambiguousCeilingNoteTemplate:
-      'Isso está no limite da sua {unit} ({ceiling}°F). Se este ajuste veio de converter para baixo uma receita de forno mais quente, o tempo já inclui cerca de 8% a mais — subtraia isso para um resultado mais preciso.',
+      'Isso está no limite da sua {unit} ({ceiling}). Se este ajuste veio de converter para baixo uma receita de forno mais quente, o tempo já inclui cerca de 8% a mais — subtraia isso para um resultado mais preciso.',
   },
   convectionConverter: {
     widgetLabel: "Convecção → Air fryer",
@@ -93,7 +119,7 @@ const pt: Dictionary = {
     ovenSetting: "Ajuste do forno de convecção",
     stepNote: "Arredondado a passos de 25°F do forno",
     ovenCaveat: "Mantenha o ventilador ligado e espalhe o alimento numa única camada, com espaço em volta de cada pedaço — uma assadeira de convecção lotada perde o fluxo de ar que estes tempos supõem.",
-    ambiguousCeilingNoteTemplate: "Isto está no limite do {unit} ({ceiling}°F). Se foi convertido para baixo a partir de uma receita de convecção mais quente, o tempo já inclui cerca de 8% extra — desconte isso, ou volte à receita original.",
+    ambiguousCeilingNoteTemplate: "Isto está no limite do {unit} ({ceiling}). Se foi convertido para baixo a partir de uma receita de convecção mais quente, o tempo já inclui cerca de 8% extra — desconte isso, ou volte à receita original.",
   },
   frozenConverter: {
     widgetLabel: "Embalagem congelada → Air fryer",

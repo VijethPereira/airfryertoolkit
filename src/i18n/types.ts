@@ -263,6 +263,37 @@ export interface Dictionary {
     cappedNoteTemplate: string;
     foods: Record<FoodKey, { label: string; tip: string }>;
   };
+  /** Share link, input limits and cook timer, shared by both converter widgets. */
+  widgetTools: {
+    copyLink: string;
+    linkCopied: string;
+    /** Shown when the clipboard is blocked: the link is put in the address bar instead. */
+    linkManual: string;
+    temperatureUnit: string;
+    /** {min}, {max} and {unit} come from the engine's tempRange(). */
+    tempRangeTemplate: string;
+    /** {min} and {max} come from the engine's MINUTES_RANGE. */
+    timeRangeTemplate: string;
+    /** {n} is a number of minutes in every timer template. */
+    timer: {
+      startTemplate: string;
+      heading: string;
+      nextCheckTemplate: string;
+      nextShakeTemplate: string;
+      nextFlipTemplate: string;
+      nextDone: string;
+      check: string;
+      shake: string;
+      flip: string;
+      done: string;
+      pause: string;
+      resume: string;
+      addMinuteTemplate: string;
+      stop: string;
+      close: string;
+      keepOpen: string;
+    };
+  };
   reverseConverter: {
     widgetLabel: string;
     airFryerTemperature: string;
@@ -270,7 +301,7 @@ export interface Dictionary {
     ovenSetting: string;
     stepNote: string;
     ovenCaveat: string;
-    /** {unit} and {ceiling} are replaced the same way as converter.cappedNoteTemplate, via cappedNote(). */
+    /** {unit} and {ceiling} (with its °F or °C) are replaced the same way as converter.cappedNoteTemplate, via cappedNote(). */
     ambiguousCeilingNoteTemplate: string;
   };
   /** Overrides merged over `converter` when ConverterWidget runs in convection mode. */

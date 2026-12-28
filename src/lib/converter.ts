@@ -273,13 +273,31 @@ export const DIAL_STEP = 5;
 /** A model's maxF on the dial: floored, never rounded up past the limit. */
 export const modelCeiling = (maxF: number) => Math.floor(maxF / DIAL_STEP) * DIAL_STEP;
 
+/** Recipe figures the converters accept. Outside them the result is null ("—"), never a guess. */
+export const TEMP_RANGE_F = { min: 100, max: 600 } as const;
+export const MINUTES_RANGE = { min: 1, max: 480 } as const;
+
+/** The accepted temperature range in `unit`, on that unit's 5° step and inside the °F limits. */
+export function tempRange(unit: TempUnit): { min: number; max: number } {
+  return unit === 'F'
+    ? { ...TEMP_RANGE_F }
+    : { min: Math.ceil(fToCExact(TEMP_RANGE_F.min) / 5) * 5, max: fToCDialFloor(TEMP_RANGE_F.max) };
+}
+
+export const isValidTemp = (value: number, unit: TempUnit): boolean => {
+  const { min, max } = tempRange(unit);
+  return value >= min && value <= max;
+};
+
+export const isValidMinutes = (value: number): boolean => value >= MINUTES_RANGE.min && value <= MINUTES_RANGE.max;
+
 function toAirFryer(profile: StyledProfile, input: Omit<ConversionInput, 'food'>): ConversionResult {
   const ovenF = input.unit === 'C' ? cToF(input.ovenTemp) : input.ovenTemp;
   const { dT, f: baseF } = profile;
   const ceiling = input.maxF !== undefined ? modelCeiling(input.maxF) : profile.ceiling;
   let f = baseF;
 
-  let outF: number | null = Number.isFinite(ovenF) ? Math.round((ovenF - dT) / 5) * 5 : null;
+  let outF: number | null = isValidTemp(input.ovenTemp, input.unit) ? Math.round((ovenF - dT) / 5) * 5 : null;
   let capped = false;
   if (outF !== null && outF > ceiling) {
     outF = ceiling;
@@ -287,7 +305,7 @@ function toAirFryer(profile: StyledProfile, input: Omit<ConversionInput, 'food'>
   }
   if (capped) f += 0.08;
 
-  const outMinutes: number | null = Number.isFinite(input.ovenMinutes)
+  const outMinutes: number | null = isValidMinutes(input.ovenMinutes)
     ? Math.max(1, Math.round(input.ovenMinutes * f))
     : null;
   // A result at the ceiling must not read hotter in °C than the dial allows: 400°F is 204.4°C, which
@@ -423,13 +441,20 @@ export function computePackSetting(input: PackSettingInput): ReverseConversionRe
   };
 }
 
-/** Fills a locale's cappedNoteTemplate ("...{unit}...{ceiling}...") with the resolved unit label and ceiling value. */
+/**
+ * Fills a locale's cappedNoteTemplate ("...{unit}...{ceiling}...") with the resolved unit label and the
+ * ceiling in the unit the user works in. `maxF` is a model's stated maximum: its °C figure is taken before
+ * the 5°F floor, like `outC`, so a 200°C (392°F) model reads 200°C.
+ */
 export function cappedNote(
   template: string,
   unitLabel: string,
   result: { ceiling: number },
+  tempUnit: TempUnit = 'F',
+  maxF: number = result.ceiling,
 ): string {
-  return template.replace('{unit}', unitLabel).replace('{ceiling}', String(result.ceiling));
+  const ceiling = tempUnit === 'C' ? fToCDialFloor(maxF) : result.ceiling;
+  return template.replace('{unit}', unitLabel).replace('{ceiling}', `${ceiling}°${tempUnit}`);
 }
 
 /** Real oven dials/digital controls step in 25°F increments, not the 5°F an air fryer uses. */
@@ -490,11 +515,11 @@ function fromAirFryer(profile: StyledProfile, input: ReverseConversionInput): Re
   const airFryerF = input.unit === 'C' ? cToF(input.airFryerTemp) : input.airFryerTemp;
   const { dT, f, ceiling } = profile;
 
-  const outF: number | null = Number.isFinite(airFryerF)
+  const outF: number | null = isValidTemp(input.airFryerTemp, input.unit)
     ? Math.round((airFryerF + dT) / OVEN_TEMP_STEP) * OVEN_TEMP_STEP
     : null;
 
-  const outMinutes: number | null = Number.isFinite(input.airFryerMinutes)
+  const outMinutes: number | null = isValidMinutes(input.airFryerMinutes)
     ? Math.max(1, Math.round(input.airFryerMinutes / f))
     : null;
 
@@ -507,7 +532,7 @@ function fromAirFryer(profile: StyledProfile, input: ReverseConversionInput): Re
     outMinutes,
     gasMark: outF !== null ? gasMarkFor(outF) : null,
     ceiling,
-    ceilingAmbiguous: Number.isFinite(airFryerF) && airFryerF >= ceiling,
+    ceilingAmbiguous: outF !== null && airFryerF >= ceiling,
   };
 }
 

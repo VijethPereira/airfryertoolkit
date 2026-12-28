@@ -54,7 +54,7 @@ const fr: Dictionary = {
     unitBasket: 'friteuse à panier',
     unitOven: 'appareil type four',
     cappedNoteTemplate:
-      'Votre recette demande plus de chaleur qu’une {unit} ne peut atteindre. Le réglage a été limité à {ceiling}°F avec du temps ajouté en compensation — vérifiez la cuisson un peu plus tôt et attendez-vous à une surface légèrement moins croustillante.',
+      'Votre recette demande plus de chaleur qu’une {unit} ne peut atteindre. Le réglage a été limité à {ceiling} avec du temps ajouté en compensation — vérifiez la cuisson un peu plus tôt et attendez-vous à une surface légèrement moins croustillante.',
     foods: {
       general: { label: 'Général / mixte', tip: 'Secouez ou retournez à mi-cuisson.' },
       fries: { label: 'Frites et pommes de terre', tip: 'Secouez deux fois — une fois tôt, une fois à mi-cuisson. Gardez une seule couche.' },
@@ -70,6 +70,32 @@ const fr: Dictionary = {
       casserole: { label: 'Gratins et plats épais', tip: 'Couvrez de papier aluminium si le dessus dore avant que le centre soit chaud.' },
     },
   },
+  widgetTools: {
+    copyLink: 'Copier le lien',
+    linkCopied: 'Lien copié',
+    linkManual: 'Copiez le lien dans la barre d’adresse',
+    temperatureUnit: 'Unité de température',
+    tempRangeTemplate: 'Saisissez une température de {min} à {max} °{unit}.',
+    timeRangeTemplate: 'Saisissez une durée de {min} à {max} minutes.',
+    timer: {
+      startTemplate: 'Lancer le minuteur ({n} min)',
+      heading: 'Minuteur',
+      nextCheckTemplate: 'Ensuite : vérifiez la cuisson à {n} min',
+      nextShakeTemplate: 'Ensuite : secouez à {n} min',
+      nextFlipTemplate: 'Ensuite : retournez à {n} min',
+      nextDone: 'Ensuite : fin de la cuisson',
+      check: 'Vérifiez la cuisson maintenant',
+      shake: 'Secouez le panier maintenant',
+      flip: 'Retournez les aliments maintenant',
+      done: 'C’est terminé. Vérifiez que c’est bien cuit.',
+      pause: 'Pause',
+      resume: 'Reprendre',
+      addMinuteTemplate: '+{n} min',
+      stop: 'Arrêter',
+      close: 'Fermer',
+      keepOpen: 'Gardez cette page ouverte pour entendre les alertes.',
+    },
+  },
   reverseConverter: {
     widgetLabel: 'Friteuse à air → Four',
     airFryerTemperature: 'Température de la friteuse à air',
@@ -79,7 +105,7 @@ const fr: Dictionary = {
     ovenCaveat:
       'Un four classique ne fait pas circuler l’air comme le panier d’une friteuse à air — préchauffez-le complètement avant d’enfourner, et attendez-vous à ce qu’une seule couche d’aliments croustille un peu moins qu’à la friteuse à air.',
     ambiguousCeilingNoteTemplate:
-      'Ceci est au plafond de votre {unit} ({ceiling}°F). Si ce réglage vient de la conversion à la baisse d’une recette de four plus chaude, le temps inclut déjà environ 8 % en plus — retirez-le pour un résultat plus précis.',
+      'Ceci est au plafond de votre {unit} ({ceiling}). Si ce réglage vient de la conversion à la baisse d’une recette de four plus chaude, le temps inclut déjà environ 8 % en plus — retirez-le pour un résultat plus précis.',
   },
   convectionConverter: {
     widgetLabel: "Convection → Friteuse à air",
@@ -93,7 +119,7 @@ const fr: Dictionary = {
     ovenSetting: "Réglage chaleur tournante",
     stepNote: "Arrondi aux paliers de 25°F d’un four",
     ovenCaveat: "Gardez la chaleur tournante activée et étalez les aliments en une seule couche, avec de l’espace autour de chaque morceau — une plaque surchargée perd la circulation d’air sur laquelle reposent ces temps.",
-    ambiguousCeilingNoteTemplate: "Cette valeur est au plafond du {unit} ({ceiling}°F). Si elle a été obtenue en convertissant une recette à chaleur tournante plus chaude, le temps inclut déjà environ 8 % de plus — retirez-les, ou repartez de la recette d’origine.",
+    ambiguousCeilingNoteTemplate: "Cette valeur est au plafond du {unit} ({ceiling}). Si elle a été obtenue en convertissant une recette à chaleur tournante plus chaude, le temps inclut déjà environ 8 % de plus — retirez-les, ou repartez de la recette d’origine.",
   },
   frozenConverter: {
     widgetLabel: "Emballage surgelé → Friteuse à air",

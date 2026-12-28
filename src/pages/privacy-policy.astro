@@ -6,7 +6,7 @@ import Footer from '../components/Footer.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import siteConfig from '../site.config.ts';
 
-const effectiveDate = 'December 23, 2026';
+const effectiveDate = 'December 28, 2026';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -51,6 +51,13 @@ const jsonLd = {
           Calculations run in your browser. Some pages put your settings, such as temperature, time
           and food, in the page address so you can share them. That address can reach our server and,
           when it is loaded, Google Analytics.
+        </p>
+        <p>
+          The site keeps a few things in your own browser so you do not have to set them again: the
+          light or dark theme, the temperature unit and air fryer style you last chose, and a running
+          cook timer (until you close the tab). We do not send this stored data to our server or to
+          Google Analytics. A link you copy does include the unit and style, as described above.
+          Clearing this site's data in your browser removes what is stored.
         </p>
 
         <h2>2. Cookies</h2>

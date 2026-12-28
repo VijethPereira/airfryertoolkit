@@ -54,7 +54,7 @@ const en: Dictionary = {
     unitBasket: 'basket model',
     unitOven: 'oven-style unit',
     cappedNoteTemplate:
-      'Your recipe runs hotter than a {unit} can go. Held at {ceiling}°F with time added back — check early and expect a slightly softer surface.',
+      'Your recipe runs hotter than a {unit} can go. Held at {ceiling} with time added back — check early and expect a slightly softer surface.',
     foods: {
       general: { label: 'General / mixed', tip: 'Shake or flip at the halfway mark.' },
       fries: { label: 'Fries & potatoes', tip: 'Shake twice — once early, once at halfway. Keep to a single layer.' },
@@ -70,6 +70,32 @@ const en: Dictionary = {
       casserole: { label: 'Casseroles & thick bakes', tip: 'Cover with foil if the top browns before the middle is hot.' },
     },
   },
+  widgetTools: {
+    copyLink: 'Copy link',
+    linkCopied: 'Link copied',
+    linkManual: 'Copy the link from the address bar',
+    temperatureUnit: 'Temperature unit',
+    tempRangeTemplate: 'Enter a temperature from {min} to {max}°{unit}.',
+    timeRangeTemplate: 'Enter a time from {min} to {max} minutes.',
+    timer: {
+      startTemplate: 'Start {n} min timer',
+      heading: 'Cook timer',
+      nextCheckTemplate: 'Next: check the food at {n} min',
+      nextShakeTemplate: 'Next: shake at {n} min',
+      nextFlipTemplate: 'Next: flip at {n} min',
+      nextDone: 'Next: the end of the cook',
+      check: 'Check the food now',
+      shake: 'Shake the basket now',
+      flip: 'Flip the food now',
+      done: 'Time is up. Make sure it is cooked through.',
+      pause: 'Pause',
+      resume: 'Resume',
+      addMinuteTemplate: '+{n} min',
+      stop: 'Stop',
+      close: 'Close',
+      keepOpen: 'Keep this page open to hear the alerts.',
+    },
+  },
   reverseConverter: {
     widgetLabel: 'Air fryer → Oven',
     airFryerTemperature: 'Air fryer temperature',
@@ -79,7 +105,7 @@ const en: Dictionary = {
     ovenCaveat:
       "A standard oven doesn't circulate air the way a fryer basket does — preheat fully before adding food, and expect single-layer crisping to fall a little short of the air-fried result.",
     ambiguousCeilingNoteTemplate:
-      'This is at the {unit} ceiling ({ceiling}°F). If it was itself converted down from a hotter oven, the time already includes about 8% extra — subtract that back out for a more accurate result.',
+      'This is at the {unit} ceiling ({ceiling}). If it was itself converted down from a hotter oven, the time already includes about 8% extra — subtract that back out for a more accurate result.',
   },
   convectionConverter: {
     widgetLabel: "Convection → Air fryer",
@@ -93,7 +119,7 @@ const en: Dictionary = {
     ovenSetting: "Convection oven setting",
     stepNote: "Rounded to 25°F oven-dial steps",
     ovenCaveat: "Keep the fan on and spread the food in a single layer with space around each piece — a crowded convection tray loses the airflow these times assume.",
-    ambiguousCeilingNoteTemplate: "This is at the {unit} ceiling ({ceiling}°F). If it was converted down from a hotter convection recipe, the time already includes about 8% extra — subtract that back out, or go back to the original recipe.",
+    ambiguousCeilingNoteTemplate: "This is at the {unit} ceiling ({ceiling}). If it was converted down from a hotter convection recipe, the time already includes about 8% extra — subtract that back out, or go back to the original recipe.",
   },
   frozenConverter: {
     widgetLabel: "Frozen pack → Air fryer",

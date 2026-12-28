@@ -54,7 +54,7 @@ const de: Dictionary = {
     unitBasket: 'Korb-Heißluftfritteuse',
     unitOven: 'Ofen-artiges Gerät',
     cappedNoteTemplate:
-      'Dein Rezept braucht mehr Hitze, als eine {unit} erreichen kann. Die Einstellung wurde auf {ceiling}°F begrenzt, mit zusätzlicher Zeit als Ausgleich — prüfe etwas früher und rechne mit einer etwas weniger knusprigen Oberfläche.',
+      'Dein Rezept braucht mehr Hitze, als eine {unit} erreichen kann. Die Einstellung wurde auf {ceiling} begrenzt, mit zusätzlicher Zeit als Ausgleich — prüfe etwas früher und rechne mit einer etwas weniger knusprigen Oberfläche.',
     foods: {
       general: { label: 'Allgemein / gemischt', tip: 'Nach der Hälfte der Zeit schütteln oder wenden.' },
       fries: { label: 'Pommes frites & Kartoffeln', tip: 'Zweimal schütteln — einmal früh, einmal zur Halbzeit. Nur eine Schicht verwenden.' },
@@ -70,6 +70,32 @@ const de: Dictionary = {
       casserole: { label: 'Aufläufe & dicke Backwaren', tip: 'Mit Alufolie abdecken, wenn die Oberseite bräunt, bevor die Mitte heiß ist.' },
     },
   },
+  widgetTools: {
+    copyLink: 'Link kopieren',
+    linkCopied: 'Link kopiert',
+    linkManual: 'Kopiere den Link aus der Adresszeile',
+    temperatureUnit: 'Temperatureinheit',
+    tempRangeTemplate: 'Gib eine Temperatur von {min} bis {max} °{unit} ein.',
+    timeRangeTemplate: 'Gib eine Zeit von {min} bis {max} Minuten ein.',
+    timer: {
+      startTemplate: 'Timer starten ({n} Min)',
+      heading: 'Garzeit-Timer',
+      nextCheckTemplate: 'Als Nächstes: Essen prüfen bei {n} Min',
+      nextShakeTemplate: 'Als Nächstes: schütteln bei {n} Min',
+      nextFlipTemplate: 'Als Nächstes: wenden bei {n} Min',
+      nextDone: 'Als Nächstes: Ende der Garzeit',
+      check: 'Jetzt das Essen prüfen',
+      shake: 'Jetzt den Korb schütteln',
+      flip: 'Jetzt das Essen wenden',
+      done: 'Die Zeit ist um. Prüfe, ob alles durchgegart ist.',
+      pause: 'Pause',
+      resume: 'Weiter',
+      addMinuteTemplate: '+{n} Min',
+      stop: 'Stopp',
+      close: 'Schließen',
+      keepOpen: 'Lass diese Seite offen, um die Signale zu hören.',
+    },
+  },
   reverseConverter: {
     widgetLabel: 'Heißluftfritteuse → Ofen',
     airFryerTemperature: 'Temperatur der Heißluftfritteuse',
@@ -79,7 +105,7 @@ const de: Dictionary = {
     ovenCaveat:
       'Ein normaler Ofen lässt die Luft nicht wie der Korb einer Heißluftfritteuse zirkulieren — heize ihn vollständig vor, bevor du das Essen hineingibst, und rechne damit, dass eine einzelne Schicht etwas weniger knusprig wird als in der Heißluftfritteuse.',
     ambiguousCeilingNoteTemplate:
-      'Das liegt an der Obergrenze deiner {unit} ({ceiling}°F). Wenn diese Einstellung selbst aus einem heißeren Ofenrezept nach unten umgerechnet wurde, enthält die Zeit bereits etwa 8 % extra — ziehe das für ein genaueres Ergebnis wieder ab.',
+      'Das liegt an der Obergrenze deiner {unit} ({ceiling}). Wenn diese Einstellung selbst aus einem heißeren Ofenrezept nach unten umgerechnet wurde, enthält die Zeit bereits etwa 8 % extra — ziehe das für ein genaueres Ergebnis wieder ab.',
   },
   convectionConverter: {
     widgetLabel: "Umluft → Heißluftfritteuse",
@@ -93,7 +119,7 @@ const de: Dictionary = {
     ovenSetting: "Umluft-Einstellung",
     stepNote: "Auf 25°F-Ofenstufen gerundet",
     ovenCaveat: "Lass den Ventilator an und verteile das Essen in einer Schicht mit Platz um jedes Stück — ein überladenes Umluftblech verliert die Luftzirkulation, von der diese Zeiten ausgehen.",
-    ambiguousCeilingNoteTemplate: "Dieser Wert liegt an der Obergrenze des {unit} ({ceiling}°F). Wurde er aus einem heißeren Umluftrezept heruntergerechnet, enthält die Zeit bereits etwa 8 % extra — zieh die wieder ab oder geh zum Originalrezept zurück.",
+    ambiguousCeilingNoteTemplate: "Dieser Wert liegt an der Obergrenze des {unit} ({ceiling}). Wurde er aus einem heißeren Umluftrezept heruntergerechnet, enthält die Zeit bereits etwa 8 % extra — zieh die wieder ab oder geh zum Originalrezept zurück.",
   },
   frozenConverter: {
     widgetLabel: "Tiefkühlpackung → Heißluftfritteuse",

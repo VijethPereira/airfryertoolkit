@@ -1,7 +1,8 @@
 ---
 import { FOODS, FROZEN_FOODS, type FoodKey, type FrozenFoodKey } from '../lib/converter';
 import { getDictionary } from '../i18n/dictionaries';
-import { DEFAULT_LOCALE, OVEN_MARK_SCALE, type LocaleCode } from '../i18n/locales';
+import { DEFAULT_LOCALE, OVEN_MARK_SCALE, RECIPE_UNIT, type LocaleCode } from '../i18n/locales';
+import { localizedPath } from '../i18n/utils';
 
 interface Props {
   locale?: LocaleCode;
@@ -19,7 +20,7 @@ interface Props {
   initialFood?: FoodKey | FrozenFoodKey;
   /** Frozen mode: the preset's own turn type/count for `initialFood` (applies only while that food is selected). */
   initialTurn?: { turn: 'shake' | 'flip'; turns: number };
-  /** Temperature unit the initialTemp is in (°F or °C). */
+  /** Temperature unit the initialTemp is in (°F or °C). Without an initialTemp the widget opens in the locale's own unit. */
   initialUnit?: 'F' | 'C';
   /**
    * Brand pages: a model picker. Choosing a model sets its style and clamps to its own air-fry
@@ -29,7 +30,7 @@ interface Props {
   modelLabels?: { picker: string; any: string };
 }
 
-const { locale = DEFAULT_LOCALE, source = 'oven', initialTemp, initialUnit = 'F', initialTime, initialFood, initialTurn, models = [], modelLabels } = Astro.props;
+const { locale = DEFAULT_LOCALE, source = 'oven', initialTemp, initialUnit: pageUnit = 'F', initialTime, initialFood, initialTurn, models = [], modelLabels } = Astro.props;
 const turnOverride = initialTurn && initialFood ? { food: initialFood, ...initialTurn } : null;
 const markScale = OVEN_MARK_SCALE[locale];
 const all = getDictionary(locale);
@@ -47,8 +48,14 @@ const foodOptions = frozenDict
   : (Object.keys(FOODS) as FoodKey[]).map((key) => ({ key, ...baseDict.foods[key] }));
 const tips = Object.fromEntries(foodOptions.map(({ key, tip }) => [key, tip]));
 const defaultFood = initialFood ?? (frozenDict ? 'fries' : 'general');
-// A typical US frozen-fries pack (425°F / 20 min) vs. the flagship's 400°F / 25 min oven recipe.
-const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 20 } : { temp: initialTemp ?? 400, time: initialTime ?? 25 };
+// A typical frozen-fries pack (425°F or 220°C, 20 min) vs. the flagship's 400°F or 200°C, 25 min oven recipe.
+const startTemps = frozenDict ? { F: 425, C: 220 } : { F: 400, C: 200 };
+const initialUnit = initialTemp === undefined ? RECIPE_UNIT[locale] : pageUnit;
+const defaults = { temp: initialTemp ?? startTemps[initialUnit], time: initialTime ?? (frozenDict ? 20 : 25) };
+const tools = all.widgetTools;
+// A page that is about one temperature keeps its own figure and unit; the others follow the visitor's saved unit.
+const ownTemp = initialTemp !== undefined;
+const convectionPath = localizedPath(locale, '/convection-to-air-fryer');
 ---
 
 <div class="widget-card">
@@ -61,19 +68,24 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
     <div class="field grow">
       <label for="afk-temp">{dict.ovenTemperature}</label>
       <div class="input-with-toggle">
-        <input id="afk-temp" type="number" inputmode="numeric" value={defaults.temp} />
-        <button type="button" id="afk-unit-f" class="seg-btn" aria-pressed={initialUnit === 'F' ? 'true' : 'false'}>°F</button>
-        <button type="button" id="afk-unit-c" class="seg-btn" aria-pressed={initialUnit === 'C' ? 'true' : 'false'}>°C</button>
+        <input id="afk-temp" type="number" inputmode="numeric" value={defaults.temp} aria-describedby="afk-temp-error" />
+        <div class="seg" role="group" aria-label={tools.temperatureUnit}>
+          <button type="button" id="afk-unit-f" class="seg-btn" aria-pressed={initialUnit === 'F' ? 'true' : 'false'}>°F</button>
+          <button type="button" id="afk-unit-c" class="seg-btn" aria-pressed={initialUnit === 'C' ? 'true' : 'false'}>°C</button>
+        </div>
       </div>
     </div>
     <div class="field narrow">
       <label for="afk-time">{dict.ovenTime}</label>
       <div class="input-with-suffix">
-        <input id="afk-time" type="number" inputmode="numeric" value={defaults.time} />
+        <input id="afk-time" type="number" inputmode="numeric" value={defaults.time} aria-describedby="afk-time-error" />
         <span class="suffix">{dict.min}</span>
       </div>
     </div>
   </div>
+
+  <p id="afk-temp-error" class="input-error" role="alert" hidden></p>
+  <p id="afk-time-error" class="input-error" role="alert" hidden></p>
 
   {models.length > 0 && modelLabels && (
     <div class="field-row">
@@ -92,8 +104,8 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
   {frozenDict && (
     <div class="field-row">
       <div class="field">
-        <span class="field-label">{frozenDict.packType}</span>
-        <div class="input-with-toggle wide">
+        <span id="afk-pack-label" class="field-label">{frozenDict.packType}</span>
+        <div class="seg wide" role="group" aria-labelledby="afk-pack-label">
           <button type="button" id="afk-pack-conventional" class="seg-btn wide" aria-pressed="true">{frozenDict.packConventional}</button>
           <button type="button" id="afk-pack-fan" class="seg-btn wide" aria-pressed="false">{frozenDict.packFan}</button>
         </div>
@@ -111,8 +123,8 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
       </select>
     </div>
     <div class="field">
-      <span class="field-label">{dict.airFryerStyle}</span>
-      <div class="input-with-toggle wide">
+      <span id="afk-style-label" class="field-label">{dict.airFryerStyle}</span>
+      <div class="seg wide" role="group" aria-labelledby="afk-style-label">
         <button type="button" id="afk-style-basket" class="seg-btn wide" aria-pressed="true">{dict.basket}</button>
         <button type="button" id="afk-style-oven" class="seg-btn wide" aria-pressed="false">{dict.ovenStyle}</button>
       </div>
@@ -149,10 +161,32 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
     </p>
   )}
 
+  <div class="widget-actions">
+    <button type="button" id="afk-timer-start" class="btn-secondary" hidden></button>
+    <button type="button" id="afk-copy" class="btn-secondary">{tools.copyLink}</button>
+    <span id="afk-copy-status" class="widget-status" role="status"></span>
+  </div>
+
+  <div id="afk-timer" class="cook-timer" role="group" aria-labelledby="afk-timer-heading" hidden>
+    <p id="afk-timer-heading" class="cook-timer-heading">{tools.timer.heading}</p>
+    <div class="cook-timer-row">
+      <span id="afk-timer-left" class="cook-timer-left" role="timer"></span>
+      <span id="afk-timer-cue" class="cook-timer-cue" role="status"></span>
+    </div>
+    <div class="widget-actions">
+      <button type="button" id="afk-timer-pause" class="btn-secondary">{tools.timer.pause}</button>
+      <button type="button" id="afk-timer-add" class="btn-secondary">{tools.timer.addMinuteTemplate.replace('{n}', '1')}</button>
+      <button type="button" id="afk-timer-stop" class="btn-secondary">{tools.timer.stop}</button>
+    </div>
+    <p class="cook-timer-note">{tools.timer.keepOpen}</p>
+  </div>
+
   <slot />
 </div>
 
-<script is:inline define:vars={{ dict, source, frozenDict, tips, markScale, turnOverride, models, initialUnit }}>
+<script is:inline define:vars={{ dict, source, frozenDict, tips, markScale, turnOverride, models, initialUnit, tools, startTemps, ownTemp, convectionPath }}>
+  window.__afkTools = tools;
+  window.__afkStart = { temps: startTemps, ownTemp, convectionPath };
   window.__afkDict = dict;
   window.__afkInitialUnit = initialUnit;
   window.__afkModels = models;
@@ -182,6 +216,10 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
     type TypedTemp,
   } from '../lib/converter';
   import { preheatForSetting } from '../lib/preheat';
+  import { planTimer } from '../lib/cook-timer';
+  import { createCookTimer } from '../lib/cook-timer-ui';
+  import { loadPrefs, readSettings, savePrefs, settingsUrl } from '../lib/widget-settings';
+  import { setupCopyLink, setupRangeMessages } from '../lib/widget-ui';
   import type { Dictionary } from '../i18n/types';
 
   const {
@@ -193,8 +231,12 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
     __afkTurnOverride: turnOverride,
     __afkModels: models,
     __afkInitialUnit: initialUnit,
+    __afkTools: tools,
+    __afkStart: start,
   } = window as unknown as {
     __afkInitialUnit: TempUnit;
+    __afkTools: Dictionary['widgetTools'];
+    __afkStart: { temps: Record<TempUnit, number>; ownTemp: boolean; convectionPath: string };
     __afkDict: Dictionary['converter'];
     __afkSource: 'oven' | 'convection' | 'frozen';
     __afkFrozenDict: Dictionary['frozenConverter'] | null;
@@ -234,9 +276,54 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
   // with an `afk:input` event; the widget is never cloned for that.
   let engine: 'oven' | 'convection' = source === 'convection' ? 'convection' : 'oven';
 
-  // /frozen?food=wings (the homepage teaser's Go button) opens with that food selected.
-  const requestedFood = new URLSearchParams(window.location.search).get('food');
-  if (requestedFood && [...foodSelect.options].some((o) => o.value === requestedFood)) foodSelect.value = requestedFood;
+  // The visitor's own unit and appliance first, then whatever a shared link asks for.
+  // /frozen?food=wings (the homepage teaser's Go button) is such a link with only a food.
+  const prefs = loadPrefs();
+  const shared = readSettings(window.location.search);
+  if (prefs.style) state.style = prefs.style;
+  if (prefs.unit && !start.ownTemp && prefs.unit !== state.unit) {
+    state.unit = prefs.unit;
+    tempInput.value = String(start.temps[state.unit]);
+  }
+  const hasOption = (select: HTMLSelectElement | null, value?: string) => !!value && [...(select?.options ?? [])].some((o) => o.value === value);
+  if (hasOption(foodSelect, shared.food)) foodSelect.value = shared.food!;
+  if (hasOption(modelSelect, shared.model)) {
+    modelSelect!.value = shared.model!;
+    state.style = selectedModel()!.style;
+  }
+  if (shared.temp !== undefined) {
+    state.unit = shared.unit!;
+    tempInput.value = String(shared.temp);
+  }
+  if (shared.minutes !== undefined) timeInput.value = String(shared.minutes);
+  if (shared.style) state.style = shared.style;
+  if (shared.pack) state.pack = shared.pack;
+
+  const timer = createCookTimer(tools.timer);
+  const rangeMessages = setupRangeMessages('afk', tools, () => state.unit);
+  setupCopyLink('afk', tools, () => {
+    const temp = parseFloat(tempInput.value);
+    const minutes = parseFloat(timeInput.value);
+    // The fan input of a °C landing page is this page's own; the same recipe lives on the convection converter.
+    const path = source === 'oven' && engine === 'convection' ? start.convectionPath : window.location.pathname;
+    return settingsUrl(window.location.origin, path, {
+      temp: Number.isFinite(temp) ? temp : undefined,
+      unit: state.unit,
+      minutes: Number.isFinite(minutes) ? minutes : undefined,
+      food: foodSelect.value,
+      style: state.style,
+      pack: source === 'frozen' ? state.pack : undefined,
+      model: modelSelect?.value || undefined,
+    });
+  });
+
+  /** Marks the chosen button of a pair, for the eye and for a screen reader. */
+  function press(on: HTMLElement | null, off: HTMLElement | null) {
+    on?.classList.add('active');
+    on?.setAttribute('aria-pressed', 'true');
+    off?.classList.remove('active');
+    off?.setAttribute('aria-pressed', 'false');
+  }
 
   function joinTimes(times: number[], listJoin: string): string {
     if (times.length <= 1) return times.join('');
@@ -262,8 +349,8 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
       rawEl.hidden = !(result.raw && hasInternal);
       rawTextEl.textContent = result.raw && hasInternal ? fill(fd.rawWarningTemplate) : '';
     }
-    packConventionalBtn?.classList.toggle('active', state.pack === 'conventional');
-    packFanBtn?.classList.toggle('active', state.pack === 'fan');
+    if (state.pack === 'fan') press(packFanBtn, packConventionalBtn);
+    else press(packConventionalBtn, packFanBtn);
   }
 
   function flash(el: HTMLElement) {
@@ -281,11 +368,13 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
     const base = { ovenTemp, unit: state.unit, ovenMinutes, style: state.style, maxF: model?.maxF };
 
     let result: ConversionResult;
+    let turns: Parameters<typeof planTimer>[2] = null;
     if (source === 'frozen' && frozenDict) {
       const turn = turnOverride && turnOverride.food === food ? { turn: turnOverride.turn, turns: turnOverride.turns } : undefined;
       const frozen = computeAirFryerSettingFromFrozen({ ...base, food: food as FrozenFoodKey, pack: state.pack, turnOverride: turn });
       renderFrozen(frozen, frozenDict);
       result = frozen;
+      turns = { kind: frozen.turn, at: frozen.turnAtMinutes };
     } else {
       const compute = engine === 'convection' ? computeAirFryerSettingFromConvection : computeAirFryerSetting;
       result = compute({ ...base, food: food as FoodKey });
@@ -307,15 +396,19 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
     if (result.capped) {
       cappedEl.hidden = false;
       const unitLabel = model ? model.label : state.style === 'oven' ? dict.unitOven : dict.unitBasket;
-      cappedTextEl.textContent = cappedNote(dict.cappedNoteTemplate, unitLabel, result);
+      cappedTextEl.textContent = cappedNote(dict.cappedNoteTemplate, unitLabel, result, state.unit, model?.maxF);
     } else {
       cappedEl.hidden = true;
     }
 
-    unitFBtn.classList.toggle('active', state.unit === 'F');
-    unitCBtn.classList.toggle('active', state.unit === 'C');
-    styleBasketBtn.classList.toggle('active', state.style === 'basket');
-    styleOvenBtn.classList.toggle('active', state.style === 'oven');
+    if (state.unit === 'C') press(unitCBtn, unitFBtn);
+    else press(unitFBtn, unitCBtn);
+    if (state.style === 'oven') press(styleOvenBtn, styleBasketBtn);
+    else press(styleBasketBtn, styleOvenBtn);
+
+    // Without a temperature there is nothing to cook at yet, so no timer either.
+    timer.setPlan(ok ? planTimer(result.outMinutes, result.checkAtMinutes, turns) : null);
+    rangeMessages.recheckTemp();
 
     flash(outMain);
     flash(outTime);
@@ -339,8 +432,7 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
     if (state.unit === 'F') return;
     tempInput.value = switchTempInput(tempInput.value, 'C', typed);
     state.unit = 'F';
-    unitFBtn.setAttribute('aria-pressed', 'true');
-    unitCBtn.setAttribute('aria-pressed', 'false');
+    savePrefs({ unit: 'F' });
     render();
   });
 
@@ -348,33 +440,26 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
     if (state.unit === 'C') return;
     tempInput.value = switchTempInput(tempInput.value, 'F', typed);
     state.unit = 'C';
-    unitFBtn.setAttribute('aria-pressed', 'false');
-    unitCBtn.setAttribute('aria-pressed', 'true');
+    savePrefs({ unit: 'C' });
     render();
   });
 
   styleBasketBtn.addEventListener('click', () => {
     state.style = 'basket';
-    styleBasketBtn.setAttribute('aria-pressed', 'true');
-    styleOvenBtn.setAttribute('aria-pressed', 'false');
+    savePrefs({ style: 'basket' });
     render();
   });
   styleOvenBtn.addEventListener('click', () => {
     state.style = 'oven';
-    styleBasketBtn.setAttribute('aria-pressed', 'false');
-    styleOvenBtn.setAttribute('aria-pressed', 'true');
+    savePrefs({ style: 'oven' });
     render();
   });
   packConventionalBtn?.addEventListener('click', () => {
     state.pack = 'conventional';
-    packConventionalBtn?.setAttribute('aria-pressed', 'true');
-    packFanBtn?.setAttribute('aria-pressed', 'false');
     render();
   });
   packFanBtn?.addEventListener('click', () => {
     state.pack = 'fan';
-    packConventionalBtn?.setAttribute('aria-pressed', 'false');
-    packFanBtn?.setAttribute('aria-pressed', 'true');
     render();
   });
 
@@ -383,11 +468,7 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
   document.addEventListener('afk:input', (e) => {
     const detail = (e as CustomEvent<{ engine?: 'oven' | 'convection'; temp?: number; unit?: TempUnit }>).detail ?? {};
     if (source !== 'frozen' && detail.engine) engine = detail.engine;
-    if (detail.unit) {
-      state.unit = detail.unit;
-      unitFBtn.setAttribute('aria-pressed', String(detail.unit === 'F'));
-      unitCBtn.setAttribute('aria-pressed', String(detail.unit === 'C'));
-    }
+    if (detail.unit) state.unit = detail.unit;
     if (detail.temp !== undefined && Number.isFinite(detail.temp)) tempInput.value = String(detail.temp);
     if (detail.unit || detail.temp !== undefined) typed = { value: tempInput.value, unit: state.unit };
     render();
@@ -540,11 +621,26 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
     margin-right: 12px;
   }
 
+  /* Segmented control: a track with the chosen side raised on it. Buttons stay 44px tall inside the 48px track. */
+  .seg {
+    display: flex;
+    flex: 0 0 auto;
+    height: 48px;
+    padding: 2px;
+    border-radius: var(--radius-md);
+    background: var(--site-bg-segment);
+  }
+
+  .seg.wide {
+    width: 100%;
+  }
+
   .seg-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 48px;
+    height: 44px;
+    min-width: 44px;
     padding: 0 14px;
     border-radius: var(--radius-sm);
     font-family: var(--font-archivo);
@@ -552,10 +648,10 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
     font-weight: 600;
     cursor: pointer;
     flex: 0 0 auto;
-    background: var(--site-bg-segment);
+    background: transparent;
     border: 1px solid transparent;
     color: var(--site-text-muted);
-    transition: all 0.12s ease;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
   }
 
   .seg-btn.wide {
@@ -563,9 +659,10 @@ const defaults = frozenDict ? { temp: initialTemp ?? 425, time: initialTime ?? 2
     min-width: 0;
   }
 
-  .seg-btn.active {
-    background: var(--site-bg-card);
-    border: 1px solid transparent;
+  /* On aria-pressed, so the choice shows before the script runs. The border is 3:1 on the track in both themes. */
+  .seg-btn[aria-pressed='true'] {
+    background: var(--site-bg-segment-active);
+    border-color: var(--site-segment-border);
     color: var(--site-text);
     box-shadow: 0 1px 2px rgba(30,30,30,0.08);
     font-weight: 600;

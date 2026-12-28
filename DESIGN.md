@@ -170,7 +170,9 @@ Canvas background, 1px hairline bottom border, not sticky. Logo mark (28px) + "a
 ### Converter card (every tool page and the homepage hero)
 White paper, 1px hairline, 16px radius, 28px padding, 18px gap.
 - **Inputs:** label above (Archivo 600 13px, body colour), field 48px tall, `--color-field` fill, 1px `--color-input-border`, 8px radius; value Archivo 500 20px; unit suffix (°F, min) muted 15px inside the field on the right.
-- **Segmented control** (Basket / Oven-style, °F / °C): `--color-segment` track, 4px padding, 10px radius; active segment white, Archivo 600, 1px shadow `0 1px 2px rgba(30,30,30,0.08)`; inactive transparent, muted, Archivo 500. Real `<button aria-pressed>`.
+- **Segmented control** (Basket / Oven-style, °F / °C): 48px `--site-bg-segment` track, 2px padding so each button keeps 44px, 8px radius; active segment `--site-bg-segment-active` with a 1px `--site-segment-border` (3:1 on the track in both themes) and shadow `0 1px 2px rgba(30,30,30,0.08)`; inactive transparent, muted. Real `<button aria-pressed>`, styled on `aria-pressed`.
+- **Actions row** under the result and its notes: secondary buttons only (start timer, copy link), status text beside them.
+- **Cook timer:** field-coloured box, 1px rule border, 12px radius, time left in Fraunces 40px; the border turns terracotta when a cue is due or the cook ends.
 - **Result panel** (`<output>`): ink fill, 12px radius, 22px × 24px padding. Eyebrow "Air fry at" in terracotta. The answer in Fraunces 56px on-dark, time in Archivo 600 22px beside it, then one line of panel-sub text (°C · gas mark · shake/flip). It updates live; it is the only dark object inside a light card.
 - Clamp warnings (model ceiling) sit under the panel as a beige note with a 6px terracotta dot, never as a red alert.
 

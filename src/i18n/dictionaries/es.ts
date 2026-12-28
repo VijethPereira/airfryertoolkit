@@ -54,7 +54,7 @@ const es: Dictionary = {
     unitBasket: 'freidora de cesta',
     unitOven: 'unidad tipo horno',
     cappedNoteTemplate:
-      'Tu receta requiere más calor del que puede alcanzar una {unit}. Se limitó a {ceiling}°F y se añadió tiempo extra — revisa antes de tiempo y espera una superficie un poco menos crujiente.',
+      'Tu receta requiere más calor del que puede alcanzar una {unit}. Se limitó a {ceiling} y se añadió tiempo extra — revisa antes de tiempo y espera una superficie un poco menos crujiente.',
     foods: {
       general: { label: 'General / variado', tip: 'Agita o voltea a la mitad del tiempo.' },
       fries: { label: 'Papas fritas', tip: 'Agita dos veces — una al inicio, otra a la mitad. Mantén una sola capa.' },
@@ -70,6 +70,32 @@ const es: Dictionary = {
       casserole: { label: 'Guisos y horneados gruesos', tip: 'Cubre con papel aluminio si la superficie dora antes de que el centro esté caliente.' },
     },
   },
+  widgetTools: {
+    copyLink: 'Copiar enlace',
+    linkCopied: 'Enlace copiado',
+    linkManual: 'Copia el enlace de la barra de direcciones',
+    temperatureUnit: 'Unidad de temperatura',
+    tempRangeTemplate: 'Introduce una temperatura de {min} a {max} °{unit}.',
+    timeRangeTemplate: 'Introduce un tiempo de {min} a {max} minutos.',
+    timer: {
+      startTemplate: 'Iniciar temporizador de {n} min',
+      heading: 'Temporizador',
+      nextCheckTemplate: 'Siguiente: revisa la comida a los {n} min',
+      nextShakeTemplate: 'Siguiente: agita a los {n} min',
+      nextFlipTemplate: 'Siguiente: da la vuelta a los {n} min',
+      nextDone: 'Siguiente: fin de la cocción',
+      check: 'Revisa la comida ahora',
+      shake: 'Agita la cesta ahora',
+      flip: 'Da la vuelta a la comida ahora',
+      done: 'Se acabó el tiempo. Comprueba que esté bien cocinado.',
+      pause: 'Pausar',
+      resume: 'Reanudar',
+      addMinuteTemplate: '+{n} min',
+      stop: 'Detener',
+      close: 'Cerrar',
+      keepOpen: 'Deja esta página abierta para oír los avisos.',
+    },
+  },
   reverseConverter: {
     widgetLabel: 'Freidora de aire → Horno',
     airFryerTemperature: 'Temperatura de la freidora de aire',
@@ -79,7 +105,7 @@ const es: Dictionary = {
     ovenCaveat:
       'Un horno convencional no hace circular el aire como una cesta de freidora — precalienta por completo antes de meter el alimento, y espera que una sola capa quede un poco menos crujiente que en la freidora de aire.',
     ambiguousCeilingNoteTemplate:
-      'Esto está en el límite de tu {unit} ({ceiling}°F). Si este ajuste vino de convertir hacia abajo una receta de horno más caliente, el tiempo ya incluye cerca de un 8% extra — réstalo para un resultado más preciso.',
+      'Esto está en el límite de tu {unit} ({ceiling}). Si este ajuste vino de convertir hacia abajo una receta de horno más caliente, el tiempo ya incluye cerca de un 8% extra — réstalo para un resultado más preciso.',
   },
   convectionConverter: {
     widgetLabel: "Convección → Freidora de aire",
@@ -93,7 +119,7 @@ const es: Dictionary = {
     ovenSetting: "Ajuste del horno de convección",
     stepNote: "Redondeado a pasos de horno de 25°F",
     ovenCaveat: "Deja el ventilador encendido y reparte el alimento en una sola capa con espacio alrededor de cada pieza — una bandeja de convección llena pierde el flujo de aire que suponen estos tiempos.",
-    ambiguousCeilingNoteTemplate: "Esto está en el límite del {unit} ({ceiling}°F). Si se convirtió a la baja desde una receta de convección más caliente, el tiempo ya incluye cerca de un 8% extra — réstalo, o vuelve a la receta original.",
+    ambiguousCeilingNoteTemplate: "Esto está en el límite del {unit} ({ceiling}). Si se convirtió a la baja desde una receta de convección más caliente, el tiempo ya incluye cerca de un 8% extra — réstalo, o vuelve a la receta original.",
   },
   frozenConverter: {
     widgetLabel: "Envase congelado → Freidora de aire",

@@ -55,7 +55,11 @@ const trail = name
     padding: 0;
   }
 
+  /* 44px to tap; the negative margin keeps the row at its text height. */
   .breadcrumb a {
+    display: inline-block;
+    padding-block: 13px;
+    margin-block: -13px;
     color: var(--site-text-muted);
     text-decoration: none;
     transition: color 0.15s ease;

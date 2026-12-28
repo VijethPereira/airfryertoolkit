@@ -50,6 +50,8 @@ ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
   --site-bg-card: #ffffff;
   --site-bg-field: #fbf8f5;
   --site-bg-segment: #f2ebe4;
+  --site-bg-segment-active: #ffffff;
+  --site-segment-border: #8f8173;   /* 3.2:1 on the track */
   --site-bg-hover: #f2ebe4;
   --site-text: #1e1e1e;
   --site-text-body: #3d3833;
@@ -74,6 +76,8 @@ html.dark {
   --site-bg-card: #252120;
   --site-bg-field: #1f1a17;
   --site-bg-segment: #2e2a27;
+  --site-bg-segment-active: #453e3a;
+  --site-segment-border: #8a7d73;   /* 3.6:1 on the track */
   --site-bg-hover: #2e2a27;
   --site-text: #f0e9e5;
   --site-text-body: #ddd4cd;
@@ -261,6 +265,110 @@ input[type='number']::-webkit-inner-spin-button {
 .btn-secondary:hover {
   background: var(--site-bg-hover);
   border-color: var(--site-border);
+}
+
+/* Tool, chart, preset and landing headers: the back link has a line of its own, 44px to tap.
+   Screen only: the chart hides it in print. */
+@media screen {
+  .page-main :is(.tool-header, .chart-header) .back-link {
+    display: flex;
+    width: fit-content;
+    min-height: 44px;
+    margin-bottom: 4px;
+  }
+}
+
+/* Converter widgets: the row of actions under a result, the input-limit messages and the cook timer. */
+.widget-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.widget-actions .btn-secondary {
+  padding: 0 18px;
+}
+
+.widget-actions [hidden],
+.cook-timer[hidden] {
+  display: none;
+}
+
+.widget-status {
+  font-family: var(--font-archivo);
+  font-size: 14px;
+  color: var(--site-text-muted);
+}
+
+.input-error {
+  margin: -8px 0 0;
+  font-family: var(--font-archivo);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--site-accent-text);
+}
+
+.cook-timer {
+  padding: 20px;
+  border: 1px solid var(--site-rule);
+  border-radius: var(--radius-lg);
+  background: var(--site-bg-field);
+  font-family: var(--font-archivo);
+  color: var(--site-text);
+}
+
+.cook-timer-heading {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--site-text-body);
+}
+
+.cook-timer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin-bottom: 16px;
+}
+
+.cook-timer-left {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cook-timer-cue {
+  font-size: 15px;
+  color: var(--site-text-body);
+}
+
+.cook-timer[data-phase='cue'],
+.cook-timer[data-phase='done'] {
+  border-color: var(--site-accent);
+}
+
+.cook-timer[data-phase='cue'] .cook-timer-cue,
+.cook-timer[data-phase='done'] .cook-timer-cue {
+  font-weight: 600;
+  color: var(--site-text);
+}
+
+.cook-timer-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--site-text-muted);
+}
+
+@media print {
+  .widget-actions,
+  .cook-timer {
+    display: none;
+  }
 }
 
 .btn-dark {
