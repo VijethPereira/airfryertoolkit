@@ -132,6 +132,9 @@ site's accent.
   - **One exception (owner, 2026-12-23):** the master agent's `builder`, started from
     `D:\Part time`, may commit its own files on a local `master/<slug>` branch in its own worktree
     once the project's full gate passes. Pushing, merging and deploying still need the owner's yes.
+  - **Second exception (owner, 2026-12-28):** the master agent itself, in an office shift, may push and
+    deploy a small fix on the three tool sites and the portfolio when it meets every condition in
+    `D:\Part time\_master\MASTER.md`, "Small fixes may go live without asking". No other session or agent may.
 - "commit" means **stage every change in the repo**, including files left over from earlier
   sessions (the owner often continues across sessions). Run `git status` first. Leave out only
   the local-only files in §3. After `git add -A`, run `git status` again and unstage anything
