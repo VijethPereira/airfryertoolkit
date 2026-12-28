@@ -10,6 +10,8 @@
 // the 23 changed values are all under presets/turkey-breast.
 // Regenerated 2026-12-10 (code review AFK-1): a basket result held at the 400°F ceiling now reads 200°C, not
 // 205°C (400°F is 204.4°C, above a 200°C dial). The 499 changed values are all outC/AF_C/EX_C 205 -> 200.
+// Regenerated 2026-12-28: the preset converters now open on the page's exact setting instead of the 25°F-rounded
+// equivalent run back. Only the round trips (basket, oven) and OS_F / OS_MIN of 20 presets changed.
 import { writeFileSync } from 'node:fs';
 import { PRESETS } from '../../src/data/presets';
 import { presetValues, presetRoundTrip, presetSizeRows, presetOven, presetFan } from '../../src/lib/presets';

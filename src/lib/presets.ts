@@ -91,8 +91,39 @@ export const presetOven = (preset: FoodPreset) => reverse(preset, preset.tempF, 
 /** Fan / convection-oven equivalent (a frozen preset: the fan-oven pack). */
 export const presetFan = (preset: FoodPreset) => reverse(preset, preset.tempF, preset.minutes, 'convection');
 
+/** An oven recipe (or pack instruction) run forward through the preset's own converter. */
+const forward = (preset: FoodPreset, ovenF: number, ovenMinutes: number, style: FryerStyle): ConversionResult => {
+  const { engine } = preset;
+  const input = { ovenTemp: ovenF, unit: 'F' as const, ovenMinutes, style };
+  return engine.kind === 'frozen'
+    ? computeAirFryerSettingFromFrozen({ ...input, food: engine.food, pack: 'conventional', turnOverride: presetTurnOverride(preset) })
+    : computeAirFryerSetting({ ...input, food: engine.food });
+};
+
+/** 0, -step, step, -2 step, 2 step … up to `max` either side: nearest first. */
+const outward = (step: number, max: number) =>
+  Array.from({ length: (2 * max) / step + 1 }, (_, i) => (i % 2 ? -1 : 1) * Math.ceil(i / 2) * step);
+
 /**
- * Oven (or pack) equivalent run back through the forward converter — what the pre-filled widget
+ * The oven recipe the widget opens on. The equivalent the page prints is rounded to a 25°F dial step,
+ * so converting it back can miss the preset's own setting. This is the recipe closest to the printed
+ * one (temperature first, then minutes) that converts to exactly the setting the page gives.
+ */
+export function presetWidgetStart(preset: FoodPreset): { tempF: number; minutes: number } {
+  const printed = presetOven(preset);
+  for (const dF of outward(5, 25)) {
+    for (const dMin of outward(1, 10)) {
+      const tempF = printed.outF! + dF;
+      const minutes = printed.outMinutes! + dMin;
+      const back = forward(preset, tempF, minutes, 'basket');
+      if (back.outF === preset.tempF && back.outMinutes === preset.minutes) return { tempF, minutes };
+    }
+  }
+  throw new Error(`${preset.slug}: no oven recipe converts to ${preset.tempF}°F for ${preset.minutes} min`);
+}
+
+/**
+ * The widget's opening recipe run through the forward converter — what the pre-filled widget
  * shows. Reheat presets have no cooking recipe to run back, so the engine is fed the oven input that
  * yields the reheat setting itself: basket returns it unchanged, oven-style gets the usual style shift.
  */
@@ -102,11 +133,8 @@ export function presetRoundTrip(preset: FoodPreset, style: FryerStyle = 'basket'
     const { dT, f } = FOODS[engine.food];
     return computeAirFryerSetting({ ovenTemp: preset.tempF + dT, unit: 'F', ovenMinutes: preset.minutes / f, food: engine.food, style });
   }
-  const oven = presetOven(preset);
-  const input = { ovenTemp: oven.outF!, unit: 'F' as const, ovenMinutes: oven.outMinutes!, style };
-  return engine.kind === 'frozen'
-    ? computeAirFryerSettingFromFrozen({ ...input, food: engine.food, pack: 'conventional', turnOverride: presetTurnOverride(preset) })
-    : computeAirFryerSetting({ ...input, food: engine.food });
+  const start = presetWidgetStart(preset);
+  return forward(preset, start.tempF, start.minutes, style);
 }
 
 /**
@@ -121,17 +149,17 @@ export function presetTurnOverride(preset: FoodPreset): FrozenConversionInput['t
 }
 
 /**
- * The converter widget a preset page embeds, pre-filled with the oven (or pack) equivalent.
+ * The converter widget a preset page embeds, pre-filled so it opens on the page's own setting.
  * The widget converts cooking recipes, not reheats, so a reheat preset gets it in its default state.
  */
 export function presetWidget(preset: FoodPreset) {
   if (preset.engine.kind === 'reheat') return { source: 'oven' as const };
-  const oven = presetOven(preset);
+  const start = presetWidgetStart(preset);
   return {
     source: preset.engine.kind === 'frozen' ? ('frozen' as const) : ('oven' as const),
     initialFood: preset.engine.food,
-    initialTemp: oven.outF!,
-    initialTime: oven.outMinutes!,
+    initialTemp: start.tempF,
+    initialTime: start.minutes,
     initialTurn: presetTurnOverride(preset),
   };
 }

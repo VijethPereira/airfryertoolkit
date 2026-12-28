@@ -27,6 +27,7 @@ import {
   presetTurns,
   presetValues,
   presetWidget,
+  presetWidgetStart,
   relatedPresets,
 } from '../../src/lib/presets';
 import { TEMP_LANDINGS, fillPlaceholders, tempLandingSlug } from '../../src/lib/temp-landings';
@@ -442,11 +443,27 @@ test.describe('food presets: frozen engine branch', () => {
       const p = frozenPreset(food);
       expect(presetOven(p), food).toEqual(computePackSetting({ tempF: 380, minutes: 14, food, pack: 'conventional', style: 'basket' }));
       expect(presetFan(p), food).toEqual(computePackSetting({ tempF: 380, minutes: 14, food, pack: 'fan', style: 'basket' }));
-      const pack = presetOven(p);
-      expect(presetRoundTrip(p), food).toEqual(
-        computeAirFryerSettingFromFrozen({ ovenTemp: pack.outF!, unit: 'F', ovenMinutes: pack.outMinutes!, food, pack: 'conventional', style: 'basket' }),
-      );
-      expect(presetWidget(p), food).toEqual({ source: 'frozen', initialFood: food, initialTemp: pack.outF, initialTime: pack.outMinutes });
+      const start = presetWidgetStart(p);
+      const back = computeAirFryerSettingFromFrozen({ ovenTemp: start.tempF, unit: 'F', ovenMinutes: start.minutes, food, pack: 'conventional', style: 'basket' });
+      expect([back.outF, back.outMinutes], food).toEqual([380, 14]);
+      expect(presetRoundTrip(p), food).toEqual(back);
+      expect(presetWidget(p), food).toEqual({ source: 'frozen', initialFood: food, initialTemp: start.tempF, initialTime: start.minutes });
+    }
+  });
+
+  test('every cooking preset opens its converter on the exact setting the page gives, near the printed oven equivalent', () => {
+    const cooked = ALL.filter((p) => !isReheat(p));
+    expect(cooked.length).toBe(40);
+    for (const p of cooked) {
+      const printed = ovenOf(p);
+      const start = presetWidgetStart(p);
+      const back = forwardOf(p, start.tempF, start.minutes);
+      expect([back.outF, back.outMinutes], p.slug).toEqual([p.tempF, p.minutes]);
+      expect(Math.abs(start.tempF - printed.outF!), p.slug).toBeLessThanOrEqual(10);
+      expect(Math.abs(start.minutes - printed.outMinutes!), p.slug).toBeLessThanOrEqual(2);
+      // A printed equivalent that already converts back exactly is used as it is.
+      const direct = forwardOf(p, printed.outF!, printed.outMinutes!);
+      if (direct.outF === p.tempF && direct.outMinutes === p.minutes) expect(start, p.slug).toEqual({ tempF: printed.outF, minutes: printed.outMinutes });
     }
   });
 
@@ -661,21 +678,19 @@ test.describe('food preset pages', () => {
         await expect(page.locator('#afk-out-main')).not.toHaveText('');
       });
     } else
-    test(`${slug} widget is pre-filled with this food's oven equivalent, round-trips within 25°F and stays live`, async ({ page }) => {
+    test(`${slug} widget opens on the page's own setting and stays live`, async ({ page }) => {
       await page.goto(slug);
       await expect(page.locator('#pr-widget-intro')).toHaveCount(0);
-      const oven = ovenOf(p);
-      await expect(page.locator('#afk-temp')).toHaveValue(String(oven.outF));
-      await expect(page.locator('#afk-time')).toHaveValue(String(oven.outMinutes));
+      const start = presetWidgetStart(p);
+      await expect(page.locator('#afk-temp')).toHaveValue(String(start.tempF));
+      await expect(page.locator('#afk-time')).toHaveValue(String(start.minutes));
       await expect(page.locator('#afk-food')).toHaveValue(p.engine.food);
-      const back = forwardOf(p, oven.outF!, oven.outMinutes!);
-      await expect(page.locator('#afk-out-main')).toHaveText(`${back.outF}°F`);
-      await expect(page.locator('#afk-out-time')).toHaveText(String(back.outMinutes));
-      expect(Math.abs(back.outF! - p.tempF), `${p.slug} round trip`).toBeLessThanOrEqual(25);
+      await expect(page.locator('#afk-out-main')).toHaveText(`${p.tempF}°F`);
+      await expect(page.locator('#afk-out-time')).toHaveText(String(p.minutes));
 
       // Editable and live: a different temperature recomputes without a button.
       await page.fill('#afk-temp', '350');
-      const edited = forwardOf(p, 350, oven.outMinutes!);
+      const edited = forwardOf(p, 350, start.minutes);
       await expect(page.locator('#afk-out-main')).toHaveText(`${edited.outF}°F`);
     });
 
@@ -834,7 +849,9 @@ test.describe('food presets: index, homepage and locales', () => {
         await expect(page.locator('#pr-answer')).toHaveText(expectedAnswer(l.code, p));
         if (isReheat(p)) await expect(page.locator('#pr-widget-intro h2')).toHaveText(dict.reheat.widgetHeading);
         else {
-          await expect(page.locator('#afk-temp')).toHaveValue(String(ovenOf(p).outF));
+          await expect(page.locator('#afk-temp')).toHaveValue(String(presetWidgetStart(p).tempF));
+          await expect(page.locator('#afk-out-main')).toHaveText(`${p.tempF}°F`);
+          await expect(page.locator('#afk-out-time')).toHaveText(String(p.minutes));
           await expect(page.locator('#afk-food')).toHaveValue(p.engine.food);
         }
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', localizedUrl(l.code, slug));
