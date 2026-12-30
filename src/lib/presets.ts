@@ -12,6 +12,8 @@ import {
   CONVECTION_FOODS,
   FOODS,
   FROZEN_FOODS,
+  STYLE_CEILING_F,
+  airFryerC,
   computeAirFryerSetting,
   computeAirFryerSettingFromFrozen,
   computeConvectionSetting,
@@ -27,6 +29,8 @@ import {
   type FrozenFoodKey,
   type FryerStyle,
   type ReverseConversionResult,
+  type TempUnit,
+  type TurnPlan,
 } from './converter';
 import { TEMP_LANDINGS, fillPlaceholders, type TempLanding } from './temp-landings';
 
@@ -92,9 +96,9 @@ export const presetOven = (preset: FoodPreset) => reverse(preset, preset.tempF, 
 export const presetFan = (preset: FoodPreset) => reverse(preset, preset.tempF, preset.minutes, 'convection');
 
 /** An oven recipe (or pack instruction) run forward through the preset's own converter. */
-const forward = (preset: FoodPreset, ovenF: number, ovenMinutes: number, style: FryerStyle): ConversionResult => {
+const forward = (preset: FoodPreset, ovenTemp: number, ovenMinutes: number, style: FryerStyle, unit: TempUnit = 'F'): ConversionResult => {
   const { engine } = preset;
-  const input = { ovenTemp: ovenF, unit: 'F' as const, ovenMinutes, style };
+  const input = { ovenTemp, unit, ovenMinutes, style };
   return engine.kind === 'frozen'
     ? computeAirFryerSettingFromFrozen({ ...input, food: engine.food, pack: 'conventional', turnOverride: presetTurnOverride(preset) })
     : computeAirFryerSetting({ ...input, food: engine.food });
@@ -106,20 +110,35 @@ const outward = (step: number, max: number) =>
 
 /**
  * The oven recipe the widget opens on. The equivalent the page prints is rounded to a 25°F dial step,
- * so converting it back can miss the preset's own setting. This is the recipe closest to the printed
- * one (temperature first, then minutes) that converts to exactly the setting the page gives.
+ * so converting it back can miss the preset's own setting. This is the printed recipe when it converts
+ * to exactly the setting the page gives, else the closest one that does: minutes are kept before the
+ * temperature, and a recipe within the basket's limit comes before one that is held at it (that would
+ * open on a "runs hotter" note with a shortened oven time: steak at 425°F for 11 min, not 420°F for 13).
  */
 export function presetWidgetStart(preset: FoodPreset): { tempF: number; minutes: number } {
   const printed = presetOven(preset);
-  for (const dF of outward(5, 25)) {
-    for (const dMin of outward(1, 10)) {
-      const tempF = printed.outF! + dF;
-      const minutes = printed.outMinutes! + dMin;
-      const back = forward(preset, tempF, minutes, 'basket');
-      if (back.outF === preset.tempF && back.outMinutes === preset.minutes) return { tempF, minutes };
-    }
-  }
+  const nearest = outward(1, 10).flatMap((dMin) => outward(5, 25).map((dF) => ({ tempF: printed.outF! + dF, minutes: printed.outMinutes! + dMin })));
+  const exact = nearest
+    .map((start) => ({ start, back: forward(preset, start.tempF, start.minutes, 'basket') }))
+    .filter(({ back }) => back.outF === preset.tempF && back.outMinutes === preset.minutes);
+  const isPrinted = ({ start }: (typeof exact)[number]) => start.tempF === printed.outF && start.minutes === printed.outMinutes;
+  const best = exact.find(isPrinted) ?? exact.find(({ back }) => !back.capped) ?? exact[0];
+  if (best) return best.start;
   throw new Error(`${preset.slug}: no oven recipe converts to ${preset.tempF}°F for ${preset.minutes} min`);
+}
+
+/**
+ * The same opening recipe in °C: the 5° dial step when it converts to the same setting, else the whole
+ * degree (425°F is 218°C: the 220°C step is 428°F, which can run a basket into its limit and add time).
+ */
+export function presetWidgetStartC(preset: FoodPreset): { tempC: number; minutes: number } {
+  const { tempF, minutes } = presetWidgetStart(preset);
+  const want = forward(preset, tempF, minutes, 'basket');
+  const same = (got: ConversionResult) => got.outF === want.outF && got.outMinutes === want.outMinutes && got.capped === want.capped;
+  for (const tempC of [convertTempUnit(tempF, 'F'), fToC(tempF)]) {
+    if (same(forward(preset, tempC, minutes, 'basket', 'C'))) return { tempC, minutes };
+  }
+  throw new Error(`${preset.slug}: ${tempF}°F has no whole °C that converts to the same setting`);
 }
 
 /**
@@ -149,7 +168,7 @@ export function presetTurnOverride(preset: FoodPreset): FrozenConversionInput['t
 }
 
 /**
- * The converter widget a preset page embeds, pre-filled so it opens on the page's own setting.
+ * The converter widget a preset page embeds, pre-filled in either unit so it opens on the page's own setting.
  * The widget converts cooking recipes, not reheats, so a reheat preset gets it in its default state.
  */
 export function presetWidget(preset: FoodPreset) {
@@ -158,9 +177,10 @@ export function presetWidget(preset: FoodPreset) {
   return {
     source: preset.engine.kind === 'frozen' ? ('frozen' as const) : ('oven' as const),
     initialFood: preset.engine.food,
-    initialTemp: start.tempF,
+    initialTemps: { F: start.tempF, C: presetWidgetStartC(preset).tempC },
     initialTime: start.minutes,
     initialTurn: presetTurnOverride(preset),
+    initialTurnPlan: presetTurnPlan(preset),
   };
 }
 
@@ -185,6 +205,14 @@ export function presetTurns(preset: FoodPreset): { flipAt?: number; shakes?: num
     : { shakes: profile.turns };
 }
 
+/** The page's own flip or shakes, for the cook timer in its converter. No turn is a plan too: it overrides the food's. */
+export function presetTurnPlan(preset: FoodPreset): TurnPlan {
+  const { flipAt, shakes = 0 } = presetTurns(preset);
+  return flipAt !== undefined
+    ? { turn: 'flip', at: [flipAt / preset.minutes] }
+    : { turn: 'shake', at: Array.from({ length: shakes }, (_, i) => (i + 1) / (shakes + 1)) };
+}
+
 /** Internal temperature, °F: the preset's own, else (frozen presets) FROZEN_FOODS'. */
 export function presetInternalF(preset: FoodPreset): number | undefined {
   return preset.internalF ?? frozenProfile(preset)?.internalF ?? undefined;
@@ -204,7 +232,7 @@ export interface PresetSizeRow {
 export function presetSizeRows(preset: FoodPreset): PresetSizeRow[] {
   return preset.sizes.map((s) => {
     const tempF = 'tempF' in s && s.tempF ? s.tempF : preset.tempF;
-    return { id: s.id, tempF, tempC: convertTempUnit(tempF, 'F'), minutes: s.minutes, oven: reverse(preset, tempF, s.minutes, 'oven') };
+    return { id: s.id, tempF, tempC: basketC(tempF), minutes: s.minutes, oven: reverse(preset, tempF, s.minutes, 'oven') };
   });
 }
 
@@ -223,6 +251,8 @@ export function relatedPresets(preset: FoodPreset, n = 3): FoodPreset[] {
 }
 
 const toC = fToC;
+/** A preset's own (basket) setting in °C, the same figure its converter shows. */
+const basketC = (tempF: number) => airFryerC(tempF, STYLE_CEILING_F.basket);
 
 /** Placeholder values for one preset's copy, in `locale` (sets the oven-dial scale of {OVEN_MARK}). */
 export function presetValues(preset: FoodPreset, locale: LocaleCode = DEFAULT_LOCALE): Record<string, string> {
@@ -231,7 +261,7 @@ export function presetValues(preset: FoodPreset, locale: LocaleCode = DEFAULT_LO
   const ovenStyle = presetRoundTrip(preset, 'oven');
   const values: Record<string, string> = {
     AF_F: String(preset.tempF),
-    AF_C: String(convertTempUnit(preset.tempF, 'F')),
+    AF_C: String(basketC(preset.tempF)),
     MIN: String(preset.minutes),
     OVEN_F: String(oven.outF),
     OVEN_C: String(oven.outC),
@@ -262,7 +292,7 @@ export function presetValues(preset: FoodPreset, locale: LocaleCode = DEFAULT_LO
   }
   if (preset.precooked !== undefined) {
     values.PRE_F = String(preset.precooked.tempF);
-    values.PRE_C = String(convertTempUnit(preset.precooked.tempF, 'F'));
+    values.PRE_C = String(basketC(preset.precooked.tempF));
     values.PRE_MIN = String(preset.precooked.minutes);
   }
   for (const row of presetSizeRows(preset)) {

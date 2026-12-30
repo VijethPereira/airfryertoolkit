@@ -28,6 +28,7 @@ import {
   presetValues,
   presetWidget,
   presetWidgetStart,
+  presetWidgetStartC,
   relatedPresets,
 } from '../../src/lib/presets';
 import { TEMP_LANDINGS, fillPlaceholders, tempLandingSlug } from '../../src/lib/temp-landings';
@@ -46,6 +47,9 @@ async function collectPageErrors(page: Page): Promise<Error[]> {
   page.on('pageerror', (err) => pageErrors.push(err));
   return pageErrors;
 }
+
+/** A basket dial stops at 400°F, which is marked 200°C: 204.4°C must not print as 205°C. */
+const basketC = (tempF: number) => Math.min(200, convertTempUnit(tempF, 'F'));
 
 /** Straight from the engine, independent of src/lib/presets.ts, so a bug there can't hide behind itself. */
 const food = (p: FoodPreset) => (p.engine as { food: FoodKey }).food;
@@ -105,7 +109,7 @@ function expectedAnswer(code: LocaleCode, p: FoodPreset): string {
   const base = d.answerTemplate
     .replace('{LABEL}', label(code, p))
     .replace('{AF_F}', String(p.tempF))
-    .replace('{AF_C}', String(convertTempUnit(p.tempF, 'F')))
+    .replace('{AF_C}', String(basketC(p.tempF)))
     .replace('{MIN}', String(p.minutes));
   const { flipAt, shakes } = turnsOf(p);
   if (flipAt !== undefined) return base + d.answerFlipSuffix.replace('{FLIP}', String(flipAt));
@@ -447,7 +451,7 @@ test.describe('food presets: frozen engine branch', () => {
       const back = computeAirFryerSettingFromFrozen({ ovenTemp: start.tempF, unit: 'F', ovenMinutes: start.minutes, food, pack: 'conventional', style: 'basket' });
       expect([back.outF, back.outMinutes], food).toEqual([380, 14]);
       expect(presetRoundTrip(p), food).toEqual(back);
-      expect(presetWidget(p), food).toEqual({ source: 'frozen', initialFood: food, initialTemp: start.tempF, initialTime: start.minutes });
+      expect(presetWidget(p), food).toEqual({ source: 'frozen', initialFood: food, initialTemps: { F: start.tempF, C: presetWidgetStartC(p).tempC }, initialTime: start.minutes, initialTurnPlan: expect.anything() });
     }
   });
 
@@ -460,10 +464,42 @@ test.describe('food presets: frozen engine branch', () => {
       const back = forwardOf(p, start.tempF, start.minutes);
       expect([back.outF, back.outMinutes], p.slug).toEqual([p.tempF, p.minutes]);
       expect(Math.abs(start.tempF - printed.outF!), p.slug).toBeLessThanOrEqual(10);
-      expect(Math.abs(start.minutes - printed.outMinutes!), p.slug).toBeLessThanOrEqual(2);
+      // The page's own oven time is never shortened to reach the setting.
+      expect(start.minutes, p.slug).toBe(printed.outMinutes);
+      // Held at the basket's limit (which adds a "runs hotter" note) only for a printed pack that is itself too hot.
+      if (back.capped) expect([p.engine.kind, start.tempF], p.slug).toEqual(['frozen', printed.outF]);
+      // An oven-style fryer never runs cooler than a basket, and an oven recipe's time is never shorter in it.
+      const os = presetRoundTrip(p, 'oven');
+      expect(os.outF!, p.slug).toBeGreaterThanOrEqual(p.tempF);
+      if (!isFrozen(p)) expect(os.outMinutes!, p.slug).toBeGreaterThanOrEqual(p.minutes);
       // A printed equivalent that already converts back exactly is used as it is.
       const direct = forwardOf(p, printed.outF!, printed.outMinutes!);
       if (direct.outF === p.tempF && direct.outMinutes === p.minutes) expect(start, p.slug).toEqual({ tempF: printed.outF, minutes: printed.outMinutes });
+    }
+  });
+
+  test('every cooking preset opens on the same setting in °C as in °F', () => {
+    const cooked = ALL.filter((p) => !isReheat(p));
+    expect(cooked.length).toBe(40);
+    for (const p of cooked) {
+      const f = presetWidgetStart(p);
+      const c = presetWidgetStartC(p);
+      expect(c.minutes, p.slug).toBe(f.minutes);
+      expect(Math.abs(c.tempC - ((f.tempF - 32) * 5) / 9), p.slug).toBeLessThanOrEqual(2.5);
+      expect(presetWidget(p).initialTemps, p.slug).toEqual({ F: f.tempF, C: c.tempC });
+      const run = (ovenTemp: number, unit: 'F' | 'C', style: 'basket' | 'oven') => {
+        const input = { ovenTemp, unit, ovenMinutes: f.minutes, style };
+        return p.engine.kind === 'frozen'
+          ? computeAirFryerSettingFromFrozen({ ...input, food: p.engine.food, pack: 'conventional' })
+          : computeAirFryerSetting({ ...input, food: p.engine.food });
+      };
+      const back = run(c.tempC, 'C', 'basket');
+      expect([back.outF, back.outMinutes], p.slug).toEqual([p.tempF, p.minutes]);
+      expect(back, p.slug).toEqual(run(f.tempF, 'F', 'basket'));
+      // Copy that quotes the oven-style result must match the widget's oven-style result.
+      if (/\{OS_(F|MIN)\}/.test(JSON.stringify(getDictionary('de').presets.pages[p.slug as PresetSlug]))) {
+        expect(run(c.tempC, 'C', 'oven'), p.slug).toEqual(run(f.tempF, 'F', 'oven'));
+      }
     }
   });
 
@@ -701,7 +737,7 @@ test.describe('food preset pages', () => {
         const tempF = s.tempF ?? p.tempF;
         const row = page.locator(`#pr-sizes tr[data-size="${s.id}"]`);
         await expect(row.locator('.food-cell')).toHaveText(copy.sizeLabels[s.id]!);
-        await expect(row.locator('td[data-style="air-fryer"]')).toHaveText(`${tempF}°F / ${convertTempUnit(tempF, 'F')}°C · ${s.minutes} min`);
+        await expect(row.locator('td[data-style="air-fryer"]')).toHaveText(`${tempF}°F / ${basketC(tempF)}°C · ${s.minutes} min`);
         if (p.slug === 'turkey-breast') {
           await expect(row.locator('td[data-style="oven"]')).toHaveCount(0);
           continue;
@@ -849,10 +885,17 @@ test.describe('food presets: index, homepage and locales', () => {
         await expect(page.locator('#pr-answer')).toHaveText(expectedAnswer(l.code, p));
         if (isReheat(p)) await expect(page.locator('#pr-widget-intro h2')).toHaveText(dict.reheat.widgetHeading);
         else {
-          await expect(page.locator('#afk-temp')).toHaveValue(String(presetWidgetStart(p).tempF));
-          await expect(page.locator('#afk-out-main')).toHaveText(`${p.tempF}°F`);
+          await expect(page.locator('#afk-temp')).toHaveValue(String(presetWidgetStartC(p).tempC));
+          await expect(page.locator('#afk-unit-c')).toHaveAttribute('aria-pressed', 'true');
+          // The page's own answer and the converter must give one °C figure, not 205°C above 200°C.
+          await expect(page.locator('#afk-out-main')).toHaveText(`${basketC(p.tempF)}°C`);
+          expect(await page.locator('#pr-answer').innerText(), p.slug).toContain(await page.locator('#afk-out-main').innerText());
           await expect(page.locator('#afk-out-time')).toHaveText(String(p.minutes));
           await expect(page.locator('#afk-food')).toHaveValue(p.engine.food);
+          await page.locator('#afk-unit-f').click();
+          await expect(page.locator('#afk-out-main')).toHaveText(`${p.tempF}°F`);
+          await expect(page.locator('#afk-out-time')).toHaveText(String(p.minutes));
+          await page.locator('#afk-unit-c').click(); // the chosen unit is remembered on the next page
         }
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', localizedUrl(l.code, slug));
         await expect(page.locator(`link[rel="alternate"][hreflang="${DEFAULT_LOCALE}"]`)).toHaveAttribute('href', localizedUrl(DEFAULT_LOCALE, slug));

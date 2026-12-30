@@ -12,6 +12,9 @@
 // 205°C (400°F is 204.4°C, above a 200°C dial). The 499 changed values are all outC/AF_C/EX_C 205 -> 200.
 // Regenerated 2026-12-28: the preset converters now open on the page's exact setting instead of the 25°F-rounded
 // equivalent run back. Only the round trips (basket, oven) and OS_F / OS_MIN of 20 presets changed.
+// Regenerated 2026-12-30: a preset's own 400°F setting reads 200°C, as its converter does. AF_C and the size rows'
+// tempC changed, all 205 -> 200. Steak, pork-chops, shrimp, pork-tenderloin and white-fish open on 420°F with the page's own
+// oven minutes, not 425°F held at the limit: only their round trips and OS_F / OS_MIN changed.
 import { writeFileSync } from 'node:fs';
 import { PRESETS } from '../../src/data/presets';
 import { presetValues, presetRoundTrip, presetSizeRows, presetOven, presetFan } from '../../src/lib/presets';

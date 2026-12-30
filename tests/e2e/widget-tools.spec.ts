@@ -4,10 +4,14 @@ import {
   computeAirFryerSetting,
   computeAirFryerSettingFromFrozen,
   computeOvenSetting,
+  FOOD_TURNS,
   MINUTES_RANGE,
   tempRange,
+  turnMinutes,
 } from '../../src/lib/converter';
-import { extendTimer, formatLeft, MINUTE, parseTimer, pauseTimer, planTimer, resumeTimer, startTimer, timeLeft, timerPhase } from '../../src/lib/cook-timer';
+import { extendTimer, finishCue, formatLeft, MINUTE, parseTimer, pauseTimer, planTimer, resumeTimer, startTimer, timeLeft, timerPhase } from '../../src/lib/cook-timer';
+import { PRESETS, type FoodPreset } from '../../src/data/presets';
+import { presetPath, presetTurns } from '../../src/lib/presets';
 import { readSettings, settingsUrl } from '../../src/lib/widget-settings';
 import { getDictionary } from '../../src/i18n/dictionaries';
 import { LOCALES, RECIPE_UNIT } from '../../src/i18n/locales';
@@ -17,12 +21,12 @@ const en = getDictionary('en');
 const fToOven = { unit: 'F', food: 'general', style: 'basket' } as const;
 
 test.describe('input limits', () => {
-  test('the engine answers only inside 100–600°F and 1–480 minutes', () => {
+  test('the engine answers only inside 100–600°F and 1–720 minutes', () => {
     for (const ovenTemp of [NaN, -5, 20, 99, 601, 4000]) {
       expect(computeAirFryerSetting({ ...fToOven, ovenTemp, ovenMinutes: 20 }).outF, String(ovenTemp)).toBeNull();
       expect(computeOvenSetting({ ...fToOven, airFryerTemp: ovenTemp, airFryerMinutes: 20 }).outF, String(ovenTemp)).toBeNull();
     }
-    for (const ovenMinutes of [NaN, -10, 0, 481]) {
+    for (const ovenMinutes of [NaN, -10, 0, 721]) {
       expect(computeAirFryerSetting({ ...fToOven, ovenTemp: 400, ovenMinutes }).outMinutes, String(ovenMinutes)).toBeNull();
       expect(computeOvenSetting({ ...fToOven, airFryerTemp: 400, airFryerMinutes: ovenMinutes }).outMinutes, String(ovenMinutes)).toBeNull();
     }
@@ -51,7 +55,7 @@ test.describe('input limits', () => {
       await page.locator(`#${p}-time`).fill('0');
       await page.locator(`#${p}-time`).blur();
       await expect(page.locator(`#${p}-out-time`)).toHaveText('—');
-      await expect(page.locator(`#${p}-time-error`)).toHaveText('Enter a time from 1 to 480 minutes.');
+      await expect(page.locator(`#${p}-time-error`)).toHaveText('Enter a time from 1 to 720 minutes.');
       await page.locator(`#${p}-time`).fill('');
       await expect(page.locator(`#${p}-time-error`)).toBeHidden();
     });
@@ -108,6 +112,38 @@ test.describe('units', () => {
     await expect(page.locator('#afk-temp')).toHaveValue('400');
     await expect(page.locator('#afk-unit-f')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#afk-style-oven')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('a food page opens in the saved unit on its own setting, and switching units keeps it', async ({ page }) => {
+    for (const slug of ['chicken-wings', 'steak', 'potato-wedges', 'baked-potato'] as const) {
+      const p = (PRESETS as readonly FoodPreset[]).find((x) => x.slug === slug)!;
+      await page.goto(presetPath(slug));
+      const answer = await page.locator('#pr-answer').innerText();
+      for (const unit of ['c', 'f', 'c'] as const) {
+        await page.locator(`#afk-unit-${unit}`).click();
+        expect(answer).toContain(await page.locator('#afk-out-main').innerText());
+        await expect(page.locator('#afk-out-time')).toHaveText(String(p.minutes));
+      }
+      await page.reload(); // °C is now the saved unit
+      await expect(page.locator('#afk-unit-c')).toHaveAttribute('aria-pressed', 'true');
+      expect(answer).toContain(await page.locator('#afk-out-main').innerText());
+      await page.locator('#afk-unit-f').click();
+    }
+  });
+
+  test('the link button is off while there is no result, and "min" stays beside its number', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    for (const [path, id] of [['/de/air-fryer/chicken-breast', 'afk'], ['/air-fryer-to-oven', 'afo']] as const) {
+      await page.goto(path);
+      const time = (await page.locator(`#${id}-out-time`).boundingBox())!;
+      const min = (await page.locator(`.result-when .result-alt`).boundingBox())!;
+      expect(min.x).toBeGreaterThan(time.x);
+      expect(Math.abs(min.y + min.height - time.y - time.height)).toBeLessThan(12);
+      await page.locator(`#${id}-temp`).fill('5');
+      await expect(page.locator(`#${id}-copy`)).toBeDisabled();
+      await page.locator(`#${id}-temp`).fill('200');
+      await expect(page.locator(`#${id}-copy`)).toBeEnabled();
+    }
   });
 
   test('broken stored settings leave the page defaults', async ({ page }) => {
@@ -231,8 +267,11 @@ test.describe('cook timer', () => {
     let s = startTimer(plan, 0);
     expect(timerPhase(s, 0)).toEqual({ kind: 'next', cue: plan.cues[0] });
     expect(timerPhase(s, 4 * MINUTE).kind).toBe('cue');
-    expect(timerPhase(s, 5 * MINUTE)).toEqual({ kind: 'next', cue: plan.cues[1] });
-    expect(timerPhase(s, 9.5 * MINUTE)).toEqual({ kind: 'next', cue: null });
+    // A missed cue stays until it is marked done, or the next one falls due.
+    expect(timerPhase(s, 7.9 * MINUTE)).toEqual({ kind: 'cue', cue: plan.cues[0] });
+    expect(timerPhase(finishCue(s, 5 * MINUTE), 5 * MINUTE)).toEqual({ kind: 'next', cue: plan.cues[1] });
+    expect(timerPhase(finishCue(s, 5 * MINUTE), 9.5 * MINUTE)).toEqual({ kind: 'cue', cue: plan.cues[1] });
+    expect(timerPhase(finishCue(s, 9 * MINUTE), 9.5 * MINUTE)).toEqual({ kind: 'next', cue: null });
 
     s = pauseTimer(s, 5 * MINUTE);
     expect(timeLeft(s, 99 * MINUTE)).toBe(7 * MINUTE);
@@ -247,6 +286,7 @@ test.describe('cook timer', () => {
     expect(parseTimer(JSON.stringify(s), 110 * MINUTE)).toEqual(s);
     expect(parseTimer(JSON.stringify(s), 200 * MINUTE)).toBeNull();
     expect(parseTimer('{"totalMs":"x"}', 0)).toBeNull();
+    expect(parseTimer('{"totalMs":1e99,"leftMs":1e99,"endsAt":null,"cues":[]}', 0)).toBeNull();
   });
 
   test('runs a frozen cook from start through the shakes to the end', async ({ page }) => {
@@ -290,6 +330,102 @@ test.describe('cook timer', () => {
     await expect(page.locator('#afk-timer-pause')).toHaveText(en.widgetTools.timer.resume);
     await page.goto('/air-fryer/salmon');
     await expect(page.locator('#afk-timer-left')).toHaveText('20:00');
+  });
+
+  test('every food page times its own flip or shakes, and names what is cooking', async ({ page }) => {
+    test.setTimeout(180_000);
+    const t = en.widgetTools.timer;
+    for (const p of (PRESETS as readonly FoodPreset[]).filter((x) => x.engine.kind !== 'reheat')) {
+      const { flipAt, shakes } = presetTurns(p);
+      const want = flipAt !== undefined ? [{ minute: flipAt, kind: 'flip' }] : Array.from({ length: shakes ?? 0 }, (_, i) => ({ minute: Math.max(1, Math.round((p.minutes * (i + 1)) / (shakes! + 1))), kind: 'shake' }));
+      await page.goto(presetPath(p.slug));
+      await page.locator('#afk-timer-start').click();
+      const stored = await page.evaluate(() => JSON.parse(sessionStorage.getItem('aft-timer')!));
+      expect(stored.cues.filter((c: { kind: string }) => c.kind !== 'check'), p.slug).toEqual(want);
+      await expect(page.locator('#afk-timer-heading')).toContainText(`${t.heading}: `);
+      await expect(page.locator('#afk-timer-heading')).toContainText(`${p.tempF}°F`);
+      await page.locator('#afk-timer-stop').click();
+    }
+  });
+
+  test('a plain converter times the turn its own tip asks for', async ({ page }) => {
+    await page.goto('/oven-to-air-fryer');
+    for (const [food, plan] of Object.entries(FOOD_TURNS)) {
+      await page.locator('#afk-food').selectOption(food);
+      const minutes = Number(await page.locator('#afk-out-time').innerText());
+      await page.locator('#afk-timer-start').click();
+      const stored = await page.evaluate(() => JSON.parse(sessionStorage.getItem('aft-timer')!));
+      expect(stored.cues.filter((c: { kind: string }) => c.kind !== 'check'), food).toEqual(turnMinutes(plan!, minutes).map((minute) => ({ minute, kind: plan!.turn })));
+      await page.locator('#afk-timer-stop').click();
+    }
+  });
+
+  test('a missed cue waits for Done, and a second Enter on Start does not pause', async ({ page }) => {
+    await openFrozenInTime(page, '/air-fryer/chicken-wings');
+    const t = en.widgetTools.timer;
+    await page.locator('#afk-timer-start').focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#afk-timer-pause')).toHaveText(t.pause);
+    await expect(page.locator('#afk-timer-cue')).toHaveText(t.nextFlipTemplate.replace('{n}', '11'));
+    await expect(page.locator('#afk-timer-ack')).toBeHidden();
+    await page.clock.fastForward(14 * MINUTE);
+    await expect(page.locator('#afk-timer-cue')).toHaveText(t.flip);
+    await page.locator('#afk-timer-ack').click();
+    await expect(page.locator('#afk-timer-cue')).toHaveText(t.nextCheckTemplate.replace('{n}', '15'));
+    await expect(page.locator('#afk-timer-pause')).toBeFocused();
+    await page.clock.fastForward(8 * MINUTE);
+    await expect(page.locator('#afk-timer-cue')).toHaveText(t.done);
+    await expect(page.locator('#afk-timer-stop')).toBeFocused();
+  });
+
+  test('the alarm follows the real clock after the browser suspends sound, and a scroll does not use up the unlock', async ({ page }) => {
+    // Records when each beep is booked, and holds audio back until resume() is allowed.
+    await page.addInitScript(() => {
+      const w = window as any;
+      w.audio = { allowed: false, now: 0, beeps: [] as number[], made: [] as any[] };
+      const node = () => ({ gain: { setValueAtTime() {}, linearRampToValueAtTime() {} }, frequency: {}, connect: (x: unknown) => x, disconnect() { w.audio.beeps = []; }, start(at: number) { w.audio.beeps.push(at); }, stop() {} });
+      w.AudioContext = class extends EventTarget {
+        state = 'suspended';
+        destination = {};
+        constructor() { super(); w.audio.made.push(this); }
+        get currentTime() { return w.audio.now; }
+        createGain() { return node(); }
+        createOscillator() { return node(); }
+        turn(state: string) { this.state = state; this.dispatchEvent(new Event('statechange')); }
+        async resume() { if (w.audio.allowed && this.state !== 'running') this.turn('running'); }
+      };
+    });
+    const t = en.widgetTools.timer;
+    const beeps = () => page.evaluate(() => (window as any).audio.beeps as number[]);
+    await openFrozenInTime(page, '/oven-to-air-fryer');
+    await page.locator('#afk-timer-start').click(); // 20 min
+    await expect(page.locator('#afk-timer-note')).toHaveText(t.soundOff);
+    expect(await beeps()).toEqual([]);
+
+    // A scroll fires pointerdown and pointercancel; the tap after it must still switch the sound on.
+    await page.evaluate(() => { document.dispatchEvent(new Event('pointerdown')); (window as any).audio.allowed = true; });
+    expect(await beeps()).toEqual([]);
+    await page.locator('.tool-header h1').click();
+    await expect(page.locator('#afk-timer-note')).toHaveText(t.keepOpen);
+    const end = async () => (await beeps()).filter((_, i, all) => i >= all.length - 120)[0];
+    expect(await end()).toBeCloseTo(20 * 60, 0);
+
+    // Suspended for 5 minutes: the audio clock stands still, the cook does not.
+    await page.evaluate(() => { const a = (window as any).audio; a.allowed = false; a.made[0].turn('suspended'); });
+    await page.clock.fastForward(5 * MINUTE);
+    await page.evaluate(() => void ((window as any).audio.allowed = true));
+    await page.locator('.tool-header h1').click();
+    expect(await end()).toBeCloseTo(15 * 60, 0);
+
+    // Ended while suspended: it rings as soon as sound is back.
+    await page.evaluate(() => { const a = (window as any).audio; a.allowed = false; a.made[0].turn('suspended'); });
+    await page.clock.fastForward(30 * MINUTE);
+    await page.evaluate(() => void ((window as any).audio.allowed = true));
+    await page.locator('.tool-header h1').click();
+    expect((await beeps())[0]).toBeCloseTo(0, 0);
+    await page.locator('#afk-timer-stop').click();
+    expect(await beeps()).toEqual([]);
   });
 
   test('the countdown in the tab title never reaches Analytics as the page title', async ({ page }) => {

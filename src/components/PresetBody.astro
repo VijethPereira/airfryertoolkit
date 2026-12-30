@@ -49,7 +49,7 @@ const internalAlt = preset.internalAlt !== undefined && copy.internalAltLine ? f
 const { INT_F, INT_C } = presetValues(preset, locale);
 const rawWarning = presetRaw(preset) ? getDictionary(locale).frozenConverter.rawWarningTemplate.replace('{f}', INT_F).replace('{c}', INT_C) : null;
 
-// The widget starts on the oven (or pack) equivalent, so its live result is this preset's setting run back through the engine.
+// The widget starts on the oven (or pack) recipe that converts to exactly this preset's setting, in the visitor's unit.
 // Reheat presets leave it in its default state under the labels' widget intro (it converts cooking recipes).
 const widget = presetWidget(preset);
 

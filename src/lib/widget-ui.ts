@@ -21,6 +21,8 @@ export function setupCopyLink(prefix: string, dict: Dictionary['widgetTools'], l
     clearTimeout(clear);
     clear = setTimeout(() => (status.textContent = ''), 4000);
   });
+  /** Off while there is no result: the link would open on something else than the sender sees. */
+  return { allow: (on: boolean) => void (button.disabled = !on) };
 }
 
 /**

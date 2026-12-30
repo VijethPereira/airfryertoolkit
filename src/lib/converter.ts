@@ -42,6 +42,13 @@ export const cToFDial = (c: number): number => Math.round(cToF(c) / 5) * 5;
 /** The highest 5° °C dial step at or below a °F limit: never above it (400°F → 200°C, not 205°C). */
 export const fToCDialFloor = (f: number): number => Math.floor(fToCExact(f) / 5 + 1e-9) * 5;
 
+/**
+ * An air fryer setting in °C, never hotter than the fryer's own dial: 400°F is 204.4°C, which rounds
+ * to 205°C on a 200°C basket. `maxF` is the fryer's stated limit, before any 5°F floor, so a 200°C
+ * (392°F) model still reads 200°C.
+ */
+export const airFryerC = (f: number, maxF: number): number => Math.min(fToCDial(f), fToCDialFloor(maxF));
+
 export interface FoodProfile {
   /** Degrees F subtracted from the oven temperature (basket baseline). */
   dT: number;
@@ -63,6 +70,22 @@ export const FOODS: Record<FoodKey, FoodProfile> = {
   pizza: { dT: 25, f: 0.75 },
   casserole: { dT: 20, f: 0.85 },
 };
+
+/** When a food is shaken or flipped, as fractions of the air fryer time: the advice of its tip, for the cook timer. */
+export interface TurnPlan {
+  turn: 'shake' | 'flip';
+  at: number[];
+}
+export const FOOD_TURNS: Partial<Record<FoodKey, TurnPlan>> = {
+  general: { turn: 'flip', at: [1 / 2] },
+  fries: { turn: 'shake', at: [1 / 4, 1 / 2] },
+  wings: { turn: 'flip', at: [1 / 2] },
+  steak: { turn: 'flip', at: [1 / 2] },
+  veg: { turn: 'shake', at: [1 / 2] },
+};
+
+/** A TurnPlan's minutes in a cook of this length. */
+export const turnMinutes = (plan: TurnPlan, minutes: number): number[] => plan.at.map((part) => Math.max(1, Math.round(minutes * part)));
 
 /**
  * Convection oven -> air fryer profiles (basket baseline). A convection recipe is
@@ -275,7 +298,7 @@ export const modelCeiling = (maxF: number) => Math.floor(maxF / DIAL_STEP) * DIA
 
 /** Recipe figures the converters accept. Outside them the result is null ("—"), never a guess. */
 export const TEMP_RANGE_F = { min: 100, max: 600 } as const;
-export const MINUTES_RANGE = { min: 1, max: 480 } as const;
+export const MINUTES_RANGE = { min: 1, max: 720 } as const;
 
 /** The accepted temperature range in `unit`, on that unit's 5° step and inside the °F limits. */
 export function tempRange(unit: TempUnit): { min: number; max: number } {
@@ -308,10 +331,7 @@ function toAirFryer(profile: StyledProfile, input: Omit<ConversionInput, 'food'>
   const outMinutes: number | null = isValidMinutes(input.ovenMinutes)
     ? Math.max(1, Math.round(input.ovenMinutes * f))
     : null;
-  // A result at the ceiling must not read hotter in °C than the dial allows: 400°F is 204.4°C, which
-  // rounds to 205°C on a 200°C basket. Cap °C at the limit's own floored dial step, taken from the
-  // model's stated maximum before the 5°F floor, so a 200°C (392°F) model still reads 200°C.
-  const outC: number | null = outF !== null ? Math.min(fToCDial(outF), fToCDialFloor(input.maxF ?? ceiling)) : null;
+  const outC: number | null = outF !== null ? airFryerC(outF, input.maxF ?? ceiling) : null;
 
   return {
     outF,

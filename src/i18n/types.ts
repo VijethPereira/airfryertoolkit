@@ -286,12 +286,16 @@ export interface Dictionary {
       shake: string;
       flip: string;
       done: string;
+      /** Marks the cue on screen as done. */
+      ack: string;
       pause: string;
       resume: string;
       addMinuteTemplate: string;
       stop: string;
       close: string;
       keepOpen: string;
+      /** Shown while the browser holds the alarm silent, which it does after a reload until the page is touched. */
+      soundOff: string;
     };
   };
   reverseConverter: {

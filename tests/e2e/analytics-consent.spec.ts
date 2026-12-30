@@ -11,7 +11,7 @@ const SITE_LOADS_ADSENSE = true;
 
 type Lookup = { loc: string; afterMs?: number } | 'missing' | 'network error' | 'hangs';
 
-async function open(page: Page, opts: { lookup: Lookup; consent?: number; consentAfterMs?: number; gpc?: boolean }) {
+async function open(page: Page, opts: { lookup: Lookup; consent?: number; consentWhenReleased?: boolean; gpc?: boolean }) {
   const seen = { analytics: 0, adsense: 0, lookups: 0, answered: 0, errors: [] as string[] };
   page.on('pageerror', (err) => seen.errors.push(err.message));
 
@@ -31,7 +31,7 @@ async function open(page: Page, opts: { lookup: Lookup; consent?: number; consen
     return route.fulfill({ contentType: 'text/plain', body: `fl=1\nip=192.0.2.1\nloc=${opts.lookup.loc}\ntls=TLSv1.3\n` });
   });
 
-  await page.addInitScript(({ consent, consentAfterMs, gpc }) => {
+  await page.addInitScript(({ consent, consentWhenReleased, gpc }) => {
     const w = window as any;
     w.consentCallbacks = 0;
     Object.defineProperty(navigator, 'globalPrivacyControl', { value: gpc, configurable: true });
@@ -40,8 +40,8 @@ async function open(page: Page, opts: { lookup: Lookup; consent?: number; consen
         push(item: any) {
           w.consentCallbacks++;
           if (consent === undefined) return; // Google never answers
-          if (consentAfterMs) {
-            setTimeout(() => item.CONSENT_MODE_DATA_READY(), consentAfterMs);
+          if (consentWhenReleased) {
+            w.releaseConsent = () => item.CONSENT_MODE_DATA_READY();
             return;
           }
           item.CONSENT_MODE_DATA_READY();
@@ -50,7 +50,7 @@ async function open(page: Page, opts: { lookup: Lookup; consent?: number; consen
       },
       getGoogleConsentModeValues: () => ({ analyticsStoragePurposeConsentStatus: consent }),
     };
-  }, { consent: opts.consent, consentAfterMs: opts.consentAfterMs, gpc: opts.gpc ?? false });
+  }, { consent: opts.consent, consentWhenReleased: opts.consentWhenReleased ?? false, gpc: opts.gpc ?? false });
 
   await page.goto('/');
   return seen;
@@ -124,9 +124,10 @@ test.describe('Google Analytics loading', () => {
   });
 
   test('Germany, one consent answer that comes late: loads once', async ({ page }) => {
-    const seen = await open(page, { lookup: { loc: 'DE' }, consent: GRANTED, consentAfterMs: 1_500 });
-    await expect.poll(() => askedGoogle(page), { timeout: 10_000 }).toBe(1);
-    expect(seen.analytics).toBe(0);
+    const seen = await open(page, { lookup: { loc: 'DE' }, consent: GRANTED, consentWhenReleased: true });
+    // The test gives the answer itself, so a slow machine cannot let it arrive before this check.
+    await expectNotLoaded(page, seen);
+    await page.evaluate(() => (window as any).releaseConsent());
     await expectLoadedOnce(page, seen);
   });
 

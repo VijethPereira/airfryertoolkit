@@ -75,7 +75,7 @@ const fr: Dictionary = {
     linkCopied: 'Lien copié',
     linkManual: 'Copiez le lien dans la barre d’adresse',
     temperatureUnit: 'Unité de température',
-    tempRangeTemplate: 'Saisissez une température de {min} à {max} °{unit}.',
+    tempRangeTemplate: 'Saisissez une température de {min} à {max}°{unit}.',
     timeRangeTemplate: 'Saisissez une durée de {min} à {max} minutes.',
     timer: {
       startTemplate: 'Lancer le minuteur ({n} min)',
@@ -88,12 +88,14 @@ const fr: Dictionary = {
       shake: 'Secouez le panier maintenant',
       flip: 'Retournez les aliments maintenant',
       done: 'C’est terminé. Vérifiez que c’est bien cuit.',
+      ack: 'C\'est fait',
       pause: 'Pause',
       resume: 'Reprendre',
       addMinuteTemplate: '+{n} min',
       stop: 'Arrêter',
       close: 'Fermer',
       keepOpen: 'Gardez cette page ouverte pour entendre les alertes.',
+      soundOff: 'Le son est coupé. Touchez la page pour l\'activer.',
     },
   },
   reverseConverter: {

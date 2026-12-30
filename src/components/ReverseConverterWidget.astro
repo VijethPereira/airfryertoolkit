@@ -72,8 +72,7 @@ const initialUnit = RECIPE_UNIT[locale];
       <span id="afo-out-main" class="result-main">—</span>
       <span id="afo-out-alt" class="result-alt">/ —</span>
       <span class="spacer"></span>
-      <span id="afo-out-time" class="result-time">—</span>
-      <span class="result-alt">{converterDict.min}</span>
+      <span class="result-when"><span id="afo-out-time" class="result-time">—</span> <span class="result-alt">{converterDict.min}</span></span>
     </div>
     <div class="result-meta">
       <span id="afo-gas-mark">{converterDict.gasMarkDash}</span>
@@ -173,7 +172,7 @@ const initialUnit = RECIPE_UNIT[locale];
   if (shared.style) state.style = shared.style;
 
   const rangeMessages = setupRangeMessages('afo', tools, () => state.unit);
-  setupCopyLink('afo', tools, () => {
+  const copyLink = setupCopyLink('afo', tools, () => {
     const temp = parseFloat(tempInput.value);
     const minutes = parseFloat(timeInput.value);
     return settingsUrl(window.location.origin, window.location.pathname, {
@@ -230,6 +229,7 @@ const initialUnit = RECIPE_UNIT[locale];
     if (state.style === 'oven') press(styleOvenBtn, styleBasketBtn);
     else press(styleBasketBtn, styleOvenBtn);
     rangeMessages.recheckTemp();
+    copyLink.allow(ok && okT);
 
     flash(outMain);
     flash(outTime);
@@ -488,6 +488,11 @@ const initialUnit = RECIPE_UNIT[locale];
     flex-wrap: wrap;
     align-items: baseline;
     gap: 8px 20px;
+  }
+
+  /* The minutes and "min" wrap together, never apart. */
+  .result-when {
+    white-space: nowrap;
   }
 
   .result-main {

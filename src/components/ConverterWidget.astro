@@ -1,5 +1,5 @@
 ---
-import { FOODS, FROZEN_FOODS, type FoodKey, type FrozenFoodKey } from '../lib/converter';
+import { FOODS, FROZEN_FOODS, type FoodKey, type FrozenFoodKey, type TurnPlan } from '../lib/converter';
 import { getDictionary } from '../i18n/dictionaries';
 import { DEFAULT_LOCALE, OVEN_MARK_SCALE, RECIPE_UNIT, type LocaleCode } from '../i18n/locales';
 import { localizedPath } from '../i18n/utils';
@@ -14,12 +14,16 @@ interface Props {
   source?: 'oven' | 'convection' | 'frozen';
   /** Oven °F the temperature input starts at (the /[temp]-to-air-fryer landing pages); still fully editable. */
   initialTemp?: number;
+  /** The same starting recipe in both units (the /air-fryer/[food] presets): opens in the visitor's unit, and a switch keeps the result. */
+  initialTemps?: Record<'F' | 'C', number>;
   /** Oven minutes the time input starts at (the /air-fryer/[food] presets); still fully editable. */
   initialTime?: number;
   /** Food preselected in the dropdown (the /air-fryer/[food] presets): a FROZEN_FOODS key when source is 'frozen'; still fully editable. */
   initialFood?: FoodKey | FrozenFoodKey;
   /** Frozen mode: the preset's own turn type/count for `initialFood` (applies only while that food is selected). */
   initialTurn?: { turn: 'shake' | 'flip'; turns: number };
+  /** The page's own flip or shakes for `initialFood`, for the cook timer. Other foods use FOOD_TURNS. */
+  initialTurnPlan?: TurnPlan;
   /** Temperature unit the initialTemp is in (°F or °C). Without an initialTemp the widget opens in the locale's own unit. */
   initialUnit?: 'F' | 'C';
   /**
@@ -30,8 +34,9 @@ interface Props {
   modelLabels?: { picker: string; any: string };
 }
 
-const { locale = DEFAULT_LOCALE, source = 'oven', initialTemp, initialUnit: pageUnit = 'F', initialTime, initialFood, initialTurn, models = [], modelLabels } = Astro.props;
+const { locale = DEFAULT_LOCALE, source = 'oven', initialTemp, initialTemps, initialUnit: pageUnit = 'F', initialTime, initialFood, initialTurn, initialTurnPlan, models = [], modelLabels } = Astro.props;
 const turnOverride = initialTurn && initialFood ? { food: initialFood, ...initialTurn } : null;
+const pageTurns = initialTurnPlan && initialFood ? { food: initialFood, ...initialTurnPlan } : null;
 const markScale = OVEN_MARK_SCALE[locale];
 const all = getDictionary(locale);
 const baseDict = all.converter;
@@ -49,7 +54,7 @@ const foodOptions = frozenDict
 const tips = Object.fromEntries(foodOptions.map(({ key, tip }) => [key, tip]));
 const defaultFood = initialFood ?? (frozenDict ? 'fries' : 'general');
 // A typical frozen-fries pack (425°F or 220°C, 20 min) vs. the flagship's 400°F or 200°C, 25 min oven recipe.
-const startTemps = frozenDict ? { F: 425, C: 220 } : { F: 400, C: 200 };
+const startTemps = initialTemps ?? (frozenDict ? { F: 425, C: 220 } : { F: 400, C: 200 });
 const initialUnit = initialTemp === undefined ? RECIPE_UNIT[locale] : pageUnit;
 const defaults = { temp: initialTemp ?? startTemps[initialUnit], time: initialTime ?? (frozenDict ? 20 : 25) };
 const tools = all.widgetTools;
@@ -137,8 +142,7 @@ const convectionPath = localizedPath(locale, '/convection-to-air-fryer');
       <span id="afk-out-main" class="result-main">—</span>
       <span id="afk-out-alt" class="result-alt">/ —</span>
       <span class="spacer"></span>
-      <span id="afk-out-time" class="result-time">—</span>
-      <span class="result-alt">{dict.min}</span>
+      <span class="result-when"><span id="afk-out-time" class="result-time">—</span> <span class="result-alt">{dict.min}</span></span>
     </div>
     <div class="result-meta">
       <span>{dict.checkAt} <span id="afk-check-at">—</span> {dict.min}</span>
@@ -168,25 +172,26 @@ const convectionPath = localizedPath(locale, '/convection-to-air-fryer');
   </div>
 
   <div id="afk-timer" class="cook-timer" role="group" aria-labelledby="afk-timer-heading" hidden>
-    <p id="afk-timer-heading" class="cook-timer-heading">{tools.timer.heading}</p>
+    <p id="afk-timer-heading" class="cook-timer-heading" tabindex="-1">{tools.timer.heading}</p>
     <div class="cook-timer-row">
       <span id="afk-timer-left" class="cook-timer-left" role="timer"></span>
       <span id="afk-timer-cue" class="cook-timer-cue" role="status"></span>
     </div>
     <div class="widget-actions">
+      <button type="button" id="afk-timer-ack" class="btn-secondary" hidden>{tools.timer.ack}</button>
       <button type="button" id="afk-timer-pause" class="btn-secondary">{tools.timer.pause}</button>
       <button type="button" id="afk-timer-add" class="btn-secondary">{tools.timer.addMinuteTemplate.replace('{n}', '1')}</button>
       <button type="button" id="afk-timer-stop" class="btn-secondary">{tools.timer.stop}</button>
     </div>
-    <p class="cook-timer-note">{tools.timer.keepOpen}</p>
+    <p id="afk-timer-note" class="cook-timer-note">{tools.timer.keepOpen}</p>
   </div>
 
   <slot />
 </div>
 
-<script is:inline define:vars={{ dict, source, frozenDict, tips, markScale, turnOverride, models, initialUnit, tools, startTemps, ownTemp, convectionPath }}>
+<script is:inline define:vars={{ dict, source, frozenDict, tips, markScale, turnOverride, models, initialUnit, tools, startTemps, ownTemp, pairedTemps: !!initialTemps, pageTurns, convectionPath }}>
   window.__afkTools = tools;
-  window.__afkStart = { temps: startTemps, ownTemp, convectionPath };
+  window.__afkStart = { temps: startTemps, ownTemp, pairedTemps, pageTurns, convectionPath };
   window.__afkDict = dict;
   window.__afkInitialUnit = initialUnit;
   window.__afkModels = models;
@@ -203,7 +208,9 @@ const convectionPath = localizedPath(locale, '/convection-to-air-fryer');
     computeAirFryerSettingFromConvection,
     computeAirFryerSettingFromFrozen,
     cappedNote,
+    FOOD_TURNS,
     ovenMarkFor,
+    turnMinutes,
     type ConversionResult,
     type FoodKey,
     type FrozenConversionResult,
@@ -213,6 +220,7 @@ const convectionPath = localizedPath(locale, '/convection-to-air-fryer');
     type PackType,
     switchTempInput,
     type TempUnit,
+    type TurnPlan,
     type TypedTemp,
   } from '../lib/converter';
   import { preheatForSetting } from '../lib/preheat';
@@ -236,7 +244,7 @@ const convectionPath = localizedPath(locale, '/convection-to-air-fryer');
   } = window as unknown as {
     __afkInitialUnit: TempUnit;
     __afkTools: Dictionary['widgetTools'];
-    __afkStart: { temps: Record<TempUnit, number>; ownTemp: boolean; convectionPath: string };
+    __afkStart: { temps: Record<TempUnit, number>; ownTemp: boolean; pairedTemps: boolean; pageTurns: (TurnPlan & { food: string }) | null; convectionPath: string };
     __afkDict: Dictionary['converter'];
     __afkSource: 'oven' | 'convection' | 'frozen';
     __afkFrozenDict: Dictionary['frozenConverter'] | null;
@@ -301,7 +309,7 @@ const convectionPath = localizedPath(locale, '/convection-to-air-fryer');
 
   const timer = createCookTimer(tools.timer);
   const rangeMessages = setupRangeMessages('afk', tools, () => state.unit);
-  setupCopyLink('afk', tools, () => {
+  const copyLink = setupCopyLink('afk', tools, () => {
     const temp = parseFloat(tempInput.value);
     const minutes = parseFloat(timeInput.value);
     // The fan input of a °C landing page is this page's own; the same recipe lives on the convection converter.
@@ -378,6 +386,8 @@ const convectionPath = localizedPath(locale, '/convection-to-air-fryer');
     } else {
       const compute = engine === 'convection' ? computeAirFryerSettingFromConvection : computeAirFryerSetting;
       result = compute({ ...base, food: food as FoodKey });
+      const turnPlan = start.pageTurns?.food === food ? start.pageTurns : FOOD_TURNS[food as FoodKey];
+      if (turnPlan && result.outMinutes !== null) turns = { kind: turnPlan.turn, at: turnMinutes(turnPlan, result.outMinutes) };
     }
 
     const ok = result.outF !== null;
@@ -407,7 +417,9 @@ const convectionPath = localizedPath(locale, '/convection-to-air-fryer');
     else press(styleBasketBtn, styleOvenBtn);
 
     // Without a temperature there is nothing to cook at yet, so no timer either.
-    timer.setPlan(ok ? planTimer(result.outMinutes, result.checkAtMinutes, turns) : null);
+    const label = `${foodSelect.selectedOptions[0]?.text ?? ''} · ${outMain.textContent}`;
+    timer.setPlan(ok ? planTimer(result.outMinutes, result.checkAtMinutes, turns, label) : null);
+    copyLink.allow(ok && okT);
     rangeMessages.recheckTemp();
 
     flash(outMain);
@@ -416,6 +428,11 @@ const convectionPath = localizedPath(locale, '/convection-to-air-fryer');
 
   // The figure the user last typed, in its unit: switching back to that unit restores it exactly.
   let typed: TypedTemp | null = { value: tempInput.value, unit: state.unit };
+  /** The temperature box in the other unit. A preset's own start has an exact partner there, so the page's setting holds. */
+  const inUnit = (to: TempUnit) =>
+    start.pairedTemps && tempInput.value === String(start.temps[state.unit])
+      ? String(start.temps[to])
+      : switchTempInput(tempInput.value, state.unit, typed);
   tempInput.addEventListener('input', () => {
     typed = { value: tempInput.value, unit: state.unit };
     render();
@@ -430,7 +447,7 @@ const convectionPath = localizedPath(locale, '/convection-to-air-fryer');
 
   unitFBtn.addEventListener('click', () => {
     if (state.unit === 'F') return;
-    tempInput.value = switchTempInput(tempInput.value, 'C', typed);
+    tempInput.value = inUnit('F');
     state.unit = 'F';
     savePrefs({ unit: 'F' });
     render();
@@ -438,7 +455,7 @@ const convectionPath = localizedPath(locale, '/convection-to-air-fryer');
 
   unitCBtn.addEventListener('click', () => {
     if (state.unit === 'C') return;
-    tempInput.value = switchTempInput(tempInput.value, 'F', typed);
+    tempInput.value = inUnit('C');
     state.unit = 'C';
     savePrefs({ unit: 'C' });
     render();
@@ -691,6 +708,11 @@ const convectionPath = localizedPath(locale, '/convection-to-air-fryer');
     flex-wrap: wrap;
     align-items: baseline;
     gap: 8px 20px;
+  }
+
+  /* The minutes and "min" wrap together, never apart. */
+  .result-when {
+    white-space: nowrap;
   }
 
   .result-main {
