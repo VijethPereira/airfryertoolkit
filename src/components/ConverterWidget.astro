@@ -1,5 +1,5 @@
 ---
-import GuidedTour from './GuidedTour.astro';
+import ConverterTour from './ConverterTour.astro';
 import { FOODS, FROZEN_FOODS, type FoodKey, type FrozenFoodKey, type TurnPlan } from '../lib/converter';
 import { getDictionary } from '../i18n/dictionaries';
 import { DEFAULT_LOCALE, OVEN_MARK_SCALE, RECIPE_UNIT, type LocaleCode } from '../i18n/locales';
@@ -70,7 +70,7 @@ const convectionPath = localizedPath(locale, '/convection-to-air-fryer');
     <span class="live-badge"><span class="dot"></span>{dict.live}</span>
   </div>
 
-  <GuidedTour locale={locale} prefix="afk" />
+  <ConverterTour locale={locale} prefix="afk" />
 
   <div class="field-row">
     <div class="field grow">

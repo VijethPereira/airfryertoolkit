@@ -226,6 +226,29 @@ const pt: Dictionary = {
     heroSub:
       'Digite a temperatura e o tempo da receita. Receba o ajuste da air fryer para o seu alimento, adaptado para cesto ou tipo forno — não uma regra fixa de 25°.',
     ctaLabel: 'Abrir o conversor completo',
+    tour: {
+      open: 'Conhecer o site',
+      converter: {
+        title: 'Converta uma receita',
+        text: 'Digite a temperatura e o tempo de forno da sua receita e escolha o alimento. O ajuste da air fryer aparece enquanto você digita.',
+      },
+      chart: {
+        title: 'Imprima a tabela',
+        text: 'As conversões mais comuns em uma tabela para imprimir e deixar perto da air fryer.',
+      },
+      frozen: {
+        title: 'Vai preparar congelados?',
+        text: 'Escolha aqui o alimento congelado para transformar as instruções de forno da embalagem em um ajuste de air fryer.',
+      },
+      foods: {
+        title: 'Procure um alimento',
+        text: 'Escolha um alimento e toque em “{go}” para ver a temperatura, o tempo e quando virar ou sacudir.',
+      },
+      brands: {
+        title: 'Confira a sua air fryer',
+        text: 'Veja até que temperatura o seu modelo chega, para saber quando uma receita pede mais do que ele alcança.',
+      },
+    },
     commonConversionsHeading: 'Conversões comuns',
     commonConversions: { timeCut: '−{PCT}% de tempo', ceiling: 'limite do cesto' },
     railFootnote: 'Multiplicadores ajustados para air fryers de cesto e tipo forno, por tipo de alimento.',

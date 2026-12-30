@@ -1,50 +1,61 @@
 ---
 /**
- * "How it works": a guided tour of the converter it sits in, one part at a time with Back and Next.
+ * A guided tour: its button, and the dialog that shows one part of the page at a time with Back and Next.
  * It opens only from its own button, never by itself: the site has no popups.
  */
 import { getDictionary } from '../i18n/dictionaries';
 import type { LocaleCode } from '../i18n/locales';
-import { localizedPath } from '../i18n/utils';
+
+interface Step {
+  /** Selectors: the step points at the first one on screen, and is left out if there is none. */
+  targets: string[];
+  /** Point at the whole field row around the target. */
+  row?: boolean;
+  title: string;
+  text: string;
+  link?: { href: string; label: string };
+}
 
 interface Props {
   locale: LocaleCode;
-  /** Id prefix of the converter around it: "afk" (forward) or "afo" (reverse). */
-  prefix: 'afk' | 'afo';
+  /** Unique on the page. */
+  id: string;
+  /** "tool" explains one converter, "site" shows people round the website; their buttons look different. */
+  kind: 'tool' | 'site';
+  /** The ancestor whose parts the steps point at. */
+  scope: string;
+  label: string;
+  steps: Step[];
 }
 
-const { locale, prefix } = Astro.props;
-const dict = getDictionary(locale);
-const { tour, copyLink, timer } = dict.widgetTools;
-const reverse = prefix === 'afo';
-// Each step points at the first of its targets that is on screen; a step with none is left out.
-const steps = [
-  { targets: [`#${prefix}-temp`], row: true, ...(reverse ? tour.inputReverse : tour.input) },
-  { targets: [`#${prefix}-food`], row: true, ...tour.food },
-  { targets: ['.result-panel'], ...(reverse ? tour.resultReverse : tour.result) },
-  ...(reverse ? [] : [{ targets: ['#afk-timer-start', '#afk-timer'], ...tour.timer }]),
-  { targets: [`#${prefix}-copy`], title: tour.save.title, text: tour.save.text.replace('{copy}', copyLink), presets: true },
-];
+const { locale, id, kind, scope, label, steps } = Astro.props;
+const { tour, timer } = getDictionary(locale).widgetTools;
 ---
 
-<button type="button" class="tour-open" data-tour-open aria-haspopup="dialog">
+<button type="button" class:list={['tour-open', kind]} data-tour-open={kind} aria-haspopup="dialog">
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-    <circle cx="9" cy="9" r="7.5"></circle>
-    <path d="M9 8.4v4.1M9 5.4v.1"></path>
+    {kind === 'tool' ? (
+      <>
+        <circle cx="9" cy="9" r="7.5"></circle>
+        <path d="M9 8.4v4.1M9 5.4v.1"></path>
+      </>
+    ) : (
+      <path stroke-linejoin="round" d="M1.8 4.2l4.8-2 4.8 2 4.8-2v11.6l-4.8 2-4.8-2-4.8 2zM6.6 2.2v11.6M11.4 4.2v11.6"></path>
+    )}
   </svg>
-  {tour.open}
+  {label}
 </button>
 
-<dialog class="tour" data-tour data-step-template={tour.stepTemplate} data-next={tour.next} data-finish={tour.finish} aria-labelledby={`${prefix}-tour-title`}>
+<dialog class="tour" data-tour={kind} data-scope={scope} data-step-template={tour.stepTemplate} data-next={tour.next} data-finish={tour.finish} aria-labelledby={`${id}-tour-title`}>
   <div class="tour-spot" data-tour-spot></div>
   <div class="tour-card" data-tour-card>
     <p class="tour-count" data-tour-count></p>
     <div aria-live="polite">
       {steps.map((step, i) => (
-        <div data-tour-step data-targets={step.targets.join('|')} data-row={'row' in step ? '' : undefined} hidden={i > 0}>
-          <p class="tour-title" id={i === 0 ? `${prefix}-tour-title` : undefined}>{step.title}</p>
+        <div data-tour-step data-targets={step.targets.join('|')} data-row={step.row ? '' : undefined} hidden={i > 0}>
+          <p class="tour-title" id={i === 0 ? `${id}-tour-title` : undefined}>{step.title}</p>
           <p class="tour-text">{step.text}</p>
-          {'presets' in step && <a class="text-link tour-link" href={localizedPath(locale, '/presets')}>{dict.presets.relatedIndexLink}</a>}
+          {step.link && <a class="text-link tour-link" href={step.link.href}>{step.link.label}</a>}
         </div>
       ))}
     </div>
@@ -63,10 +74,12 @@ const steps = [
   const GAP = 14;
   const EDGE = 12;
   const PAD = 6;
+  /** The least of a tall part worth ringing. */
+  const MIN_RING = 80;
 
   document.querySelectorAll<HTMLDialogElement>('[data-tour]').forEach((dialog) => {
-    const card = dialog.parentElement!;
-    const opener = card.querySelector<HTMLButtonElement>('[data-tour-open]')!;
+    const scope = dialog.closest<HTMLElement>(dialog.dataset.scope!)!;
+    const opener = dialog.previousElementSibling as HTMLButtonElement;
     const part = <T extends HTMLElement>(name: string) => dialog.querySelector<T>(`[data-tour-${name}]`)!;
     const spot = part('spot');
     const box = part('card');
@@ -78,28 +91,42 @@ const steps = [
 
     const targetOf = (el: HTMLElement) => {
       for (const selector of el.dataset.targets!.split('|')) {
-        const found = card.querySelector<HTMLElement>(selector);
+        const found = scope.querySelector<HTMLElement>(selector);
         if (found?.checkVisibility()) return el.dataset.row === undefined ? found : found.closest<HTMLElement>('.field-row')!;
       }
       return null;
     };
 
-    /** Rings the part, and sets the card under it, else over it, else at the foot of the screen. */
+    /**
+     * Rings the part, and sets the card under it, else over it, else beside it. When a tall part leaves no room
+     * for that, the card goes at the foot of the screen and the ring stops above it.
+     */
     const place = () => {
       const r = steps[at].target.getBoundingClientRect();
-      Object.assign(spot.style, {
-        left: `${r.left - PAD}px`,
-        top: `${r.top - PAD}px`,
-        width: `${r.width + 2 * PAD}px`,
-        height: `${r.height + 2 * PAD}px`,
-      });
       const { width, height } = box.getBoundingClientRect();
       const page = document.documentElement.clientWidth;
       const under = r.bottom + PAD + GAP;
       const over = r.top - PAD - GAP - height;
       const lowest = window.innerHeight - height - EDGE;
-      box.style.left = `${Math.max(EDGE, Math.min(r.left - PAD, page - width - EDGE))}px`;
-      box.style.top = `${under <= lowest ? under : over >= EDGE ? over : Math.max(EDGE, lowest)}px`;
+      const before = r.left - PAD - GAP - width;
+      const after = r.right + PAD + GAP;
+      let left = Math.max(EDGE, Math.min(r.left - PAD, page - width - EDGE));
+      let top = Math.max(EDGE, lowest);
+      let ring = r.height;
+      if (under <= lowest) top = under;
+      else if (over >= EDGE) top = over;
+      else if (before >= EDGE || after + width <= page - EDGE) {
+        left = before >= EDGE ? before : after;
+        top = Math.max(EDGE, Math.min(r.top - PAD, lowest));
+      } else if (top - GAP - PAD - r.top >= MIN_RING) ring = Math.min(ring, top - GAP - PAD - r.top);
+      Object.assign(spot.style, {
+        left: `${r.left - PAD}px`,
+        top: `${r.top - PAD}px`,
+        width: `${r.width + 2 * PAD}px`,
+        height: `${ring + 2 * PAD}px`,
+      });
+      box.style.left = `${left}px`;
+      box.style.top = `${top}px`;
     };
 
     const show = (n: number) => {
@@ -148,20 +175,34 @@ const steps = [
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
     width: fit-content;
-    padding: 0;
-    border: 0;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-md);
     background: none;
-    color: var(--site-accent-text);
     font-family: var(--font-archivo);
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
+    transition: background 0.15s ease;
   }
   .tour-open:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    background: var(--site-bg-hover);
+  }
+  .tour-open svg {
+    flex: none;
+  }
+  /* Help with one tool: terracotta outline. */
+  .tour-open.tool {
+    border: 1.5px solid var(--site-accent-text);
+    color: var(--site-accent-text);
+  }
+  /* A look round the website: ink outline, and a little larger. */
+  .tour-open.site {
+    min-height: 48px;
+    padding: 0 20px;
+    border: 1.5px solid var(--site-text);
+    color: var(--site-text);
   }
   /* The dialog itself covers the screen and is clear; the ring's shadow does the dimming, so the part shown stays bright. */
   .tour {

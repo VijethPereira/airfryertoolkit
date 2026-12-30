@@ -1,5 +1,6 @@
 ---
 import ConverterWidget from './ConverterWidget.astro';
+import GuidedTour from './GuidedTour.astro';
 import Breadcrumb from './Breadcrumb.astro';
 import { getDictionary } from '../i18n/dictionaries';
 import { DEFAULT_LOCALE, RECIPE_UNIT, type LocaleCode } from '../i18n/locales';
@@ -95,6 +96,22 @@ const brandCards = [
 ];
 
 const toolHref = hrefFor('/oven-to-air-fryer');
+
+// "Tour the site": the main parts of the website, in the order they come down this page. Each step also links to its part.
+const chartIndex = reverseTargets.findIndex((t) => t.href === '/chart');
+const tourLink = (path: string, label: string) => (isLive(path) ? { href: hrefFor(path), label } : undefined);
+const tourSteps = [
+  { targets: ['.hero-converter'], ...dict.tour.converter, link: tourLink('/oven-to-air-fryer', dict.ctaLabel) },
+  { targets: [`#reverse .list-row:nth-child(${chartIndex + 1})`], ...dict.tour.chart, link: tourLink('/chart', dict.reverseCards[chartIndex].title) },
+  { targets: ['#frozen .teaser-action'], ...dict.tour.frozen, link: tourLink('/frozen', dict.frozenCallout.cta) },
+  {
+    targets: ['#presets .teaser-action'],
+    title: dict.tour.foods.title,
+    text: dict.tour.foods.text.replace('{go}', dict.presetsTeaser.goLabel),
+    link: tourLink(PRESETS_INDEX_PATH, getDictionary(locale).presets.relatedIndexLink),
+  },
+  { targets: ['#brands .brand-grid'], ...dict.tour.brands, link: tourLink(MODEL_MAX_TEMP_PATH, dict.brandCards.modelMaxTemp.title) },
+];
 ---
 
 <main>
@@ -105,6 +122,7 @@ const toolHref = hrefFor('/oven-to-air-fryer');
         <p class="eyebrow">{dict.eyebrow}</p>
         <h1 class="hero-title">{dict.heroTitle}</h1>
         <p class="hero-sub">{dict.heroSub}</p>
+        <GuidedTour locale={locale} id="site" kind="site" scope="main" label={dict.tour.open} steps={tourSteps} />
       </div>
 
       <div class="hero-converter">
@@ -1106,7 +1124,10 @@ const toolHref = hrefFor('/oven-to-air-fryer');
       gap: 16px;
     }
 
+    /* Stacked, the row widths would become heights and leave a tall gap. */
+    .teaser-copy,
     .teaser-action {
+      flex: none;
       width: 100%;
     }
 

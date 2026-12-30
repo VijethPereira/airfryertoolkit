@@ -1,0 +1,32 @@
+---
+/** "How it works": the guided tour of the converter it sits in. */
+import GuidedTour from './GuidedTour.astro';
+import { getDictionary } from '../i18n/dictionaries';
+import type { LocaleCode } from '../i18n/locales';
+import { localizedPath } from '../i18n/utils';
+
+interface Props {
+  locale: LocaleCode;
+  /** Id prefix of the converter around it: "afk" (forward) or "afo" (reverse). */
+  prefix: 'afk' | 'afo';
+}
+
+const { locale, prefix } = Astro.props;
+const dict = getDictionary(locale);
+const { tour, copyLink } = dict.widgetTools;
+const reverse = prefix === 'afo';
+const steps = [
+  { targets: [`#${prefix}-temp`], row: true, ...(reverse ? tour.inputReverse : tour.input) },
+  { targets: [`#${prefix}-food`], row: true, ...tour.food },
+  { targets: ['.result-panel'], ...(reverse ? tour.resultReverse : tour.result) },
+  ...(reverse ? [] : [{ targets: ['#afk-timer-start', '#afk-timer'], ...tour.timer }]),
+  {
+    targets: [`#${prefix}-copy`],
+    title: tour.save.title,
+    text: tour.save.text.replace('{copy}', copyLink),
+    link: { href: localizedPath(locale, '/presets'), label: dict.presets.relatedIndexLink },
+  },
+];
+---
+
+<GuidedTour locale={locale} id={prefix} kind="tool" scope=".widget-card" label={tour.open} steps={steps} />

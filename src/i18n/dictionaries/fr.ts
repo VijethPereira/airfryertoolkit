@@ -226,6 +226,29 @@ const fr: Dictionary = {
     heroSub:
       'Entrez la température et le temps indiqués sur la recette. Obtenez le réglage de friteuse à air pour votre aliment, adapté au panier ou au type four — pas une règle fixe de 25°.',
     ctaLabel: 'Ouvrir le convertisseur complet',
+    tour: {
+      open: 'Visiter le site',
+      converter: {
+        title: 'Convertissez une recette',
+        text: 'Saisissez la température et le temps de four de votre recette, puis choisissez l’aliment. Le réglage de la friteuse s’affiche pendant la saisie.',
+      },
+      chart: {
+        title: 'Imprimez le tableau',
+        text: 'Les conversions les plus courantes dans un tableau à imprimer et à garder près de la friteuse.',
+      },
+      frozen: {
+        title: 'Vous cuisinez du surgelé ?',
+        text: 'Choisissez ici votre aliment surgelé pour convertir les instructions de four du sachet en réglage de friteuse à air.',
+      },
+      foods: {
+        title: 'Cherchez un aliment',
+        text: 'Choisissez un aliment et appuyez sur « {go} » pour voir sa température, son temps et quand le retourner ou le secouer.',
+      },
+      brands: {
+        title: 'Vérifiez votre friteuse',
+        text: 'Voyez jusqu’à quelle température monte votre modèle, pour savoir quand une recette en demande trop.',
+      },
+    },
     commonConversionsHeading: 'Conversions courantes',
     commonConversions: { timeCut: '−{PCT} % de temps', ceiling: 'plafond panier' },
     railFootnote: 'Multiplicateurs ajustés pour les friteuses à air à panier et de type four, par type d’aliment.',

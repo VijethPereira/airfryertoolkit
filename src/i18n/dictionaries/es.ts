@@ -226,6 +226,29 @@ const es: Dictionary = {
     heroSub:
       'Ingresa la temperatura y el tiempo de la receta. Obtén el ajuste de la freidora de aire para tu alimento, adaptado a cesta o tipo horno — no una regla fija de 25°.',
     ctaLabel: 'Abrir el conversor completo',
+    tour: {
+      open: 'Recorrer el sitio',
+      converter: {
+        title: 'Convierte una receta',
+        text: 'Escribe la temperatura y el tiempo de horno de tu receta y elige el alimento. El ajuste de la freidora aparece mientras escribes.',
+      },
+      chart: {
+        title: 'Imprime la tabla',
+        text: 'Las conversiones más comunes en una tabla que puedes imprimir y tener junto a la freidora.',
+      },
+      frozen: {
+        title: '¿Cocinas congelados?',
+        text: 'Elige aquí tu alimento congelado para pasar las instrucciones de horno del envase a un ajuste de freidora.',
+      },
+      foods: {
+        title: 'Busca un alimento',
+        text: 'Elige un alimento y pulsa «{go}» para ver su temperatura, su tiempo y cuándo darle la vuelta o agitarlo.',
+      },
+      brands: {
+        title: 'Consulta tu freidora',
+        text: 'Mira hasta qué temperatura llega tu modelo, para saber cuándo una receta pide más de lo que alcanza.',
+      },
+    },
     commonConversionsHeading: 'Conversiones comunes',
     commonConversions: { timeCut: '−{PCT}% de tiempo', ceiling: 'límite de cesta' },
     railFootnote: 'Multiplicadores ajustados para freidoras de aire de cesta y tipo horno, según el alimento.',

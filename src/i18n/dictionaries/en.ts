@@ -226,6 +226,29 @@ const en: Dictionary = {
     heroSub:
       'Enter the temperature and time on the recipe. Get the air fryer setting for your food, adjusted for basket or oven-style — not a flat 25° rule.',
     ctaLabel: 'Open the full converter',
+    tour: {
+      open: 'Tour the site',
+      converter: {
+        title: 'Convert a recipe',
+        text: 'Type the oven temperature and time from your recipe, then pick the food. The air fryer setting shows as you type.',
+      },
+      chart: {
+        title: 'Print the chart',
+        text: 'The most common conversions on a chart you can print and keep by your air fryer.',
+      },
+      frozen: {
+        title: 'Cooking from frozen?',
+        text: 'Choose your frozen food here to turn the oven directions on the bag into an air fryer setting.',
+      },
+      foods: {
+        title: 'Look up one food',
+        text: 'Choose a food and press “{go}” for its temperature, its time, and when to flip or shake it.',
+      },
+      brands: {
+        title: 'Check your own air fryer',
+        text: 'See how hot your model goes, so you know when a recipe asks for more than it can reach.',
+      },
+    },
     commonConversionsHeading: 'Common conversions',
     commonConversions: { timeCut: '−{PCT}% time', ceiling: 'basket ceiling' },
     railFootnote: 'Multipliers tuned for basket and oven-style air fryers, per food type.',

@@ -1,5 +1,5 @@
 ---
-import GuidedTour from './GuidedTour.astro';
+import ConverterTour from './ConverterTour.astro';
 import { FOODS, type FoodKey } from '../lib/converter';
 import { getDictionary } from '../i18n/dictionaries';
 import { DEFAULT_LOCALE, OVEN_MARK_SCALE, RECIPE_UNIT, type LocaleCode } from '../i18n/locales';
@@ -26,7 +26,7 @@ const initialUnit = RECIPE_UNIT[locale];
     <span class="live-badge"><span class="dot"></span>{converterDict.live}</span>
   </div>
 
-  <GuidedTour locale={locale} prefix="afo" />
+  <ConverterTour locale={locale} prefix="afo" />
 
   <div class="field-row">
     <div class="field grow">

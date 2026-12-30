@@ -360,6 +360,16 @@ export interface Dictionary {
     heroTitle: string;
     heroSub: string;
     ctaLabel: string;
+    /** The guided tour of the whole website; its Back, Next and Finish come from widgetTools.tour. */
+    tour: {
+      open: string;
+      converter: TourStep;
+      chart: TourStep;
+      frozen: TourStep;
+      /** {go} is the label of the button beside the food list. */
+      foods: TourStep;
+      brands: TourStep;
+    };
     commonConversionsHeading: string;
     /** Rail note per landing temperature: the time cut ({PCT}), or the ceiling label where the output is capped. */
     commonConversions: { timeCut: string; ceiling: string };

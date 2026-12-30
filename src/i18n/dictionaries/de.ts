@@ -226,6 +226,29 @@ const de: Dictionary = {
     heroSub:
       'Gib Temperatur und Zeit aus dem Rezept ein. Erhalte die Heißluftfritteusen-Einstellung für dein Gericht, angepasst an Korb- oder Ofentyp — keine pauschale 25°-Regel.',
     ctaLabel: 'Vollständigen Umrechner öffnen',
+    tour: {
+      open: 'Website-Rundgang',
+      converter: {
+        title: 'Rechne ein Rezept um',
+        text: 'Gib Ofentemperatur und Garzeit aus deinem Rezept ein und wähle das Lebensmittel. Die Einstellung für die Heißluftfritteuse erscheint beim Tippen.',
+      },
+      chart: {
+        title: 'Druck dir die Tabelle aus',
+        text: 'Die häufigsten Umrechnungen in einer Tabelle zum Ausdrucken, die neben der Heißluftfritteuse liegen kann.',
+      },
+      frozen: {
+        title: 'Etwas Tiefgekühltes?',
+        text: 'Wähle hier dein Tiefkühlprodukt, um die Ofenangaben auf der Packung für die Heißluftfritteuse umzurechnen.',
+      },
+      foods: {
+        title: 'Schlag ein Lebensmittel nach',
+        text: 'Wähle ein Lebensmittel und tippe auf „{go}“, um Temperatur, Garzeit und den Zeitpunkt zum Wenden oder Schütteln zu sehen.',
+      },
+      brands: {
+        title: 'Prüf deine Heißluftfritteuse',
+        text: 'Sieh nach, wie heiß dein Modell wird. So weißt du, wann ein Rezept mehr verlangt, als es schafft.',
+      },
+    },
     commonConversionsHeading: 'Häufige Umrechnungen',
     commonConversions: { timeCut: '−{PCT} % Zeit', ceiling: 'Korb-Obergrenze' },
     railFootnote: 'Multiplikatoren abgestimmt auf Korb- und Ofen-Heißluftfritteusen, je nach Lebensmittelart.',
