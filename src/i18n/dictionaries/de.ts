@@ -59,7 +59,7 @@ const de: Dictionary = {
       general: { label: 'Allgemein / gemischt', tip: 'Nach der Hälfte der Zeit schütteln oder wenden.' },
       fries: { label: 'Pommes frites & Kartoffeln', tip: 'Zweimal schütteln — einmal früh, einmal zur Halbzeit. Nur eine Schicht verwenden.' },
       wings: { label: 'Chicken Wings', tip: 'Vor dem Garen trocken tupfen und zur Halbzeit wenden für gleichmäßige Haut.' },
-      breast: { label: 'Hähnchenbrust (ohne Knochen)', tip: 'Bei 165°F Kerntemperatur herausnehmen — die Temperatur steigt beim Ruhen noch weiter.' },
+      breast: { label: 'Hähnchenbrust (ohne Knochen)', tip: 'Bei 165°F (74°C) Kerntemperatur herausnehmen — die Temperatur steigt beim Ruhen noch weiter.' },
       thigh: { label: 'Hähnchenschenkel / mit Knochen', tip: 'Die ganze Zeit mit der Haut nach oben. Kein Wenden nötig.' },
       steak: { label: 'Steak & dicke Stücke', tip: 'Einmal wenden, dann 5 Minuten ruhen lassen, bevor du es aufschneidest.' },
       fish: { label: 'Fisch & Lachs', tip: 'Nicht wenden. Am unteren Ende der Zeit prüfen — Fisch ist in weniger als einer Minute übergart.' },
@@ -71,6 +71,41 @@ const de: Dictionary = {
     },
   },
   widgetTools: {
+    tour: {
+      open: 'So funktioniert’s',
+      stepTemplate: 'Schritt {n} von {total}',
+      back: 'Zurück',
+      next: 'Weiter',
+      finish: 'Fertig',
+      input: {
+        title: 'Rezept eingeben',
+        text: 'Gib Temperatur und Backzeit aus deinem Rezept oder von der Packung ein. Tippe auf °F oder °C, um die Einheit zu wechseln.',
+      },
+      inputReverse: {
+        title: 'Einstellung deiner Heißluftfritteuse eingeben',
+        text: 'Gib Temperatur und Zeit ein, die du in der Heißluftfritteuse verwendest. Tippe auf °F oder °C, um die Einheit zu wechseln.',
+      },
+      food: {
+        title: 'Lebensmittel und Gerät wählen',
+        text: 'Jedes Lebensmittel braucht eine andere Zeit. Wähle Korb bei einer Schublade oder Ofen-Typ bei einer Tür mit Rosten.',
+      },
+      result: {
+        title: 'Einstellung ablesen',
+        text: 'Die große Zahl ist die Temperatur, die du einstellst, daneben steht die Garzeit. Beides ändert sich beim Tippen, du musst nichts bestätigen.',
+      },
+      resultReverse: {
+        title: 'Ofeneinstellung ablesen',
+        text: 'Die große Zahl ist die Ofentemperatur, daneben steht die Garzeit. Beides ändert sich beim Tippen, du musst nichts bestätigen.',
+      },
+      timer: {
+        title: 'Timer starten',
+        text: 'Er sagt dir, wann du schütteln, wenden oder prüfen sollst, und klingelt am Ende. Lass die Seite beim Garen offen.',
+      },
+      save: {
+        title: 'Speichern oder teilen',
+        text: '„{copy}“ gibt dir einen Link, der genau diese Einstellung öffnet. Gängige Lebensmittel haben außerdem eine eigene Seite mit Zeiten nach Größe.',
+      },
+    },
     copyLink: 'Link kopieren',
     linkCopied: 'Link kopiert',
     linkManual: 'Kopiere den Link aus der Adresszeile',

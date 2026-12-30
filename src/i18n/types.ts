@@ -218,6 +218,11 @@ export interface PreheatCopy {
   faqs: { q: string; a: string }[];
 }
 
+interface TourStep {
+  title: string;
+  text: string;
+}
+
 export interface Dictionary {
   nav: {
     /** Breadcrumb name of the homepage (not a nav item). */
@@ -265,6 +270,23 @@ export interface Dictionary {
   };
   /** Share link, input limits and cook timer, shared by both converter widgets. */
   widgetTools: {
+    /** The guided tour of a converter, opened from its own button. */
+    tour: {
+      open: string;
+      /** {n} of {total}. */
+      stepTemplate: string;
+      back: string;
+      next: string;
+      finish: string;
+      input: TourStep;
+      inputReverse: TourStep;
+      food: TourStep;
+      result: TourStep;
+      resultReverse: TourStep;
+      timer: TourStep;
+      /** {copy} is the copy-link button's own label. */
+      save: TourStep;
+    };
     copyLink: string;
     linkCopied: string;
     /** Shown when the clipboard is blocked: the link is put in the address bar instead. */

@@ -59,7 +59,7 @@ const es: Dictionary = {
       general: { label: 'General / variado', tip: 'Agita o voltea a la mitad del tiempo.' },
       fries: { label: 'Papas fritas', tip: 'Agita dos veces — una al inicio, otra a la mitad. Mantén una sola capa.' },
       wings: { label: 'Alitas de pollo', tip: 'Sécalas antes de cocinar y voltéalas a la mitad para una piel pareja.' },
-      breast: { label: 'Pechuga de pollo (deshuesada)', tip: 'Retira a 165°F internos — la temperatura sigue subiendo mientras reposa.' },
+      breast: { label: 'Pechuga de pollo (deshuesada)', tip: 'Retira a 165°F (74°C) internos — la temperatura sigue subiendo mientras reposa.' },
       thigh: { label: 'Muslos de pollo / con hueso', tip: 'Piel hacia arriba todo el tiempo. No necesita voltearse.' },
       steak: { label: 'Bistec y cortes gruesos', tip: 'Voltea una vez y deja reposar 5 minutos antes de cortar.' },
       fish: { label: 'Pescado y salmón', tip: 'No voltear. Revisa antes de tiempo — el pescado se pasa de cocción en menos de un minuto.' },
@@ -71,6 +71,41 @@ const es: Dictionary = {
     },
   },
   widgetTools: {
+    tour: {
+      open: 'Cómo funciona',
+      stepTemplate: 'Paso {n} de {total}',
+      back: 'Atrás',
+      next: 'Siguiente',
+      finish: 'Terminar',
+      input: {
+        title: 'Escribe la receta',
+        text: 'Pon la temperatura y el tiempo de horno de tu receta o del paquete. Toca °F o °C para cambiar de unidad.',
+      },
+      inputReverse: {
+        title: 'Escribe el ajuste de tu freidora',
+        text: 'Pon la temperatura y el tiempo que usas en la freidora de aire. Toca °F o °C para cambiar de unidad.',
+      },
+      food: {
+        title: 'Elige el alimento y tu freidora',
+        text: 'Cada alimento necesita un tiempo distinto. Elige cesta si tiene cajón, o tipo horno si tiene puerta y bandejas.',
+      },
+      result: {
+        title: 'Lee tu ajuste',
+        text: 'El número grande es la temperatura que debes poner, con el tiempo de cocción al lado. Cambia mientras escribes: no hay que pulsar nada.',
+      },
+      resultReverse: {
+        title: 'Lee el ajuste del horno',
+        text: 'El número grande es la temperatura del horno, con el tiempo de cocción al lado. Cambia mientras escribes: no hay que pulsar nada.',
+      },
+      timer: {
+        title: 'Inicia el temporizador',
+        text: 'Te avisa cuándo agitar, dar la vuelta o revisar la comida, y suena al final. Deja la página abierta mientras cocinas.',
+      },
+      save: {
+        title: 'Guárdalo o compártelo',
+        text: '«{copy}» te da un enlace que se abre con este mismo ajuste. Los alimentos más comunes también tienen su propia página, con tiempos por tamaño.',
+      },
+    },
     copyLink: 'Copiar enlace',
     linkCopied: 'Enlace copiado',
     linkManual: 'Copia el enlace de la barra de direcciones',

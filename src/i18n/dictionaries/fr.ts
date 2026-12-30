@@ -59,7 +59,7 @@ const fr: Dictionary = {
       general: { label: 'Général / mixte', tip: 'Secouez ou retournez à mi-cuisson.' },
       fries: { label: 'Frites et pommes de terre', tip: 'Secouez deux fois — une fois tôt, une fois à mi-cuisson. Gardez une seule couche.' },
       wings: { label: 'Ailes de poulet', tip: 'Séchez-les avant cuisson et retournez à mi-cuisson pour une peau uniforme.' },
-      breast: { label: 'Blanc de poulet (désossé)', tip: 'Retirez à 165°F à cœur — la température continue de grimper pendant le repos.' },
+      breast: { label: 'Blanc de poulet (désossé)', tip: 'Retirez à 165°F (74°C) à cœur — la température continue de grimper pendant le repos.' },
       thigh: { label: 'Cuisses de poulet / avec os', tip: 'Peau vers le haut du début à la fin. Pas besoin de retourner.' },
       steak: { label: 'Steak et pièces épaisses', tip: 'Retournez une fois, puis laissez reposer 5 minutes avant de trancher.' },
       fish: { label: 'Poisson et saumon', tip: 'Ne pas retourner. Vérifiez au temps minimum — le poisson est trop cuit en moins d’une minute.' },
@@ -71,6 +71,41 @@ const fr: Dictionary = {
     },
   },
   widgetTools: {
+    tour: {
+      open: 'Comment ça marche',
+      stepTemplate: 'Étape {n} sur {total}',
+      back: 'Retour',
+      next: 'Suivant',
+      finish: 'Terminer',
+      input: {
+        title: 'Saisissez la recette',
+        text: 'Indiquez la température et le temps de four de votre recette ou de l’emballage. Touchez °F ou °C pour changer d’unité.',
+      },
+      inputReverse: {
+        title: 'Saisissez le réglage de votre friteuse',
+        text: 'Indiquez la température et le temps que vous utilisez dans la friteuse à air. Touchez °F ou °C pour changer d’unité.',
+      },
+      food: {
+        title: 'Choisissez l’aliment et votre friteuse',
+        text: 'Chaque aliment demande un temps différent. Choisissez panier pour un tiroir, ou type four pour une porte et des grilles.',
+      },
+      result: {
+        title: 'Lisez votre réglage',
+        text: 'Le grand chiffre est la température à régler, avec le temps de cuisson à côté. Il change pendant la saisie : rien à valider.',
+      },
+      resultReverse: {
+        title: 'Lisez le réglage du four',
+        text: 'Le grand chiffre est la température du four, avec le temps de cuisson à côté. Il change pendant la saisie : rien à valider.',
+      },
+      timer: {
+        title: 'Lancez le minuteur',
+        text: 'Il vous dit quand secouer, retourner ou vérifier les aliments, et sonne à la fin. Gardez la page ouverte pendant la cuisson.',
+      },
+      save: {
+        title: 'Gardez-le ou partagez-le',
+        text: '« {copy} » vous donne un lien qui s’ouvre sur ce réglage précis. Les aliments courants ont aussi leur propre page, avec les temps par taille.',
+      },
+    },
     copyLink: 'Copier le lien',
     linkCopied: 'Lien copié',
     linkManual: 'Copiez le lien dans la barre d’adresse',

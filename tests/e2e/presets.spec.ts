@@ -119,7 +119,7 @@ function expectedAnswer(code: LocaleCode, p: FoodPreset): string {
 
 function expectedSpec(code: LocaleCode, p: FoodPreset): string {
   const d = getDictionary(code).presets;
-  const base = d.specTemplate.replace('{AF_F}', String(p.tempF)).replace('{MIN}', String(p.minutes));
+  const base = d.specTemplate.replace('{AF_F}', String(p.tempF)).replace('{AF_C}', String(basketC(p.tempF))).replace('{MIN}', String(p.minutes));
   const { flipAt, shakes } = turnsOf(p);
   if (flipAt !== undefined) return base + d.specFlipSuffix.replace('{FLIP}', String(flipAt));
   if (shakes !== undefined) return base + d.specShakeSuffix.replace('{SHAKES}', String(shakes));
@@ -213,6 +213,28 @@ test.describe('food presets: data and copy', () => {
       }
     }
     expect(() => fillPlaceholders('{NOT_A_KEY}', presetValues(ALL[0]))).toThrow(/NOT_A_KEY/);
+  });
+
+  test('translated food copy never gives a temperature in °F alone: the first mention of each carries its °C', () => {
+    const T = String.raw`(?:\{[A-Z_]+_F\}|(?<![\d{])\d+)`;
+    const mention = new RegExp(`(${T}(?:[-–]${T})?) ?°F(\\s*[(/][^)°]{0,40}°C)?`, 'g');
+    const strings = (v: unknown): string[] => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
+    for (const code of ['es', 'pt', 'fr', 'de'] as const) {
+      const all = strings(getDictionary(code).presets).filter((t) => t.includes('°F'));
+      expect(all.length, code).toBeGreaterThan(200);
+      for (const text of all) {
+        const seen = new Set<string>();
+        for (const [, figure, celsius] of text.matchAll(mention)) {
+          expect(celsius !== undefined || seen.has(figure), `${code}: ${figure}°F in "${text}"`).toBe(true);
+          seen.add(figure);
+        }
+        // A typed pair must be the same temperature. A rise or drop of a few degrees is a difference, not a reading.
+        for (const [, f, c] of text.matchAll(/(?<![\d–-])(\d+)°F (?:\(|\/ )(\d+)°C/g)) {
+          const exact = Number(f) < 32 ? (Number(f) * 5) / 9 : ((Number(f) - 32) * 5) / 9;
+          expect(Math.abs(exact - Number(c)), `${code}: ${f}°F (${c}°C)`).toBeLessThanOrEqual(2.5);
+        }
+      }
+    }
   });
 
   test('no engine number is typed into the copy: every °F in the prose comes from a placeholder or is a doneness range', () => {

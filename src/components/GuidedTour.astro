@@ -1,0 +1,243 @@
+---
+/**
+ * "How it works": a guided tour of the converter it sits in, one part at a time with Back and Next.
+ * It opens only from its own button, never by itself: the site has no popups.
+ */
+import { getDictionary } from '../i18n/dictionaries';
+import type { LocaleCode } from '../i18n/locales';
+import { localizedPath } from '../i18n/utils';
+
+interface Props {
+  locale: LocaleCode;
+  /** Id prefix of the converter around it: "afk" (forward) or "afo" (reverse). */
+  prefix: 'afk' | 'afo';
+}
+
+const { locale, prefix } = Astro.props;
+const dict = getDictionary(locale);
+const { tour, copyLink, timer } = dict.widgetTools;
+const reverse = prefix === 'afo';
+// Each step points at the first of its targets that is on screen; a step with none is left out.
+const steps = [
+  { targets: [`#${prefix}-temp`], row: true, ...(reverse ? tour.inputReverse : tour.input) },
+  { targets: [`#${prefix}-food`], row: true, ...tour.food },
+  { targets: ['.result-panel'], ...(reverse ? tour.resultReverse : tour.result) },
+  ...(reverse ? [] : [{ targets: ['#afk-timer-start', '#afk-timer'], ...tour.timer }]),
+  { targets: [`#${prefix}-copy`], title: tour.save.title, text: tour.save.text.replace('{copy}', copyLink), presets: true },
+];
+---
+
+<button type="button" class="tour-open" data-tour-open aria-haspopup="dialog">
+  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+    <circle cx="9" cy="9" r="7.5"></circle>
+    <path d="M9 8.4v4.1M9 5.4v.1"></path>
+  </svg>
+  {tour.open}
+</button>
+
+<dialog class="tour" data-tour data-step-template={tour.stepTemplate} data-next={tour.next} data-finish={tour.finish} aria-labelledby={`${prefix}-tour-title`}>
+  <div class="tour-spot" data-tour-spot></div>
+  <div class="tour-card" data-tour-card>
+    <p class="tour-count" data-tour-count></p>
+    <div aria-live="polite">
+      {steps.map((step, i) => (
+        <div data-tour-step data-targets={step.targets.join('|')} data-row={'row' in step ? '' : undefined} hidden={i > 0}>
+          <p class="tour-title" id={i === 0 ? `${prefix}-tour-title` : undefined}>{step.title}</p>
+          <p class="tour-text">{step.text}</p>
+          {'presets' in step && <a class="text-link tour-link" href={localizedPath(locale, '/presets')}>{dict.presets.relatedIndexLink}</a>}
+        </div>
+      ))}
+    </div>
+    <div class="tour-actions">
+      <button type="button" class="btn-secondary" data-tour-close>{timer.close}</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn-secondary" data-tour-back>{tour.back}</button>
+      <button type="button" class="btn-primary" data-tour-next>{tour.next}</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  /** Clear of the sticky header, and of the part being shown. */
+  const TOP = 80;
+  const GAP = 14;
+  const EDGE = 12;
+  const PAD = 6;
+
+  document.querySelectorAll<HTMLDialogElement>('[data-tour]').forEach((dialog) => {
+    const card = dialog.parentElement!;
+    const opener = card.querySelector<HTMLButtonElement>('[data-tour-open]')!;
+    const part = <T extends HTMLElement>(name: string) => dialog.querySelector<T>(`[data-tour-${name}]`)!;
+    const spot = part('spot');
+    const box = part('card');
+    const back = part<HTMLButtonElement>('back');
+    const next = part<HTMLButtonElement>('next');
+    const all = [...dialog.querySelectorAll<HTMLElement>('[data-tour-step]')];
+    let steps: { el: HTMLElement; target: HTMLElement }[] = [];
+    let at = 0;
+
+    const targetOf = (el: HTMLElement) => {
+      for (const selector of el.dataset.targets!.split('|')) {
+        const found = card.querySelector<HTMLElement>(selector);
+        if (found?.checkVisibility()) return el.dataset.row === undefined ? found : found.closest<HTMLElement>('.field-row')!;
+      }
+      return null;
+    };
+
+    /** Rings the part, and sets the card under it, else over it, else at the foot of the screen. */
+    const place = () => {
+      const r = steps[at].target.getBoundingClientRect();
+      Object.assign(spot.style, {
+        left: `${r.left - PAD}px`,
+        top: `${r.top - PAD}px`,
+        width: `${r.width + 2 * PAD}px`,
+        height: `${r.height + 2 * PAD}px`,
+      });
+      const { width, height } = box.getBoundingClientRect();
+      const page = document.documentElement.clientWidth;
+      const under = r.bottom + PAD + GAP;
+      const over = r.top - PAD - GAP - height;
+      const lowest = window.innerHeight - height - EDGE;
+      box.style.left = `${Math.max(EDGE, Math.min(r.left - PAD, page - width - EDGE))}px`;
+      box.style.top = `${under <= lowest ? under : over >= EDGE ? over : Math.max(EDGE, lowest)}px`;
+    };
+
+    const show = (n: number) => {
+      at = n;
+      const { el, target } = steps[at];
+      for (const other of all) {
+        other.hidden = other !== el;
+        // The dialog is named by the step on screen.
+        const title = other.querySelector<HTMLElement>('.tour-title')!;
+        if (other === el) title.id = dialog.getAttribute('aria-labelledby')!;
+        else title.removeAttribute('id');
+      }
+      part('count').textContent = dialog.dataset.stepTemplate!.replace('{n}', String(at + 1)).replace('{total}', String(steps.length));
+      next.textContent = at === steps.length - 1 ? dialog.dataset.finish! : dialog.dataset.next!;
+      if (at === 0 && document.activeElement === back) next.focus();
+      back.hidden = at === 0;
+      window.scrollBy({ top: target.getBoundingClientRect().top - TOP, behavior: 'instant' });
+      place();
+    };
+
+    opener.addEventListener('click', () => {
+      steps = all.flatMap((el) => {
+        const target = targetOf(el);
+        return target ? [{ el, target }] : [];
+      });
+      if (!steps.length) return;
+      dialog.showModal();
+      show(0);
+      next.focus({ preventScroll: true });
+      window.addEventListener('scroll', place, { passive: true });
+      window.addEventListener('resize', place);
+    });
+    dialog.addEventListener('close', () => {
+      window.removeEventListener('scroll', place);
+      window.removeEventListener('resize', place);
+      opener.focus();
+    });
+    part('close').addEventListener('click', () => dialog.close());
+    back.addEventListener('click', () => show(at - 1));
+    next.addEventListener('click', () => (at === steps.length - 1 ? dialog.close() : show(at + 1)));
+  });
+</script>
+
+<style>
+  .tour-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    width: fit-content;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--site-accent-text);
+    font-family: var(--font-archivo);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tour-open:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  /* The dialog itself covers the screen and is clear; the ring's shadow does the dimming, so the part shown stays bright. */
+  .tour {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: hidden;
+  }
+  .tour::backdrop {
+    background: none;
+  }
+  .tour-spot {
+    position: fixed;
+    border-radius: var(--radius-lg);
+    box-shadow:
+      0 0 0 2px var(--site-accent),
+      0 0 0 200vmax rgba(19, 17, 16, 0.6);
+    pointer-events: none;
+  }
+  .tour-card {
+    position: fixed;
+    width: min(380px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    padding: 18px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--site-hairline);
+    background: var(--site-bg-card);
+    color: var(--site-text);
+  }
+  .tour-count {
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--site-text-muted);
+  }
+  .tour-title {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .tour-text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--site-text-body);
+  }
+  .tour-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .tour-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .tour-actions .btn-secondary,
+  .tour-actions .btn-primary {
+    height: 44px;
+    padding: 0 16px;
+  }
+  .tour-actions .spacer {
+    flex: 1;
+  }
+  .tour [hidden] {
+    display: none;
+  }
+</style>

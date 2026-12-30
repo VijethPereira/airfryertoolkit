@@ -271,6 +271,7 @@ export function presetValues(preset: FoodPreset, locale: LocaleCode = DEFAULT_LO
     FAN_C: String(fan.outC),
     FAN_MIN: String(fan.outMinutes),
     OS_F: String(ovenStyle.outF),
+    OS_C: String(ovenStyle.outC),
     OS_MIN: String(ovenStyle.outMinutes),
     PREHEAT: String(basketPreheatMinutes(preset.tempF)),
   };

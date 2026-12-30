@@ -59,7 +59,7 @@ const pt: Dictionary = {
       general: { label: 'Geral / variado', tip: 'Agite ou vire na metade do tempo.' },
       fries: { label: 'Batata frita', tip: 'Agite duas vezes — uma no início, outra na metade. Mantenha em uma única camada.' },
       wings: { label: 'Asinhas de frango', tip: 'Seque bem antes de cozinhar e vire na metade para uma pele uniforme.' },
-      breast: { label: 'Peito de frango (sem osso)', tip: 'Retire a 165°F internos — a temperatura continua subindo durante o descanso.' },
+      breast: { label: 'Peito de frango (sem osso)', tip: 'Retire a 165°F (74°C) internos — a temperatura continua subindo durante o descanso.' },
       thigh: { label: 'Coxa e sobrecoxa de frango', tip: 'Pele para cima o tempo todo. Não precisa virar.' },
       steak: { label: 'Bife e cortes grossos', tip: 'Vire uma vez e deixe descansar 5 minutos antes de fatiar.' },
       fish: { label: 'Peixe e salmão', tip: 'Não vire. Verifique no tempo mínimo — o peixe passa do ponto em menos de um minuto.' },
@@ -71,6 +71,41 @@ const pt: Dictionary = {
     },
   },
   widgetTools: {
+    tour: {
+      open: 'Como funciona',
+      stepTemplate: 'Passo {n} de {total}',
+      back: 'Voltar',
+      next: 'Avançar',
+      finish: 'Concluir',
+      input: {
+        title: 'Digite a receita',
+        text: 'Informe a temperatura e o tempo de forno da receita ou da embalagem. Toque em °F ou °C para trocar a unidade.',
+      },
+      inputReverse: {
+        title: 'Digite o ajuste da sua air fryer',
+        text: 'Informe a temperatura e o tempo que você usa na air fryer. Toque em °F ou °C para trocar a unidade.',
+      },
+      food: {
+        title: 'Escolha o alimento e a sua air fryer',
+        text: 'Cada alimento precisa de um tempo diferente. Escolha cesto se ela tem gaveta, ou tipo forno se tem porta e grades.',
+      },
+      result: {
+        title: 'Veja o seu ajuste',
+        text: 'O número grande é a temperatura para selecionar, com o tempo de preparo ao lado. Ele muda enquanto você digita, sem apertar nada.',
+      },
+      resultReverse: {
+        title: 'Veja o ajuste do forno',
+        text: 'O número grande é a temperatura do forno, com o tempo de preparo ao lado. Ele muda enquanto você digita, sem apertar nada.',
+      },
+      timer: {
+        title: 'Inicie o timer',
+        text: 'Ele avisa quando sacudir, virar ou verificar a comida e toca no final. Deixe a página aberta enquanto cozinha.',
+      },
+      save: {
+        title: 'Salve ou compartilhe',
+        text: '“{copy}” gera um link que abre exatamente neste ajuste. Os alimentos mais comuns também têm uma página própria, com tempos por tamanho.',
+      },
+    },
     copyLink: 'Copiar link',
     linkCopied: 'Link copiado',
     linkManual: 'Copie o link da barra de endereço',

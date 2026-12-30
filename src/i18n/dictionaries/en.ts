@@ -71,6 +71,41 @@ const en: Dictionary = {
     },
   },
   widgetTools: {
+    tour: {
+      open: 'How it works',
+      stepTemplate: 'Step {n} of {total}',
+      back: 'Back',
+      next: 'Next',
+      finish: 'Finish',
+      input: {
+        title: 'Enter the recipe',
+        text: 'Type the oven temperature and time from your recipe or packet. Tap °F or °C to switch.',
+      },
+      inputReverse: {
+        title: 'Enter your air fryer setting',
+        text: 'Type the temperature and time you use in the air fryer. Tap °F or °C to switch.',
+      },
+      food: {
+        title: 'Pick the food and your air fryer',
+        text: 'Different foods need different times. Choose basket for a drawer, or oven-style for a door and racks.',
+      },
+      result: {
+        title: 'Read your setting',
+        text: 'The large number is the temperature to set, with the cooking time beside it. It updates as you type, so there is nothing to press.',
+      },
+      resultReverse: {
+        title: 'Read your oven setting',
+        text: 'The large number is the oven temperature, with the cooking time beside it. It updates as you type, so there is nothing to press.',
+      },
+      timer: {
+        title: 'Start the timer',
+        text: 'It tells you when to shake, flip or check the food, and rings at the end. Keep the page open while you cook.',
+      },
+      save: {
+        title: 'Save it or share it',
+        text: '“{copy}” gives you a link that opens on this exact setting. Common foods also have their own page, with times by size.',
+      },
+    },
     copyLink: 'Copy link',
     linkCopied: 'Link copied',
     linkManual: 'Copy the link from the address bar',

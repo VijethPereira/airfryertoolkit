@@ -19,7 +19,7 @@ This file describes airfryertoolkit only. It borrows structure from editorial pr
 - **Ads in dead zones only**, after the result, never over or above a tool. Unfilled ad slots collapse (`ins.adsbygoogle[data-ad-status="unfilled"]`).
 - **Contrast:** body text ≥ 4.5:1, large text (≥ 24px) ≥ 3:1, input borders and focus rings ≥ 3:1. Every pair in this file has been checked (Section 3.4).
 - **Tap targets ≥ 44px**, tested at 375px and 412–430px.
-- **No email gates, interstitials or popups.**
+- **No email gates, interstitials or popups.** The converter's guided tour ("How it works") opens only from its own button.
 - Numbers never typed into copy (see `competitor-analysis.md` Section 6). Design never changes that.
 
 ---

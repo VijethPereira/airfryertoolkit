@@ -22,6 +22,7 @@ import {
   presetWidget,
   relatedPresets,
 } from '../lib/presets';
+import { convertTempUnit } from '../lib/converter';
 import { fillPlaceholders, tempLandingSlug } from '../lib/temp-landings';
 import { LIVE_PAGES } from '../site.config';
 import { presetRecipeLink } from '../lib/recipe-links';
@@ -74,7 +75,7 @@ const links = [
     ? [
         {
           href: localizedPath(locale, landingSlug),
-          label: fillPlaceholders(dict.tempLandingLinkTemplate, { OVEN_F: String(landing.tempF) }),
+          label: fillPlaceholders(dict.tempLandingLinkTemplate, { OVEN_F: String(landing.tempF), OVEN_C: String(convertTempUnit(landing.tempF, 'F')) }),
           cls: 'landing-link',
         },
       ]
