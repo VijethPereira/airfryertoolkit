@@ -7,7 +7,7 @@ import { getDictionary } from '../i18n/dictionaries';
 import { DEFAULT_LOCALE, type LocaleCode } from '../i18n/locales';
 import { PRESETS } from '../data/presets';
 import { LIVE_PAGES } from '../site.config';
-import { computeAirFryerSettingFromFrozen, type FrozenFoodKey } from './converter';
+import { computeAirFryerSettingFromFrozen, fToC, type FrozenFoodKey } from './converter';
 import { presetPath, presetSpec } from './presets';
 import { fillPlaceholders } from './temp-landings';
 
@@ -38,5 +38,12 @@ export function frozenCardEngineSpec({ food, pack }: FrozenCard, locale: LocaleC
   const t = getDictionary(locale).home.frozenCardSpec;
   const turn = r.turns === 0 ? t.noTurn : r.turn === 'shake' ? (r.turns === 1 ? t.shakeOnce : t.shake) : r.turns === 1 ? t.flipOnce : t.flip;
   const extra = r.raw && r.internalF !== null ? t.internal : turn;
-  return fillPlaceholders(t.template.replace('{EXTRA}', extra), { AF_F: String(r.outF), MIN: String(r.outMinutes), N: String(r.turns), INT_F: String(r.internalF) });
+  return fillPlaceholders(t.template.replace('{EXTRA}', extra), {
+    AF_F: String(r.outF),
+    AF_C: String(r.outC),
+    MIN: String(r.outMinutes),
+    N: String(r.turns),
+    INT_F: String(r.internalF),
+    INT_C: r.internalF === null ? '' : String(fToC(r.internalF)),
+  });
 }

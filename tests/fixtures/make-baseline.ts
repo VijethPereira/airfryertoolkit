@@ -17,6 +17,8 @@
 // oven minutes, not 425°F held at the limit: only their round trips and OS_F / OS_MIN changed.
 // Regenerated 2026-12-30 (second time): presets gained OS_C, the oven-style setting in °C for translated copy. The 48 added
 // OS_C values are the only difference; no existing number changed.
+// Regenerated 2026-12-30 (third time): temperature pages gained CEILING_C, OS_CEILING_C and EX_OS_C for translated copy.
+// The 15 added values are the only difference; no existing number changed.
 import { writeFileSync } from 'node:fs';
 import { PRESETS } from '../../src/data/presets';
 import { presetValues, presetRoundTrip, presetSizeRows, presetOven, presetFan } from '../../src/lib/presets';

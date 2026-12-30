@@ -21,8 +21,10 @@ const friesConv = computeConvectionSetting({ airFryerTemp: 390, unit: 'F', airFr
 
 const workedExampleBody = dict.workedExampleTemplate
   .replace('{GENERAL_CONV_F}', String(generalConv.outF))
+  .replace('{GENERAL_CONV_C}', String(generalConv.outC))
   .replace('{GENERAL_CONV_MIN}', String(generalConv.outMinutes))
   .replace('{FRIES_CONV_F}', String(friesConv.outF))
+  .replace('{FRIES_CONV_C}', String(friesConv.outC))
   .replace('{FRIES_CONV_MIN}', String(friesConv.outMinutes));
 
 const links = [

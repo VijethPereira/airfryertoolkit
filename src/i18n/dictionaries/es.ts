@@ -138,7 +138,7 @@ const es: Dictionary = {
     airFryerTemperature: 'Temperatura de la freidora de aire',
     airFryerTime: 'Tiempo de freidora de aire',
     ovenSetting: 'Ajuste del horno',
-    stepNote: 'Redondeado a pasos de horno de 25°F',
+    stepNote: 'Redondeado a pasos de horno de 25°F (14°C)',
     ovenCaveat:
       'Un horno convencional no hace circular el aire como una cesta de freidora — precalienta por completo antes de meter el alimento, y espera que una sola capa quede un poco menos crujiente que en la freidora de aire.',
     ambiguousCeilingNoteTemplate:
@@ -154,7 +154,7 @@ const es: Dictionary = {
     airFryerTemperature: "Temperatura de la freidora de aire",
     airFryerTime: "Tiempo de freidora de aire",
     ovenSetting: "Ajuste del horno de convección",
-    stepNote: "Redondeado a pasos de horno de 25°F",
+    stepNote: "Redondeado a pasos de horno de 25°F (14°C)",
     ovenCaveat: "Deja el ventilador encendido y reparte el alimento en una sola capa con espacio alrededor de cada pieza — una bandeja de convección llena pierde el flujo de aire que suponen estos tiempos.",
     ambiguousCeilingNoteTemplate: "Esto está en el límite del {unit} ({ceiling}). Si se convirtió a la baja desde una receta de convección más caliente, el tiempo ya incluye cerca de un 8% extra — réstalo, o vuelve a la receta original.",
   },
@@ -263,13 +263,13 @@ const es: Dictionary = {
       { title: 'Pizza congelada', desc: 'Solo tamaño individual en una cesta.' },
     ],
     frozenCardSpec: {
-      template: '{AF_F}°F · {MIN} min · {EXTRA}',
+      template: '{AF_F}°F / {AF_C}°C · {MIN} min · {EXTRA}',
       shake: 'agitar ×{N}',
       shakeOnce: 'agitar una vez',
       flip: 'voltear ×{N}',
       flipOnce: 'voltear una vez',
       noTurn: 'sin voltear',
-      internal: '{INT_F}°F al centro',
+      internal: '{INT_F}°F ({INT_C}°C) al centro',
     },
     presetsTeaser: {
       heading: 'Tiempo y temperatura para un alimento específico',
@@ -303,11 +303,11 @@ const es: Dictionary = {
     guide: [
       {
         heading: '¿Qué es un conversor de horno a freidora de aire?',
-        body: 'Un conversor de horno a freidora de aire toma la temperatura y el tiempo de una receta de horno convencional y los traduce al ajuste equivalente de freidora de aire — así una receta escrita para un horno a 425°F no termina con bordes quemados y el centro crudo solo por cocinarse en una cesta en vez del horno. Está pensado para el momento que todo cocinero casero enfrenta tarde o temprano: una receta favorita indica temperatura y tiempo de horno, pero encender todo el horno parece excesivo para cuatro muslos de pollo o una bandeja de papas fritas, y la freidora de aire sobre la encimera puede hacer el trabajo más rápido y con menos energía — si sabes qué ajustes usar. Ese es el vacío que cierra esta herramienta. Ingresa la temperatura y el tiempo de horno de la receta, indica qué estás cocinando y si tu equipo es de cesta o tipo horno, y obtendrás un ajuste que realmente coincide con cómo cocinan las freidoras de aire.',
+        body: 'Un conversor de horno a freidora de aire toma la temperatura y el tiempo de una receta de horno convencional y los traduce al ajuste equivalente de freidora de aire — así una receta escrita para un horno a 425°F ({CRISP_RECIPE_C}°C) no termina con bordes quemados y el centro crudo solo por cocinarse en una cesta en vez del horno. Está pensado para el momento que todo cocinero casero enfrenta tarde o temprano: una receta favorita indica temperatura y tiempo de horno, pero encender todo el horno parece excesivo para cuatro muslos de pollo o una bandeja de papas fritas, y la freidora de aire sobre la encimera puede hacer el trabajo más rápido y con menos energía — si sabes qué ajustes usar. Ese es el vacío que cierra esta herramienta. Ingresa la temperatura y el tiempo de horno de la receta, indica qué estás cocinando y si tu equipo es de cesta o tipo horno, y obtendrás un ajuste que realmente coincide con cómo cocinan las freidoras de aire.',
       },
       {
         heading: 'Cómo funciona la conversión de horno a freidora de aire',
-        body: 'La mayoría de los consejos de conversión de horno a freidora de aire en internet se reducen a una sola línea: resta 25°F y recorta el tiempo una quinta parte. Esa regla no está del todo mal — las freidoras de aire son hornos de convección pequeños con aire forzado, así que transfieren calor más rápido y necesitan menos temperatura y menos tiempo que un horno convencional. Pero tratar todos los alimentos igual es donde las reglas fijas fallan. Una regla fija asume que una bandeja de papas finas y un pan de plátano denso responden igual al flujo de aire más rápido. No es así. Los alimentos delgados y de mucha superficie, como papas fritas, tocino y alitas de pollo, quedan rodeados de aire caliente por casi todos lados, así que se cocinan mucho más rápido — a menudo necesitan hasta un {MAX_CUT}% menos tiempo. Un guiso denso o un corte grueso de carne todavía tiene que conducir el calor hasta el centro igual que en un horno, así que el ahorro es menor, más cerca del {MIN_CUT}%. Aplica el multiplicador de las papas fritas al guiso y lo sacarás crudo; aplica el multiplicador del guiso a las papas fritas y las resecarás. Por eso una conversión adecuada de horno convencional a freidora de aire necesita un multiplicador por categoría de alimento en vez de un solo número para todo — el conversor de arriba observa lo que seleccionaste y aplica la reducción de tiempo que ese alimento realmente necesita, junto con la caída estándar de temperatura.',
+        body: 'La mayoría de los consejos de conversión de horno a freidora de aire en internet se reducen a una sola línea: resta 25°F ({FLAT_DT_C}°C) y recorta el tiempo una quinta parte. Esa regla no está del todo mal — las freidoras de aire son hornos de convección pequeños con aire forzado, así que transfieren calor más rápido y necesitan menos temperatura y menos tiempo que un horno convencional. Pero tratar todos los alimentos igual es donde las reglas fijas fallan. Una regla fija asume que una bandeja de papas finas y un pan de plátano denso responden igual al flujo de aire más rápido. No es así. Los alimentos delgados y de mucha superficie, como papas fritas, tocino y alitas de pollo, quedan rodeados de aire caliente por casi todos lados, así que se cocinan mucho más rápido — a menudo necesitan hasta un {MAX_CUT}% menos tiempo. Un guiso denso o un corte grueso de carne todavía tiene que conducir el calor hasta el centro igual que en un horno, así que el ahorro es menor, más cerca del {MIN_CUT}%. Aplica el multiplicador de las papas fritas al guiso y lo sacarás crudo; aplica el multiplicador del guiso a las papas fritas y las resecarás. Por eso una conversión adecuada de horno convencional a freidora de aire necesita un multiplicador por categoría de alimento en vez de un solo número para todo — el conversor de arriba observa lo que seleccionaste y aplica la reducción de tiempo que ese alimento realmente necesita, junto con la caída estándar de temperatura.',
       },
       {
         heading: 'Paso a paso: cómo convertir de horno a freidora de aire',
@@ -319,11 +319,11 @@ const es: Dictionary = {
       },
       {
         heading: 'Conversión de freidora de aire a horno (el camino inverso)',
-        body: 'La conversión funciona en ambos sentidos. A veces tienes una receta de freidora de aire o una preconfiguración del manual de tu equipo y necesitas convertirla a ajustes de horno — porque cocinas un lote más grande de lo que cabe en la cesta, la freidora de aire ya está ocupada con otra cosa, o alimentas a la mesa usando el horno completo. La conversión de freidora de aire a horno generalmente implica subir la temperatura y añadir tiempo de cocción, ya que la cavidad más grande y el flujo de aire más lento de un horno convencional no pueden igualar el calor concentrado de la freidora de aire. Una calculadora de freidora de aire a horno aplica esto al revés: añade aproximadamente {GEN_DT}°F a la temperatura de la freidora de aire, luego extiende el tiempo con el mismo porcentaje según el tipo de alimento que la conversión hacia adelante había restado. Es la misma lógica de fondo, aplicada al revés, y es igual de sensible al tipo de alimento — un lote de nuggets ampliado para el horno necesita un ajuste de tiempo distinto al de un pollo entero.',
+        body: 'La conversión funciona en ambos sentidos. A veces tienes una receta de freidora de aire o una preconfiguración del manual de tu equipo y necesitas convertirla a ajustes de horno — porque cocinas un lote más grande de lo que cabe en la cesta, la freidora de aire ya está ocupada con otra cosa, o alimentas a la mesa usando el horno completo. La conversión de freidora de aire a horno generalmente implica subir la temperatura y añadir tiempo de cocción, ya que la cavidad más grande y el flujo de aire más lento de un horno convencional no pueden igualar el calor concentrado de la freidora de aire. Una calculadora de freidora de aire a horno aplica esto al revés: añade aproximadamente {GEN_DT}°F ({GEN_DT_C}°C) a la temperatura de la freidora de aire, luego extiende el tiempo con el mismo porcentaje según el tipo de alimento que la conversión hacia adelante había restado. Es la misma lógica de fondo, aplicada al revés, y es igual de sensible al tipo de alimento — un lote de nuggets ampliado para el horno necesita un ajuste de tiempo distinto al de un pollo entero.',
       },
       {
         heading: 'Freidoras de aire de cesta vs. tipo horno',
-        body: 'No todas las freidoras de aire se comportan igual, por eso este conversor pregunta qué tipo tienes antes de terminar la conversión. Las freidoras de aire de cesta empacan el alimento en una cámara pequeña y sellada con aire moviéndose por todos lados — eso las hace rápidas, pero también significa que la mayoría de los modelos tienen un límite cercano a {CEIL_BASKET}°F, y pasar ese límite no es realista sin importar lo que sugiera una calculadora genérica. Las unidades tipo horno (incluidos los hornos freidora y las cestas tipo horno tostador) tienen más volumen de aire alrededor del alimento, así que el efecto es más suave: las temperaturas pueden ser un poco más altas, hasta cerca de {CEIL_OVEN}°F, antes de llegar a un límite práctico. Incluir el tipo de equipo en la conversión, en vez de ignorarlo, es lo que mantiene el resultado realista.',
+        body: 'No todas las freidoras de aire se comportan igual, por eso este conversor pregunta qué tipo tienes antes de terminar la conversión. Las freidoras de aire de cesta empacan el alimento en una cámara pequeña y sellada con aire moviéndose por todos lados — eso las hace rápidas, pero también significa que la mayoría de los modelos tienen un límite cercano a {CEIL_BASKET}°F ({CEIL_BASKET_C}°C), y pasar ese límite no es realista sin importar lo que sugiera una calculadora genérica. Las unidades tipo horno (incluidos los hornos freidora y las cestas tipo horno tostador) tienen más volumen de aire alrededor del alimento, así que el efecto es más suave: las temperaturas pueden ser un poco más altas, hasta cerca de {CEIL_OVEN}°F ({CEIL_OVEN_C}°C), antes de llegar a un límite práctico. Incluir el tipo de equipo en la conversión, en vez de ignorarlo, es lo que mantiene el resultado realista.',
       },
       {
         heading: 'Consejos para obtener los mejores resultados',
@@ -342,16 +342,16 @@ const es: Dictionary = {
       'Ingresa la temperatura y el tiempo de horno de cualquier receta. Obtén el ajuste equivalente de freidora de aire, adaptado al tipo de alimento y a cesta vs. tipo horno — con un límite máximo para que nunca sugiera una temperatura que tu equipo no pueda alcanzar.',
     aboutHeading: 'Sobre la conversión de horno a freidora de aire',
     aboutBody:
-      'La mayoría de las calculadoras de horno a freidora de aire aplican una sola regla fija a todos los alimentos: resta 25°F, recorta el tiempo un 20%. Es un punto de partida razonable, pero trata una bandeja de papas finas igual que un guiso denso, y nunca verifica si el resultado es una temperatura que tu freidora de aire realmente puede alcanzar. Esta herramienta hace dos cosas distinto: ajusta el multiplicador según el tipo de alimento, y limita el resultado al techo real de tu equipo en vez de devolver un número que no existe en tu perilla.',
+      'La mayoría de las calculadoras de horno a freidora de aire aplican una sola regla fija a todos los alimentos: resta 25°F ({FLAT_DT_C}°C), recorta el tiempo un 20%. Es un punto de partida razonable, pero trata una bandeja de papas finas igual que un guiso denso, y nunca verifica si el resultado es una temperatura que tu freidora de aire realmente puede alcanzar. Esta herramienta hace dos cosas distinto: ajusta el multiplicador según el tipo de alimento, y limita el resultado al techo real de tu equipo en vez de devolver un número que no existe en tu perilla.',
     multipliersHeading: 'Cómo funcionan los multiplicadores por tipo de alimento',
     multipliersBody:
       'La cámara compacta y el aire forzado de una freidora de aire transfieren calor al alimento mucho más rápido que un horno de tamaño completo, así que los tiempos de cocción siempre bajan — pero cuánto depende de la superficie y densidad del alimento. Los alimentos delgados y de mucha superficie, como papas fritas o tocino, pierden más tiempo (un recorte cercano al {MAX_CUT}%) porque el aire caliente llega a todos los lados casi de inmediato. Los alimentos densos, como guisos o repostería, pierden menos (cerca del {MIN_CUT}%) porque el calor todavía tiene que abrirse paso hasta el centro. El pollo, el pescado y las verduras quedan en un punto intermedio. El conversor busca el multiplicador correcto para el alimento que seleccionaste en vez de aplicar un solo número a todo.',
     basketVsOvenHeading: 'Flujo de aire: cesta vs. tipo horno',
     basketVsOvenBody:
-      'Una freidora de aire de cesta empaca el alimento en una cámara pequeña con aire circulando por todos lados, lo que cocina rápido pero tiene un límite seguro más bajo — la mayoría de las cestas topan cerca de {CEIL_BASKET}°F. Las unidades tipo horno (hornos freidora y cestas tipo horno tostador) tienen más volumen de aire alrededor del alimento, así que el efecto es un poco más suave: esta herramienta resta {OS_DT}°F menos de la temperatura del horno y añade un pequeño extra de tiempo para las unidades tipo horno, y permite que el resultado llegue hasta {CEIL_OVEN}°F antes de limitarlo.',
+      'Una freidora de aire de cesta empaca el alimento en una cámara pequeña con aire circulando por todos lados, lo que cocina rápido pero tiene un límite seguro más bajo — la mayoría de las cestas topan cerca de {CEIL_BASKET}°F ({CEIL_BASKET_C}°C). Las unidades tipo horno (hornos freidora y cestas tipo horno tostador) tienen más volumen de aire alrededor del alimento, así que el efecto es un poco más suave: esta herramienta resta {OS_DT}°F ({OS_DT_C}°C) menos de la temperatura del horno y añade un pequeño extra de tiempo para las unidades tipo horno, y permite que el resultado llegue hasta {CEIL_OVEN}°F ({CEIL_OVEN_C}°C) antes de limitarlo.',
     whatHappensHeading: 'Qué pasa cuando una receta necesita más calor del que tu freidora de aire puede dar',
     whatHappensBody:
-      'Una receta de 450°F convertida con una regla fija en una freidora de aire de cesta con máximo de {CEIL_BASKET}°F devolvería 425°F — un ajuste que no existe en la perilla. Esta herramienta limita el resultado al techo real del equipo ({CEIL_BASKET}°F cesta, {CEIL_OVEN}°F tipo horno) y añade tiempo de vuelta para compensar el menor calor, con una nota en lenguaje claro que explica qué pasó y qué esperar (una superficie un poco menos crujiente, así que revisa un poco antes). Es el vacío más común entre las demás calculadoras de freidora de aire, y la razón de ser de esta herramienta.',
+      'Una receta de 450°F ({HOT_RECIPE_C}°C) convertida con una regla fija en una freidora de aire de cesta con máximo de {CEIL_BASKET}°F ({CEIL_BASKET_C}°C) devolvería 425°F ({CRISP_RECIPE_C}°C) — un ajuste que no existe en la perilla. Esta herramienta limita el resultado al techo real del equipo ({CEIL_BASKET_C}°C cesta, {CEIL_OVEN}°F / {CEIL_OVEN_C}°C tipo horno) y añade tiempo de vuelta para compensar el menor calor, con una nota en lenguaje claro que explica qué pasó y qué esperar (una superficie un poco menos crujiente, así que revisa un poco antes). Es el vacío más común entre las demás calculadoras de freidora de aire, y la razón de ser de esta herramienta.',
     relatedChartLink: 'Tabla de conversión imprimible',
     relatedReverseLink: 'Conversor de freidora de aire a horno',
     relatedConvectionLink: "Conversor de convección a freidora de aire",
@@ -359,12 +359,12 @@ const es: Dictionary = {
     faqHeading: 'Preguntas frecuentes',
     faqs: [
       {
-        q: '¿Por qué no simplemente restar 25°F y recortar el tiempo un 20% para todo?',
+        q: '¿Por qué no simplemente restar 25°F ({FLAT_DT_C}°C) y recortar el tiempo un 20% para todo?',
         a: 'Porque los distintos alimentos responden de forma diferente al flujo de aire más rápido de la freidora de aire. Un alimento delgado y de mucha superficie como las papas fritas necesita un recorte de tiempo mayor (cerca del {MAX_CUT}%) o se reseca; un guiso denso apenas necesita uno (cerca del {MIN_CUT}%). Este conversor aplica un multiplicador distinto por tipo de alimento en vez de una sola regla fija.',
       },
       {
         q: '¿Qué pasa si la temperatura convertida es más alta de lo que mi freidora de aire puede alcanzar?',
-        a: 'El resultado se limita al techo realista de tu equipo — {CEIL_BASKET}°F para una freidora de aire de cesta, {CEIL_OVEN}°F para tipo horno — y se añaden unos minutos extra para compensar, con una nota que explica por qué. La mayoría de las calculadoras devuelven en silencio un número que tu equipo en realidad no puede alcanzar.',
+        a: 'El resultado se limita al techo realista de tu equipo — {CEIL_BASKET}°F ({CEIL_BASKET_C}°C) para una freidora de aire de cesta, {CEIL_OVEN}°F ({CEIL_OVEN_C}°C) para tipo horno — y se añaden unos minutos extra para compensar, con una nota que explica por qué. La mayoría de las calculadoras devuelven en silencio un número que tu equipo en realidad no puede alcanzar.',
       },
       {
         q: '¿Cuál es la diferencia entre los ajustes de cesta y tipo horno?',
@@ -393,11 +393,11 @@ const es: Dictionary = {
       },
       {
         q: '¿200 grados en una freidora de aire es lo mismo que en un horno?',
-        a: 'No. Las freidoras de aire hacen circular aire caliente directamente alrededor del alimento en una cámara pequeña, así que 200° en una freidora de aire cocina notablemente más rápido y dora más que 200° en un horno convencional. Como regla general, baja la temperatura unos {GEN_DT}°F (200°C pasan a unos {C200_AF}°C) y acorta el tiempo para compensar — usa la calculadora de arriba para un número ajustado a tu alimento específico.',
+        a: 'No. Las freidoras de aire hacen circular aire caliente directamente alrededor del alimento en una cámara pequeña, así que 200° en una freidora de aire cocina notablemente más rápido y dora más que 200° en un horno convencional. Como regla general, baja la temperatura unos {GEN_DT}°F ({GEN_DT_C}°C; 200°C pasan a unos {C200_AF}°C) y acorta el tiempo para compensar — usa la calculadora de arriba para un número ajustado a tu alimento específico.',
       },
       {
         q: '¿Qué es la regla 20/20 para freidoras de aire?',
-        a: 'La regla 20/20 es un atajo popular para la conversión de horno a freidora de aire: baja la temperatura del horno 20°F y recorta el tiempo de cocción un 20%. Es una estimación rápida razonable, pero aplica el mismo ajuste a todos los alimentos — este conversor lo refina con un multiplicador de tiempo distinto por tipo de alimento en vez de un solo número fijo.',
+        a: 'La regla 20/20 es un atajo popular para la conversión de horno a freidora de aire: baja la temperatura del horno 20°F ({FLAT_DT_LOW_C}°C) y recorta el tiempo de cocción un 20%. Es una estimación rápida razonable, pero aplica el mismo ajuste a todos los alimentos — este conversor lo refina con un multiplicador de tiempo distinto por tipo de alimento en vez de un solo número fijo.',
       },
       {
         q: '¿Cuánto son 30 minutos de horno en una freidora de aire?',
@@ -459,12 +459,12 @@ const es: Dictionary = {
     aboutHeading: 'Sobre la conversión de freidora de aire a horno',
     aboutBody:
       'La mayoría de las herramientas de horno a freidora de aire solo funcionan en una dirección, pero el camino inverso surge igual de seguido. Una receta, una preconfiguración del manual de tu freidora de aire, o un consejo de un amigo te da una temperatura y un tiempo de freidora de aire, y necesitas los números del horno convencional en su lugar — porque cocinas para más personas de las que caben en la cesta, la freidora de aire ya está ocupada con otra cosa, o el horno es simplemente la herramienta adecuada para lo que preparas hoy. Este conversor hace funcionar el motor del conversor principal de horno a freidora de aire al revés: ingresa la temperatura y el tiempo de la freidora de aire, elige el tipo de alimento y si tu equipo es de cesta o tipo horno, y obtendrás el ajuste de horno que esa receta necesitaría — usando los mismos multiplicadores por alimento que el conversor hacia adelante, no un número fijo invertido.',
-    roundingHeading: 'Por qué el resultado del horno redondea a 25°F, no a 5°F',
+    roundingHeading: 'Por qué el resultado del horno redondea a 25°F (14°C), no a 5°F (3°C)',
     roundingBody:
-      'La pantalla digital de una freidora de aire puede mostrar cualquier paso de 5°, pero una perilla o control de horno real solo avanza en incrementos de 25° — 325, 350, 375, 400, y así sucesivamente. Si redondeas una conversión inversa a la cuadrícula más fina de 5° de la freidora de aire, obtendrías números como 405°F o 415°F que no existen en la perilla de un horno, y convertir una receta en ambos sentidos — de horno a freidora de aire y de vuelta al horno — se alejaría un poco más del número original cada vez que cambiara de dirección. Redondear el resultado del horno al 25° más cercano en cambio mantiene cada resultado como un ajuste que realmente puedes marcar en una perilla, y por eso convertir la misma receta en ambas direcciones vuelve cerca de donde empezó en lugar de irse a la deriva.',
+      'La pantalla digital de una freidora de aire puede mostrar cualquier paso de 5°, pero una perilla o control de horno real solo avanza en incrementos de 25° — 325, 350, 375, 400, y así sucesivamente. Si redondeas una conversión inversa a la cuadrícula más fina de 5° de la freidora de aire, obtendrías números como 405°F (207°C) o 415°F (213°C) que no existen en la perilla de un horno, y convertir una receta en ambos sentidos — de horno a freidora de aire y de vuelta al horno — se alejaría un poco más del número original cada vez que cambiara de dirección. Redondear el resultado del horno al 25° más cercano en cambio mantiene cada resultado como un ajuste que realmente puedes marcar en una perilla, y por eso convertir la misma receta en ambas direcciones vuelve cerca de donde empezó en lugar de irse a la deriva.',
     workedExampleHeading: 'Ejemplo práctico',
     workedExampleTemplate:
-      'Toma una receta de freidora de aire de cesta con alimento general a 375°F por 20 minutos: conviértela de vuelta y el ajuste de horno resulta en {GENERAL_OVEN_F}°F por {GENERAL_OVEN_MIN} minutos — la reducción habitual de 25° de temperatura y el ahorro del 20% de tiempo de la freidora de aire, añadidos de vuelta. Las papas fritas se comportan distinto: 400°F por 12 minutos en una cesta se convierten en {FRIES_OVEN_F}°F por {FRIES_OVEN_MIN} minutos en el horno, un aumento de tiempo mayor, porque las papas fritas pierden más tiempo que el promedio al entrar a la freidora de aire y necesitan recuperar más al salir.',
+      'Toma una receta de freidora de aire de cesta con alimento general a 375°F (190°C) por 20 minutos: conviértela de vuelta y el ajuste de horno resulta en {GENERAL_OVEN_F}°F ({GENERAL_OVEN_C}°C) por {GENERAL_OVEN_MIN} minutos — la reducción habitual de 25° de temperatura y el ahorro del 20% de tiempo de la freidora de aire, añadidos de vuelta. Las papas fritas se comportan distinto: 400°F (200°C) por 12 minutos en una cesta se convierten en {FRIES_OVEN_F}°F ({FRIES_OVEN_C}°C) por {FRIES_OVEN_MIN} minutos en el horno, un aumento de tiempo mayor, porque las papas fritas pierden más tiempo que el promedio al entrar a la freidora de aire y necesitan recuperar más al salir.',
     whenOvenBetterHeading: 'Cuándo el horno es realmente la mejor opción',
     whenOvenBetterBody:
       'La freidora de aire gana en velocidad para una sola capa de alimento sin apretar, pero el horno sigue siendo la mejor herramienta en algunas situaciones comunes: cocinar más de lo que cabe en la cesta en una sola tanda, preparar dos platillos en rejillas distintas al mismo tiempo, una freidora de aire ocupada a mitad de otro ciclo, o un corte demasiado grande para caber en una cesta — un pollo entero, una bandeja completa de galletas, una gran bandeja de verduras para muchos comensales. En cualquiera de esos casos, convertir el ajuste de freidora de aire que ya conoces de vuelta a un número de horno es más rápido que adivinar desde cero, y mantiene intacta la lógica por tipo de alimento — las papas fritas necesitan recuperar más tiempo que un guiso — en ambas direcciones.',
@@ -478,11 +478,11 @@ const es: Dictionary = {
     faqs: [
       {
         q: '¿Cómo convierto los ajustes de la freidora de aire a un horno convencional?',
-        a: 'Suma de vuelta el mismo ajuste de temperatura por tipo de alimento a la temperatura de la freidora de aire (25°F para la mayoría de los alimentos, 20°F para bistec, pescado, repostería y guisos), y divide el tiempo de la freidora de aire entre el multiplicador de tiempo de ese alimento en vez de multiplicarlo. La calculadora de arriba hace esto automáticamente y redondea la temperatura del horno a un paso real de 25° de la perilla.',
+        a: 'Suma de vuelta el mismo ajuste de temperatura por tipo de alimento a la temperatura de la freidora de aire (25°F / 14°C para la mayoría de los alimentos, 20°F / 11°C para bistec, pescado, repostería y guisos), y divide el tiempo de la freidora de aire entre el multiplicador de tiempo de ese alimento en vez de multiplicarlo. La calculadora de arriba hace esto automáticamente y redondea la temperatura del horno a un paso real de 25° de la perilla.',
       },
       {
         q: '¿Por qué la temperatura del horno redondea a un paso de 25° en vez de un número exacto?',
-        a: 'Porque una perilla o control digital de horno real solo avanza en incrementos de 25°F — 350, 375, 400 — no en los pasos más finos de 5° que usa una freidora de aire. Redondear a lo que la perilla realmente puede mostrar es también lo que mantiene una receta convertida en ambas direcciones (de horno a freidora de aire y de vuelta al horno) cerca del número donde empezó en lugar de alejarse.',
+        a: 'Porque una perilla o control digital de horno real solo avanza en incrementos de 25°F (14°C) — 350, 375, 400 — no en los pasos más finos de 5° que usa una freidora de aire. Redondear a lo que la perilla realmente puede mostrar es también lo que mantiene una receta convertida en ambas direcciones (de horno a freidora de aire y de vuelta al horno) cerca del número donde empezó en lugar de alejarse.',
       },
       {
         q: '¿El horno dará exactamente el mismo resultado que la freidora de aire?',
@@ -498,7 +498,7 @@ const es: Dictionary = {
       },
       {
         q: '¿Qué temperatura interna debo seguir revisando, sin importar el equipo?',
-        a: 'Los objetivos de temperatura interna no cambian entre una freidora de aire y un horno — retira las aves a 165°F internos y el pescado, bistec o chuletas a 145°F. El equipo cambia el tiempo y el ajuste de la perilla para llegar ahí; no cambia lo que significa "listo".',
+        a: 'Los objetivos de temperatura interna no cambian entre una freidora de aire y un horno — retira las aves a 165°F (74°C) internos y el pescado, bistec o chuletas a 145°F (63°C). El equipo cambia el tiempo y el ajuste de la perilla para llegar ahí; no cambia lo que significa "listo".',
       },
     ],
   },
@@ -510,13 +510,13 @@ const es: Dictionary = {
     heading: "Conversor de convección a freidora de aire",
     subDesc: "Introduce la temperatura y el tiempo de una receta de horno de convección o con ventilador. Obtén el ajuste de freidora de aire con el recorte más pequeño que necesita una receta ya ajustada por ventilador, según el alimento y si es de cesta o tipo horno.",
     aboutHeading: "Por qué las recetas de convección necesitan su propia conversión",
-    aboutBody: "Un horno de convección y una freidora de aire funcionan con el mismo principio: un ventilador mueve el aire caliente alrededor del alimento para que el calor llegue más rápido que con el aire quieto. Por eso una receta escrita para convección ya trae incorporada la mayor parte de la ventaja de la freidora de aire — suele estar unos 25°F por debajo de la versión para horno convencional del mismo plato, y a menudo es algo más corta. Si pasas esa receta por una conversión estándar de horno a freidora de aire, quitas esos 25°F por segunda vez, y así es como las recetas de horno con ventilador salen de la cesta pálidas y poco hechas. Este conversor parte del número de convección y aplica solo la diferencia que realmente queda.",
+    aboutBody: "Un horno de convección y una freidora de aire funcionan con el mismo principio: un ventilador mueve el aire caliente alrededor del alimento para que el calor llegue más rápido que con el aire quieto. Por eso una receta escrita para convección ya trae incorporada la mayor parte de la ventaja de la freidora de aire — suele estar unos 25°F (14°C) por debajo de la versión para horno convencional del mismo plato, y a menudo es algo más corta. Si pasas esa receta por una conversión estándar de horno a freidora de aire, quitas esos 14°C por segunda vez, y así es como las recetas de horno con ventilador salen de la cesta pálidas y poco hechas. Este conversor parte del número de convección y aplica solo la diferencia que realmente queda.",
     whyGentlerHeading: "Por qué el recorte es menor",
-    whyGentlerBody: "Lo que queda entre un horno de convección y una freidora de aire es el tamaño y la distancia. La cavidad de una freidora de aire es una fracción del volumen, y el alimento está a pocos centímetros del ventilador y de la resistencia, así que el aire lo alcanza antes y la superficie se dora antes. Eso equivale a unos 0–15°F y un 5–10% del tiempo, según el alimento. Las papas fritas y las alitas conservan casi todo el calor — lo necesitan para quedar crujientes y soltar la grasa — y ahorran tiempo en su lugar. La repostería y los guisos al horno reciben el mayor recorte de temperatura, 15°F, porque en una cavidad pequeña la superficie se dora antes de que cuaje el centro. Las freidoras tipo horno se parecen aún más a un horno de convección, así que su recorte baja otros 5°F.",
+    whyGentlerBody: "Lo que queda entre un horno de convección y una freidora de aire es el tamaño y la distancia. La cavidad de una freidora de aire es una fracción del volumen, y el alimento está a pocos centímetros del ventilador y de la resistencia, así que el aire lo alcanza antes y la superficie se dora antes. Eso equivale a unos 0–15°F (0–8°C) y un 5–10% del tiempo, según el alimento. Las papas fritas y las alitas conservan casi todo el calor — lo necesitan para quedar crujientes y soltar la grasa — y ahorran tiempo en su lugar. La repostería y los guisos al horno reciben el mayor recorte de temperatura, 15°F (8°C), porque en una cavidad pequeña la superficie se dora antes de que cuaje el centro. Las freidoras tipo horno se parecen aún más a un horno de convección, así que su recorte baja otros 5°F (3°C).",
     workedExampleHeading: "Ejemplo práctico",
-    workedExampleTemplate: "Una receta de horno con ventilador a 350°F durante 30 minutos, alimento general, en una freidora de cesta, da {GENERAL_AF_F}°F durante {GENERAL_AF_MIN} minutos. Con los mismos números en el conversor de horno convencional a freidora obtendrías {FLAGSHIP_AF_F}°F durante {FLAGSHIP_AF_MIN} minutos — demasiado bajo y demasiado corto para una receta que ya estaba ajustada por ventilador. Unas alitas a 425°F en convección durante 40 minutos superan lo que alcanza una cesta de 400°F, así que el conversor las mantiene en {WINGS_AF_F}°F y añade tiempo: {WINGS_AF_MIN} minutos, con una nota que te lo indica.",
+    workedExampleTemplate: "Una receta de horno con ventilador a 350°F (175°C) durante 30 minutos, alimento general, en una freidora de cesta, da {GENERAL_AF_F}°F ({GENERAL_AF_C}°C) durante {GENERAL_AF_MIN} minutos. Con los mismos números en el conversor de horno convencional a freidora obtendrías {FLAGSHIP_AF_F}°F ({FLAGSHIP_AF_C}°C) durante {FLAGSHIP_AF_MIN} minutos — demasiado bajo y demasiado corto para una receta que ya estaba ajustada por ventilador. Unas alitas a 425°F (220°C) en convección durante 40 minutos superan lo que alcanza una cesta de 400°F (200°C), así que el conversor las mantiene en {WINGS_AF_F}°F ({WINGS_AF_C}°C) y añade tiempo: {WINGS_AF_MIN} minutos, con una nota que te lo indica.",
     spotHeading: "Cómo saber si una receta está escrita para convección",
-    spotBody: "Busca primero las palabras: \"ventilador\", \"aire caliente\", \"horno con ventilador\", \"convección\", \"hornear con convección\" o una temperatura escrita como \"180°C ventilador\". Las recetas británicas y australianas y muchos envases imprimen dos números, uno convencional y otro con ventilador, y el de ventilador es el más bajo. Si no hay etiqueta, compara la temperatura con la que suele llevar el plato: papas asadas a 400°F en lugar de 425°F, o galletas a 325°F en lugar de 350°F, indican que la receta ya da por hecho un ventilador. Los recetarios que vienen con un horno suelen estar escritos para su modo de convección.",
+    spotBody: "Busca primero las palabras: \"ventilador\", \"aire caliente\", \"horno con ventilador\", \"convección\", \"hornear con convección\" o una temperatura escrita como \"180°C ventilador\". Las recetas británicas y australianas y muchos envases imprimen dos números, uno convencional y otro con ventilador, y el de ventilador es el más bajo. Si no hay etiqueta, compara la temperatura con la que suele llevar el plato: papas asadas a 400°F (205°C) en lugar de 425°F (220°C), o galletas a 325°F (165°C) en lugar de 350°F (175°C), indican que la receta ya da por hecho un ventilador. Los recetarios que vienen con un horno suelen estar escritos para su modo de convección.",
     conventionalHeading: "Si la receta no es de convección",
     conventionalBody: "Una receta para horno estándar, sin ventilador, necesita la conversión completa — la bajada de temperatura mayor y el recorte de tiempo más grande que aplica el conversor de horno a freidora de aire. Usar esta página para una receta convencional deja el alimento algo caliente y largo; usar el conversor convencional para una receta de convección lo deja poco hecho. Elige el conversor según la receta, no según tu aparato.",
     relatedFlagshipLink: "Conversor de horno a freidora de aire (recetas convencionales)",
@@ -528,11 +528,11 @@ const es: Dictionary = {
     faqs: [
       {
         q: "¿Cómo convierto una receta de horno de convección a freidora de aire?",
-        a: "Baja la temperatura entre 0 y 15°F según el alimento y recorta el tiempo un 5–10%. Los alimentos que deben quedar crujientes, como papas fritas y alitas, conservan el calor y pierden un poco de tiempo; la repostería y los guisos reciben el mayor recorte de temperatura. El conversor de arriba aplica los números por alimento y comprueba el resultado contra la temperatura máxima de tu freidora.",
+        a: "Baja la temperatura entre 0 y 15°F (8°C) según el alimento y recorta el tiempo un 5–10%. Los alimentos que deben quedar crujientes, como papas fritas y alitas, conservan el calor y pierden un poco de tiempo; la repostería y los guisos reciben el mayor recorte de temperatura. El conversor de arriba aplica los números por alimento y comprueba el resultado contra la temperatura máxima de tu freidora.",
       },
       {
-        q: "¿Resto 25°F a una receta de convección para la freidora de aire?",
-        a: "No. Esos 25°F son el ajuste habitual de horno convencional a convección, y una receta de convección ya lo ha hecho. Restarlo otra vez cuenta el ventilador dos veces y deja el alimento poco hecho. Desde convección, el recorte que queda es de 15°F como máximo.",
+        q: "¿Resto 25°F (14°C) a una receta de convección para la freidora de aire?",
+        a: "No. Esos 25°F (14°C) son el ajuste habitual de horno convencional a convección, y una receta de convección ya lo ha hecho. Restarlo otra vez cuenta el ventilador dos veces y deja el alimento poco hecho. Desde convección, el recorte que queda es de 15°F (8°C) como máximo.",
       },
       {
         q: "¿Un horno con ventilador es lo mismo que un horno de convección?",
@@ -540,15 +540,15 @@ const es: Dictionary = {
       },
       {
         q: "¿Y si la receta de convección está más caliente de lo que alcanza mi freidora?",
-        a: "El conversor mantiene la temperatura en el límite de tu aparato — 400°F en la mayoría de los modelos de cesta, 450°F en los de tipo horno — y añade cerca de un 8% de tiempo para compensar, con una nota bajo el resultado. Revisa antes; la superficie puede dorarse un poco menos.",
+        a: "El conversor mantiene la temperatura en el límite de tu aparato — 400°F (200°C) en la mayoría de los modelos de cesta, 450°F (230°C) en los de tipo horno — y añade cerca de un 8% de tiempo para compensar, con una nota bajo el resultado. Revisa antes; la superficie puede dorarse un poco menos.",
       },
       {
         q: "¿Puedo usar los ajustes de convección sin cambios en una freidora tipo horno?",
-        a: "Casi. Una freidora tipo horno es básicamente un pequeño horno de convección, así que el recorte se reduce: 0–10°F y un tiempo cercano al original. Las papas fritas y las alitas pueden ir a la temperatura de convección con solo unos minutos menos.",
+        a: "Casi. Una freidora tipo horno es básicamente un pequeño horno de convección, así que el recorte se reduce: 0–10°F (0–6°C) y un tiempo cercano al original. Las papas fritas y las alitas pueden ir a la temperatura de convección con solo unos minutos menos.",
       },
       {
         q: "¿Cambian las temperaturas internas entre convección y freidora de aire?",
-        a: "No. Retira las aves a 165°F internos y el pescado, el filete o las chuletas a 145°F, uses el aparato que uses. El conversor cambia el ajuste y el tiempo para llegar ahí, no lo que significa estar hecho.",
+        a: "No. Retira las aves a 165°F (74°C) internos y el pescado, el filete o las chuletas a 145°F (63°C), uses el aparato que uses. El conversor cambia el ajuste y el tiempo para llegar ahí, no lo que significa estar hecho.",
       },
     ],
   },
@@ -564,11 +564,11 @@ const es: Dictionary = {
     whenConvectionHeading: "Cuándo un horno de convección gana a la cesta",
     whenConvectionBody: "El tamaño de la tanda es lo principal: un horno de convección cocina dos o tres bandejas a la vez, con el ventilador manteniendo cada rejilla a casi la misma temperatura, donde una freidora de aire necesitaría tres tandas seguidas. Las piezas grandes — un pollo entero, una bandeja de galletas, un asado en bandeja — caben en un horno y no en una cesta. Y cuando la freidora está ocupada con una guarnición, pasar el plato principal al horno con ventilador hace que ambos lleguen a la mesa a la vez. Las cenas en una sola bandeja, donde verduras y proteína comparten bandeja y terminan juntas, también son más fáciles de calcular en un horno. Para una ración de papas fritas o alitas, la freidora sigue ganando en rapidez y textura crujiente.",
     roundingHeading: "Por qué la temperatura a menudo no cambia",
-    roundingBody: "La diferencia entre una freidora de aire y un horno de convección es de 0–15°F, y el dial de un horno avanza en pasos de 25°F. Suma 10°F a un ajuste de freidora de 375°F y el paso más cercano del dial sigue siendo 375°F. Por eso, para muchos alimentos, este conversor devuelve la misma temperatura y pone todo el ajuste en el tiempo. Es la respuesta honesta: la diferencia entre los dos aparatos es sobre todo la rapidez con que el aire llega al alimento, y una cocción algo más larga en la cavidad grande es como el horno lo compensa. Redondear a pasos del dial también hace que una receta convertida de ida y vuelta vuelva al número del que partió.",
+    roundingBody: "La diferencia entre una freidora de aire y un horno de convección es de 0–15°F (0–8°C), y el dial de un horno avanza en pasos de 25°F (14°C). Suma 10°F (6°C) a un ajuste de freidora de 375°F (190°C) y el paso más cercano del dial sigue siendo 190°C. Por eso, para muchos alimentos, este conversor devuelve la misma temperatura y pone todo el ajuste en el tiempo. Es la respuesta honesta: la diferencia entre los dos aparatos es sobre todo la rapidez con que el aire llega al alimento, y una cocción algo más larga en la cavidad grande es como el horno lo compensa. Redondear a pasos del dial también hace que una receta convertida de ida y vuelta vuelva al número del que partió.",
     workedExampleHeading: "Ejemplo práctico",
-    workedExampleTemplate: "Un ajuste general de freidora de 340°F durante 27 minutos en cesta pasa a {GENERAL_CONV_F}°F durante {GENERAL_CONV_MIN} minutos en un horno de convección — probablemente la receta con ventilador de la que salió. Unas papas fritas a 390°F durante 18 minutos pasan a {FRIES_CONV_F}°F durante {FRIES_CONV_MIN} minutos: el dial cae en el siguiente paso, y el horno recibe un par de minutos más porque el aire se mueve más despacio sobre una bandeja llena que a través de una cesta.",
+    workedExampleTemplate: "Un ajuste general de freidora de 340°F (170°C) durante 27 minutos en cesta pasa a {GENERAL_CONV_F}°F ({GENERAL_CONV_C}°C) durante {GENERAL_CONV_MIN} minutos en un horno de convección — probablemente la receta con ventilador de la que salió. Unas papas fritas a 390°F (200°C) durante 18 minutos pasan a {FRIES_CONV_F}°F ({FRIES_CONV_C}°C) durante {FRIES_CONV_MIN} minutos: el dial cae en el siguiente paso, y el horno recibe un par de minutos más porque el aire se mueve más despacio sobre una bandeja llena que a través de una cesta.",
     ceilingHeading: "Ajustes en el máximo de tu freidora de aire",
-    ceilingBody: "Si el ajuste de la freidora está en el límite del aparato — 400°F en la mayoría de las cestas, 450°F en los modelos tipo horno — puede ser en sí un número convertido: una receta de convección más caliente limitada a lo que alcanza la freidora, con cerca de un 8% de tiempo extra. El conversor no puede distinguirlo, así que muestra una nota. Si sabes que la receta partía más caliente, usa el ajuste de convección original en lugar de convertir de vuelta.",
+    ceilingBody: "Si el ajuste de la freidora está en el límite del aparato — 400°F (200°C) en la mayoría de las cestas, 450°F (230°C) en los modelos tipo horno — puede ser en sí un número convertido: una receta de convección más caliente limitada a lo que alcanza la freidora, con cerca de un 8% de tiempo extra. El conversor no puede distinguirlo, así que muestra una nota. Si sabes que la receta partía más caliente, usa el ajuste de convección original en lugar de convertir de vuelta.",
     relatedFlagshipLink: "Conversor de horno a freidora de aire",
     relatedReverseLink: "Conversor de freidora de aire a horno (horno convencional)",
     relatedSiblingLink: "Conversor de convección a freidora de aire",
@@ -578,15 +578,15 @@ const es: Dictionary = {
     faqs: [
       {
         q: "¿Cómo convierto el tiempo y la temperatura de la freidora de aire a un horno de convección?",
-        a: "Suma 0–15°F según el alimento, redondea al paso de 25°F más cercano del dial y añade un 5–10% al tiempo. El conversor de arriba hace las tres cosas con la misma tabla por alimento que el conversor de convección a freidora, para que ambas direcciones coincidan.",
+        a: "Suma 0–15°F (0–8°C) según el alimento, redondea al paso de 25°F (14°C) más cercano del dial y añade un 5–10% al tiempo. El conversor de arriba hace las tres cosas con la misma tabla por alimento que el conversor de convección a freidora, para que ambas direcciones coincidan.",
       },
       {
         q: "¿Es lo mismo freidora de aire a convección que freidora de aire a horno?",
-        a: "No. Un horno convencional, sin ventilador, necesita devolver 20–25°F y un 15–30% del tiempo. Un horno de convección ya tiene ventilador, así que necesita mucho menos. Si tu horno no tiene modo ventilador, usa el conversor de freidora de aire a horno.",
+        a: "No. Un horno convencional, sin ventilador, necesita devolver 20–25°F (11–14°C) y un 15–30% del tiempo. Un horno de convección ya tiene ventilador, así que necesita mucho menos. Si tu horno no tiene modo ventilador, usa el conversor de freidora de aire a horno.",
       },
       {
         q: "¿Por qué la temperatura salió igual que mi ajuste de freidora?",
-        a: "Porque la diferencia entre los dos aparatos es menor que un paso de 25°F en el dial del horno. Redondear a un ajuste que tu horno pueda mostrar suele volver al número de la freidora, así que el ajuste va al tiempo.",
+        a: "Porque la diferencia entre los dos aparatos es menor que un paso de 25°F (14°C) en el dial del horno. Redondear a un ajuste que tu horno pueda mostrar suele volver al número de la freidora, así que el ajuste va al tiempo.",
       },
       {
         q: "¿Uso convección para hornear o convección para asar?",
@@ -598,7 +598,7 @@ const es: Dictionary = {
       },
       {
         q: "¿Cambian las temperaturas internas objetivo?",
-        a: "No. Las aves están hechas a 165°F internos y el pescado, el filete o las chuletas a 145°F, en freidora de aire o en horno de convección.",
+        a: "No. Las aves están hechas a 165°F (74°C) internos y el pescado, el filete o las chuletas a 145°F (63°C), en freidora de aire o en horno de convección.",
       },
     ],
   },
@@ -610,11 +610,11 @@ const es: Dictionary = {
     heading: "Conversor de congelados para freidora de aire",
     subDesc: "Introduce la temperatura y el tiempo de horno del envase. Obtén el ajuste de freidora de aire para comida directa del congelador, con los momentos de agitar o voltear y la temperatura interior donde importa.",
     aboutHeading: "Por qué los congelados se convierten de otra forma",
-    aboutBody: "La mayoría de los conversores tratan lo congelado como un tipo de alimento más y aplican la regla de siempre: restar 25°F y recortar el tiempo una quinta parte. Para la comida que sale del congelador eso va al revés. Las instrucciones de horno del envase se escribieron para alimentos que entran congelados, así que la temperatura de la caja ya es la que necesita el rebozado para quedar crujiente antes de que el interior se pase. Lo que cambia la freidora de aire es la velocidad: una cavidad pequeña y aire rápido sacan el hielo de la superficie enseguida. Por eso este conversor mantiene casi toda la temperatura del envase — normalmente 10°F menos — y hace el gran recorte en el tiempo, alrededor de un 30%. El pollo crudo congelado es la excepción y va más bajo y más lento.",
+    aboutBody: "La mayoría de los conversores tratan lo congelado como un tipo de alimento más y aplican la regla de siempre: restar 25°F (14°C) y recortar el tiempo una quinta parte. Para la comida que sale del congelador eso va al revés. Las instrucciones de horno del envase se escribieron para alimentos que entran congelados, así que la temperatura de la caja ya es la que necesita el rebozado para quedar crujiente antes de que el interior se pase. Lo que cambia la freidora de aire es la velocidad: una cavidad pequeña y aire rápido sacan el hielo de la superficie enseguida. Por eso este conversor mantiene casi toda la temperatura del envase — normalmente 10°F (6°C) menos — y hace el gran recorte en el tiempo, alrededor de un 30%. El pollo crudo congelado es la excepción y va más bajo y más lento.",
     packHeading: "Cómo leer un envase británico frente a uno estadounidense",
     packBody: "Los envases de EE. UU. dan una sola temperatura de horno en °F, pensada para horno convencional. Los envases británicos y europeos suelen dar °C y a menudo dos números: una temperatura convencional y otra más baja \"con ventilador\", normalmente 20°C menos, con el mismo tiempo para ambas. Elige la línea que estás leyendo con el selector del envase. Una temperatura con ventilador ya está ajustada al ventilador, así que el conversor devuelve la diferencia entre horno convencional y con ventilador para ese alimento en lugar de recortar otra vez — la misma diferencia por alimento que usa el conversor de convección. Los envases con gas mark son convencionales: convierte primero la marca a temperatura, o usa el gas mark que aparece bajo cada resultado para comprobar que te acercas.",
     workedExampleHeading: "Ejemplo práctico",
-    workedExampleTemplate: "Una bolsa estadounidense de papas fritas congeladas indica 425°F durante 20 minutos. Una freidora de cesta llega como máximo a 400°F, así que el conversor la mantiene ahí y devuelve algo de tiempo: {US_AF_F}°F durante {US_AF_MIN} minutos, con dos agitadas. Una bolsa británica de las mismas papas indica 200°C con ventilador durante 20 minutos; con el selector de ventilador queda en {UK_AF_F}°F ({UK_AF_C}°C) durante {UK_AF_MIN} minutos — algo menos, porque ya no necesita el tiempo que añadía el límite de temperatura.",
+    workedExampleTemplate: "Una bolsa estadounidense de papas fritas congeladas indica 425°F (220°C) durante 20 minutos. Una freidora de cesta llega como máximo a 400°F (200°C), así que el conversor la mantiene ahí y devuelve algo de tiempo: {US_AF_F}°F ({US_AF_C}°C) durante {US_AF_MIN} minutos, con dos agitadas. Una bolsa británica de las mismas papas indica 200°C con ventilador durante 20 minutos; con el selector de ventilador queda en {UK_AF_F}°F ({UK_AF_C}°C) durante {UK_AF_MIN} minutos — algo menos, porque ya no necesita el tiempo que añadía el límite de temperatura.",
     crowdingHeading: "No llenes demasiado la cesta",
     crowdingBody: "Los congelados sueltan agua al descongelarse, y en una cesta llena esa agua no tiene a dónde ir. Las piezas amontonadas se cuecen al vapor en lugar de quedar crujientes, y la capa de abajo sigue pálida por mucho que la cocines. Deja las papas, los nuggets y las alitas en una sola capa, o casi, y cocina una bolsa grande en dos tandas — la segunda suele tardar uno o dos minutos menos porque la cesta ya está caliente. Las agitadas que indica el resultado separan las piezas congeladas juntas y suben la capa de abajo hacia el aire.",
     rawHeading: "Pollo crudo desde congelado",
@@ -628,15 +628,15 @@ const es: Dictionary = {
     faqs: [
       {
         q: "¿Cómo convierto las instrucciones de un envase congelado a freidora de aire?",
-        a: "Mantén la temperatura del envase o resta unos 10°F, recorta el tiempo alrededor de un 30% y agita o voltea en los momentos que muestra el conversor. Si la temperatura del envase supera lo que alcanza tu freidora, el conversor la mantiene en el máximo y devuelve un poco de tiempo.",
+        a: "Mantén la temperatura del envase o resta unos 10°F (6°C), recorta el tiempo alrededor de un 30% y agita o voltea en los momentos que muestra el conversor. Si la temperatura del envase supera lo que alcanza tu freidora, el conversor la mantiene en el máximo y devuelve un poco de tiempo.",
       },
       {
         q: "¿Cuánto tardan las papas fritas congeladas en la freidora de aire?",
-        a: "Normalmente 12–16 minutos a 400°F para una bolsa estándar que indica 425°F durante 20 minutos en el horno, agitando dos veces. Las papas gruesas tardan más que las finas. Introduce los números de tu envase arriba para el ajuste exacto.",
+        a: "Normalmente 12–16 minutos a 400°F (200°C) para una bolsa estándar que indica 425°F (220°C) durante 20 minutos en el horno, agitando dos veces. Las papas gruesas tardan más que las finas. Introduce los números de tu envase arriba para el ajuste exacto.",
       },
       {
         q: "¿Cuánto tarda el pollo crudo congelado en la freidora de aire?",
-        a: "Más de lo que esperarías con la regla del 30%. La pechuga cruda congelada se cocina a menor temperatura y con solo un 15% menos del tiempo del envase, para que el centro llegue a 165°F antes de que el exterior se seque. Compruébalo siempre con un termómetro.",
+        a: "Más de lo que esperarías con la regla del 30%. La pechuga cruda congelada se cocina a menor temperatura y con solo un 15% menos del tiempo del envase, para que el centro llegue a 165°F (74°C) antes de que el exterior se seque. Compruébalo siempre con un termómetro.",
       },
       {
         q: "¿Debo descongelar los alimentos antes de usar la freidora de aire?",
@@ -671,23 +671,23 @@ const es: Dictionary = {
       'Tablas de temperatura, tiempo y multiplicadores por alimento para convertir de horno a freidora de aire, en una sola hoja imprimible. Todos los sitios de tablas dedicados en este nicho bloquean su versión imprimible detrás de un registro por correo — este no.',
     printButton: 'Imprimir esta tabla',
     tempTableHeading: 'Temperatura — Horno → Freidora de aire (cesta)',
-    tempHeaders: { ovenF: 'Horno °F', airFryerF: 'Freidora °F', airFryerC: 'Freidora °C', gasMark: 'Nivel de gas' },
-    tempFootnote: '† Se mantuvo en el límite de 400°F de cesta — mira la nota de abajo.',
+    tempHeaders: { ovenF: 'Horno °F / °C', airFryerF: 'Freidora °F', airFryerC: 'Freidora °C', gasMark: 'Nivel de gas' },
+    tempFootnote: '† Se mantuvo en el límite de 400°F (200°C) de cesta — mira la nota de abajo.',
     timeTableHeading: 'Tiempo — General / variado, cesta',
     timeHeaders: { ovenTime: 'Tiempo de horno', airFryerTime: 'Tiempo de freidora' },
     foodTableHeading: 'Multiplicadores por tipo de alimento',
     foodHeaders: { food: 'Alimento', tempAdjustment: 'Ajuste de temp.', timeMultiplier: 'Multiplicador de tiempo', note: 'Nota' },
     ceilingNoteTemplate:
-      "Las freidoras de aire de cesta topan cerca de 400°F; las unidades tipo horno topan cerca de 450°F. Si esta tabla muestra una temperatura que tu equipo no puede alcanzar, usa el {link} — limita el resultado al techo real de tu equipo y añade el tiempo de vuelta automáticamente.",
+      "Las freidoras de aire de cesta topan cerca de 400°F (200°C); las unidades tipo horno topan cerca de 450°F (230°C). Si esta tabla muestra una temperatura que tu equipo no puede alcanzar, usa el {link} — limita el resultado al techo real de tu equipo y añade el tiempo de vuelta automáticamente.",
     liveConverterLabel: 'conversor en vivo',
     howToReadHeading: 'Cómo leer esta tabla',
     howToReadBody:
       'Cada tabla de arriba asume una freidora de aire de cesta con el ajuste "general / variado", la misma base con la que empieza el conversor en vivo. Busca tu temperatura o tiempo de horno en la columna izquierda y lee hacia la derecha para el equivalente en la freidora de aire, en Fahrenheit, Celsius y nivel de gas del Reino Unido. La tabla por tipo de alimento ajusta esa base para doce categorías, de papas fritas a guisos, porque un solo ajuste fijo no refleja lo distinto que se comportan esos alimentos en una cámara con aire forzado. Una cruz junto a una temperatura significa que la conversión superó lo que puede alcanzar una unidad de cesta — la tabla la mantiene en el límite en vez de imprimir un ajuste que no existe en tu perilla.',
-    whyFlatRuleHeading: 'Por qué la regla fija de −25°F / −20% falla con masas húmedas y repostería',
+    whyFlatRuleHeading: 'Por qué la regla fija de −25°F (−14°C) / −20% falla con masas húmedas y repostería',
     whyFlatRuleBody:
-      'La mayoría de las tablas imprimibles de este nicho aplican una sola regla a todo alimento: resta 25°F, recorta el tiempo una quinta parte. Es un buen promedio para las verduras, pero falla con cualquier cosa de interior húmedo que todavía tiene que cuajar antes de estar lista — masa de pastel, panecillos, guisos, repostería densa. El aire forzado de una freidora de cesta dora la superficie de la masa casi de inmediato, y un recorte fijo del 20% confunde ese dorado temprano con "listo" mucho antes de que el centro haya cuajado, dejando una costra cocida sobre un centro crudo.',
+      'La mayoría de las tablas imprimibles de este nicho aplican una sola regla a todo alimento: resta 25°F (14°C), recorta el tiempo una quinta parte. Es un buen promedio para las verduras, pero falla con cualquier cosa de interior húmedo que todavía tiene que cuajar antes de estar lista — masa de pastel, panecillos, guisos, repostería densa. El aire forzado de una freidora de cesta dora la superficie de la masa casi de inmediato, y un recorte fijo del 20% confunde ese dorado temprano con "listo" mucho antes de que el centro haya cuajado, dejando una costra cocida sobre un centro crudo.',
     workedExampleTemplate:
-      'Toma una receta de repostería de 350°F por 30 minutos. La regla fija la convierte a {FLAT_F}°F por {FLAT_MIN} minutos. El multiplicador de repostería de esta tabla la mantiene más cerca del calor original, en {BAKED_F}°F por {BAKED_MIN} minutos — un recorte de tiempo menor y unos grados más de calor, porque la masa necesita esos minutos extra para terminar de cuajar mientras la superficie dora rápido. La misma lógica aplica a cada categoría: los alimentos delgados y de mucha superficie, como papas fritas y tocino, ceden cerca del 30% de su tiempo, mientras que los alimentos densos, como guisos y repostería, ceden más cerca del 15%, ya que el calor todavía tiene que llegar al centro antes de que esté listo.',
+      'Toma una receta de repostería de 350°F (175°C) por 30 minutos. La regla fija la convierte a {FLAT_F}°F ({FLAT_C}°C) por {FLAT_MIN} minutos. El multiplicador de repostería de esta tabla la mantiene más cerca del calor original, en {BAKED_F}°F ({BAKED_C}°C) por {BAKED_MIN} minutos — un recorte de tiempo menor y unos grados más de calor, porque la masa necesita esos minutos extra para terminar de cuajar mientras la superficie dora rápido. La misma lógica aplica a cada categoría: los alimentos delgados y de mucha superficie, como papas fritas y tocino, ceden cerca del 30% de su tiempo, mientras que los alimentos densos, como guisos y repostería, ceden más cerca del 15%, ya que el calor todavía tiene que llegar al centro antes de que esté listo.',
     faqHeading: 'Preguntas frecuentes',
     faqs: [
       {
@@ -695,12 +695,12 @@ const es: Dictionary = {
         a: 'No. Todos los sitios de tablas dedicados en este nicho bloquean su versión imprimible detrás de un registro por correo o una ventana emergente. Este no — las tablas de arriba son toda la tabla, y el botón de imprimir las envía directo a tu impresora.',
       },
       {
-        q: '¿Por qué la tabla muestra 400°F tanto para un horno a 425°F como a 450°F?',
-        a: 'Una freidora de aire de cesta topa cerca de 400°F, así que en cuanto la conversión bruta supera eso, la tabla mantiene el resultado en el límite en vez de imprimir un ajuste que tu equipo no puede alcanzar. La cruz marca qué filas se mantuvieron así.',
+        q: '¿Por qué la tabla muestra 400°F (200°C) tanto para un horno a 425°F (220°C) como a 450°F (230°C)?',
+        a: 'Una freidora de aire de cesta topa cerca de 400°F (200°C), así que en cuanto la conversión bruta supera eso, la tabla mantiene el resultado en el límite en vez de imprimir un ajuste que tu equipo no puede alcanzar. La cruz marca qué filas se mantuvieron así.',
       },
       {
         q: '¿Esta tabla aplica también a freidoras de aire tipo horno?',
-        a: 'Estas tablas están ajustadas para unidades de cesta, que topan cerca de 400°F. Las unidades tipo horno hacen circular el aire de forma más suave y pueden llegar hasta cerca de 450°F antes de limitarse — para cifras exactas tipo horno, usa el conversor en vivo y cambia el interruptor de tipo.',
+        a: 'Estas tablas están ajustadas para unidades de cesta, que topan cerca de 400°F (200°C). Las unidades tipo horno hacen circular el aire de forma más suave y pueden llegar hasta cerca de 450°F (230°C) antes de limitarse — para cifras exactas tipo horno, usa el conversor en vivo y cambia el interruptor de tipo.',
       },
       {
         q: '¿Por qué el recorte de tiempo es distinto para las papas fritas que para un guiso?',
@@ -712,7 +712,7 @@ const es: Dictionary = {
       },
       {
         q: '¿Qué pasa si mi temperatura o tiempo exacto de horno no está en la tabla?',
-        a: 'Esta tabla cubre valores comunes en pasos de 25°F y tiempos redondos para mantenerla en una sola hoja. Para una cifra exacta, el conversor en vivo toma cualquier temperatura y tiempo de horno y se ajusta con cada tecla.',
+        a: 'Esta tabla cubre valores comunes en pasos de 25°F (14°C) y tiempos redondos para mantenerla en una sola hoja. Para una cifra exacta, el conversor en vivo toma cualquier temperatura y tiempo de horno y se ajusta con cada tecla.',
       },
     ],
     relatedHeading: 'Herramientas relacionadas',

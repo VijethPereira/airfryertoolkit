@@ -3,9 +3,9 @@ import Faq from './Faq.astro';
 import AdSlot from './AdSlot.astro';
 import Breadcrumb from './Breadcrumb.astro';
 import { getDictionary } from '../i18n/dictionaries';
-import { DEFAULT_LOCALE, OVEN_MARK_SCALE, type LocaleCode } from '../i18n/locales';
+import { DEFAULT_LOCALE, OVEN_MARK_SCALE, RECIPE_UNIT, type LocaleCode } from '../i18n/locales';
 import { localizedPath } from '../i18n/utils';
-import { FOODS, computeAirFryerSetting, formatTempAdjustment, ovenMarkFor, type FoodKey } from '../lib/converter';
+import { FOODS, computeAirFryerSetting, convertTempUnit, formatTempAdjustment, ovenMarkFor, type FoodKey } from '../lib/converter';
 import { TEMP_STEPS, TIME_STEPS } from '../lib/chart-data';
 import { tempLandingSlug, cTempLandingSlug } from '../lib/temp-landings';
 import { LIVE_PAGES } from '../site.config';
@@ -24,6 +24,10 @@ const tempRows = TEMP_STEPS.map((ovenF) => ({
   landingHref: LIVE_PAGES.has(tempLandingSlug(ovenF)) ? localizedPath(locale, tempLandingSlug(ovenF)) : null,
   ...computeAirFryerSetting({ ovenTemp: ovenF, unit: 'F', ovenMinutes: 20, food: 'general', style: 'basket' }),
 }));
+
+// Locales that cook in °C see the oven column and the food adjustments in both units.
+const celsius = RECIPE_UNIT[locale] === 'C';
+const ovenLabel = (f: number) => (celsius ? `${f}°F / ${convertTempUnit(f, 'F')}°C` : `${f}°F`);
 
 const timeRows = TIME_STEPS.map((ovenMinutes) => ({
   ovenMinutes,
@@ -45,8 +49,10 @@ const workedBaked = computeAirFryerSetting({ ovenTemp: 350, unit: 'F', ovenMinut
 
 const workedExampleBody = dict.workedExampleTemplate
   .replace('{FLAT_F}', String(workedFlat.outF))
+  .replace('{FLAT_C}', String(workedFlat.outC))
   .replace('{FLAT_MIN}', String(workedFlat.outMinutes))
   .replace('{BAKED_F}', String(workedBaked.outF))
+  .replace('{BAKED_C}', String(workedBaked.outC))
   .replace('{BAKED_MIN}', String(workedBaked.outMinutes));
 
 const [ceilingBefore, ceilingAfter] = dict.ceilingNoteTemplate.split('{link}');
@@ -93,14 +99,14 @@ const frozenHref = localizedPath(locale, frozenSlug);
       <div class="table-grid">
         <div class="table-card">
           <h2>{dict.tempTableHeading}</h2>
-          <table>
+          <table class:list={{ 'both-units': celsius }}>
             <thead>
               <tr><th>{dict.tempHeaders.ovenF}</th><th>{dict.tempHeaders.airFryerF}</th><th>{dict.tempHeaders.airFryerC}</th><th>{dict.tempHeaders.gasMark}</th></tr>
             </thead>
             <tbody>
               {tempRows.map((r) => (
                 <tr>
-                  <td>{r.landingHref ? <a href={r.landingHref} class="temp-link">{r.ovenF}°F</a> : `${r.ovenF}°F`}</td>
+                  <td>{r.landingHref ? <a href={r.landingHref} class="temp-link">{ovenLabel(r.ovenF)}</a> : ovenLabel(r.ovenF)}</td>
                   <td>{r.outF}°F{r.capped && <sup>&dagger;</sup>}</td>
                   <td>{r.outC}°C</td>
                   <td>{ovenMarkFor(r.outF, OVEN_MARK_SCALE[locale]) ?? '—'}</td>
@@ -136,7 +142,7 @@ const frozenHref = localizedPath(locale, frozenSlug);
             {foodRows.map((r) => (
               <tr>
                 <td>{r.label}</td>
-                <td>{formatTempAdjustment(r.dT)}</td>
+                <td>{formatTempAdjustment(r.dT)}{celsius && ` / ${formatTempAdjustment(r.dT, 'C')}`}</td>
                 <td>&times;{r.f}</td>
                 <td>{r.note}</td>
               </tr>
@@ -330,6 +336,7 @@ const frozenHref = localizedPath(locale, frozenSlug);
     font-variant-numeric: tabular-nums;
     color: var(--site-text);
     word-break: break-word;
+    hyphens: auto;
   }
 
   th {
@@ -364,6 +371,15 @@ const frozenHref = localizedPath(locale, frozenSlug);
   .food-table td:last-child,
   .food-table th:last-child {
     width: 40%;
+  }
+
+  /* "350°F / 175°C" stays on one line. */
+  .both-units th:first-child {
+    width: 34%;
+  }
+
+  .both-units td:first-child {
+    white-space: nowrap;
   }
 
   .table-footnote {

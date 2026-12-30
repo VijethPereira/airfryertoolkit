@@ -24,6 +24,7 @@ const ukFries = computeAirFryerSettingFromFrozen({ ovenTemp: 200, unit: 'C', ove
 
 const workedExampleBody = dict.workedExampleTemplate
   .replace('{US_AF_F}', String(usFries.outF))
+  .replace('{US_AF_C}', String(usFries.outC))
   .replace('{US_AF_MIN}', String(usFries.outMinutes))
   .replace('{UK_AF_F}', String(ukFries.outF))
   .replace('{UK_AF_C}', String(ukFries.outC))

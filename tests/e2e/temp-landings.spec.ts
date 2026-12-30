@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import {
   computeAirFryerSetting, computeAirFryerSettingFromConvection, ovenMarkInput, gasMarkFor, thermostatFor,
   FOODS, type FoodKey, type FryerStyle,
+  convertTempUnit,
 } from '../../src/lib/converter';
 import { TEMP_STEPS } from '../../src/lib/chart-data';
 import {
@@ -43,9 +44,12 @@ function expectedAnswer(dict: ReturnType<typeof getDictionary>['tempLanding'], t
   const r = engine(tempF, 'general', 'basket');
   return (r.capped ? dict.answerCappedTemplate : dict.answerTemplate)
     .replace('{OVEN_F}', String(tempF))
+    .replace('{OVEN_C}', String(convertTempUnit(tempF, 'F')))
     .replace('{AF_F}', String(r.outF))
     .replace('{AF_C}', String(r.outC))
     .replace('{CEILING}', String(r.ceiling))
+    // A 400°F basket limit is 200°C on its dial.
+    .replace('{CEILING_C}', '200')
     .replace('{PCT}', String(pctLess(tempF, 'general', 'basket')));
 }
 
@@ -232,7 +236,8 @@ test.describe('temperature landing pages: registration, /chart, homepage and loc
         if (live) {
           linked++;
           await expect(link).toHaveAttribute('href', localizedPath(code, tempLandingSlug(ovenF)));
-          await expect(link).toHaveText(`${ovenF}°F`);
+          // English gives °F alone; the locales that cook in °C get both.
+          await expect(link).toHaveText(code === DEFAULT_LOCALE ? `${ovenF}°F` : `${ovenF}°F / ${convertTempUnit(ovenF, 'F')}°C`);
         }
       }
       expect(linked).toBe(TEMP_LANDINGS.length);
@@ -250,7 +255,9 @@ test.describe('temperature landing pages: registration, /chart, homepage and loc
         const item = items.nth(i);
         const r = engine(tempF, 'general', 'basket');
         await expect(item).toHaveAttribute('href', localizedPath(code, tempLandingSlug(tempF)));
-        await expect(item.locator('.rail-num').nth(1)).toHaveText(`${r.outF}°F`);
+        const both = (f: number, c: number) => (code === DEFAULT_LOCALE ? `${f}°F` : `${f}°F / ${c}°C`);
+        await expect(item.locator('.rail-num').nth(0)).toHaveText(both(tempF, convertTempUnit(tempF, 'F')!));
+        await expect(item.locator('.rail-num').nth(1)).toHaveText(both(r.outF!, r.outC!));
         // The ceiling label sits only on the capped row (450°F); the others state the engine's time cut.
         await expect(item.locator('.rail-note')).toHaveText(
           r.capped ? dict.commonConversions.ceiling : dict.commonConversions.timeCut.replace('{PCT}', String(pctLess(tempF, 'general', 'basket'))),

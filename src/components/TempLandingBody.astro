@@ -6,7 +6,7 @@ import Breadcrumb from './Breadcrumb.astro';
 import { getDictionary } from '../i18n/dictionaries';
 import { DEFAULT_LOCALE, OVEN_MARK_SCALE, type LocaleCode } from '../i18n/locales';
 import { localizedPath } from '../i18n/utils';
-import { ovenMarkFor } from '../lib/converter';
+import { convertTempUnit, ovenMarkFor } from '../lib/converter';
 import {
   fillPlaceholders,
   tempLandingNeighbours,
@@ -58,7 +58,7 @@ const neighbourLinks = [prev, next]
   .filter((l): l is TempLanding => l !== null && LIVE_PAGES.has(tempLandingSlug(l.tempF)))
   .map((l) => ({
     href: localizedPath(locale, tempLandingSlug(l.tempF)),
-    label: fillPlaceholders(dict.neighbourLinkTemplate, { OVEN_F: String(l.tempF) }),
+    label: fillPlaceholders(dict.neighbourLinkTemplate, { OVEN_F: String(l.tempF), OVEN_C: String(convertTempUnit(l.tempF, 'F')) }),
   }));
 
 const links = [

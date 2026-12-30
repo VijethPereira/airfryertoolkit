@@ -5,13 +5,14 @@
  * Names come from each page's own dictionary heading, URLs are absolute apex URLs.
  */
 import { getDictionary } from '../i18n/dictionaries';
-import type { LocaleCode } from '../i18n/locales';
+import { RECIPE_UNIT, type LocaleCode } from '../i18n/locales';
 import { localizedUrl } from '../i18n/utils';
 import { PRESETS } from '../data/presets';
 import { PRESETS_INDEX_PATH, presetCard, presetPath } from './presets';
 import { TEMP_LANDINGS, tempLandingSlug, C_TEMP_LANDINGS, cTempLandingSlug } from './temp-landings';
 import { BRANDS, MODEL_MAX_TEMP_PATH } from './brands';
 import { getBrandsDictionary } from '../i18n/dictionaries/brands';
+import { convertTempUnit } from './converter';
 import { COST_PATH } from './cost';
 import { PREHEAT_PATH } from './preheat';
 
@@ -39,7 +40,7 @@ export function breadcrumbTrail(locale: LocaleCode, slug: string): Crumb[] | nul
   const preset = PRESETS.find((p) => presetPath(p.slug) === slug);
   if (preset) return [home, presetsIndex, { name: presetCard(preset, locale).label, path: slug }];
   const landing = TEMP_LANDINGS.find((l) => tempLandingSlug(l.tempF) === slug);
-  if (landing) return [home, chart, { name: `${landing.tempF}°F`, path: slug }];
+  if (landing) return [home, chart, { name: RECIPE_UNIT[locale] === 'C' ? `${landing.tempF}°F (${convertTempUnit(landing.tempF, 'F')}°C)` : `${landing.tempF}°F`, path: slug }];
   const cLanding = C_TEMP_LANDINGS.find((l) => cTempLandingSlug(l.tempC) === slug);
   if (cLanding) return [home, chart, { name: `${cLanding.tempC}°C`, path: slug }];
   if (slug === MODEL_MAX_TEMP_PATH) return [home, { name: getBrandsDictionary(locale).maxTemp.heading, path: slug }];

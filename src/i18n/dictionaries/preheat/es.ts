@@ -26,7 +26,7 @@ const preheat: PreheatCopy = {
     'Casi todos los consejos dan una sola cifra para cualquier receta. Los dos manuales de Cosori que imprimen una tabla de precalentado la ligan a la temperatura: {PRE_MIN} minutos en la parte baja del dial y {PRE_MAX} en la alta. Los mismos manuales explican por qué importa: sin precalentar, la comida no se cocina del todo. Los tiempos del conversor y de los presets de este sitio dan por hecho que la cesta ya está caliente.',
   defaultHeading: 'El tiempo por defecto según la temperatura',
   defaultBody:
-    'Las tablas del Pro LE y del TurboBlaze no coinciden en dos tramos. A {EX_F}°F ({EX_C}°C) el Pro LE dice {EX_PRO} minutos y el TurboBlaze {EX_TB}; más abajo, a {EX2_F}°F ({EX2_C}°C), dicen {EX2_PRO} y {EX2_TB}. Donde difieren, esta página toma la más larga de las dos, para que a la cesta nunca le falte calor. Por debajo de {MIN_F}°F o por encima de {MAX_F}°F ninguna tabla tiene fila, y la herramienta lo dice en vez de adivinar.',
+    'Las tablas del Pro LE y del TurboBlaze no coinciden en dos tramos. A {EX_F}°F ({EX_C}°C) el Pro LE dice {EX_PRO} minutos y el TurboBlaze {EX_TB}; más abajo, a {EX2_F}°F ({EX2_C}°C), dicen {EX2_PRO} y {EX2_TB}. Donde difieren, esta página toma la más larga de las dos, para que a la cesta nunca le falte calor. Por debajo de {MIN_F}°F ({MIN_C}°C) o por encima de {MAX_F}°F ({MAX_C}°C) ninguna tabla tiene fila, y la herramienta lo dice en vez de adivinar.',
   chartsHeading: 'Las dos tablas de Cosori, tal como se imprimen',
   chartsBody:
     'Las dos acompañan las instrucciones del botón Preheat: al pulsarlo, el tiempo se ajusta solo a la temperatura elegida y la freidora pita al terminar. Ninguno de los demás manuales leídos para esta página imprime una tabla así.',

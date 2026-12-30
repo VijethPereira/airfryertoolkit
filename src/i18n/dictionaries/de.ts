@@ -138,7 +138,7 @@ const de: Dictionary = {
     airFryerTemperature: 'Temperatur der Heißluftfritteuse',
     airFryerTime: 'Zeit der Heißluftfritteuse',
     ovenSetting: 'Ofen-Einstellung',
-    stepNote: 'Auf 25°F-Ofenstufen gerundet',
+    stepNote: 'Auf 25°F-Ofenstufen (14°C) gerundet',
     ovenCaveat:
       'Ein normaler Ofen lässt die Luft nicht wie der Korb einer Heißluftfritteuse zirkulieren — heize ihn vollständig vor, bevor du das Essen hineingibst, und rechne damit, dass eine einzelne Schicht etwas weniger knusprig wird als in der Heißluftfritteuse.',
     ambiguousCeilingNoteTemplate:
@@ -154,7 +154,7 @@ const de: Dictionary = {
     airFryerTemperature: "Temperatur der Heißluftfritteuse",
     airFryerTime: "Zeit der Heißluftfritteuse",
     ovenSetting: "Umluft-Einstellung",
-    stepNote: "Auf 25°F-Ofenstufen gerundet",
+    stepNote: "Auf 25°F-Ofenstufen (14°C) gerundet",
     ovenCaveat: "Lass den Ventilator an und verteile das Essen in einer Schicht mit Platz um jedes Stück — ein überladenes Umluftblech verliert die Luftzirkulation, von der diese Zeiten ausgehen.",
     ambiguousCeilingNoteTemplate: "Dieser Wert liegt an der Obergrenze des {unit} ({ceiling}). Wurde er aus einem heißeren Umluftrezept heruntergerechnet, enthält die Zeit bereits etwa 8 % extra — zieh die wieder ab oder geh zum Originalrezept zurück.",
   },
@@ -263,13 +263,13 @@ const de: Dictionary = {
       { title: 'Tiefkühlpizza', desc: 'Nur Einzelportionsgröße passt in einen Korb.' },
     ],
     frozenCardSpec: {
-      template: '{AF_F}°F · {MIN} Min · {EXTRA}',
+      template: '{AF_F}°F / {AF_C}°C · {MIN} Min · {EXTRA}',
       shake: '{N}× schütteln',
       shakeOnce: 'einmal schütteln',
       flip: '{N}× wenden',
       flipOnce: 'einmal wenden',
       noTurn: 'ohne Wenden',
-      internal: '{INT_F}°F Kern',
+      internal: '{INT_F}°F ({INT_C}°C) Kern',
     },
     presetsTeaser: {
       heading: 'Zeit und Temperatur für ein bestimmtes Lebensmittel',
@@ -303,11 +303,11 @@ const de: Dictionary = {
     guide: [
       {
         heading: 'Was ist ein Ofen-zu-Heißluftfritteuse-Umrechner?',
-        body: 'Ein Ofen-zu-Heißluftfritteuse-Umrechner nimmt Temperatur und Zeit eines klassischen Ofenrezepts und übersetzt sie in die passende Heißluftfritteusen-Einstellung — damit ein Rezept, das für einen 425°F-Ofen geschrieben wurde, nicht mit verbrannten Rändern und rohem Kern endet, nur weil es stattdessen im Korb gegart wurde. Es ist für den Moment gedacht, den jeder Hobbykoch früher oder später erlebt: Ein Lieblingsrezept nennt eine Ofentemperatur und Backzeit, aber den ganzen Ofen anzuwerfen wirkt übertrieben für vier Hähnchenschenkel oder ein Blech Pommes, und die Heißluftfritteuse auf der Arbeitsplatte kann die Aufgabe schneller und mit weniger Energie erledigen — wenn man die richtigen Einstellungen kennt. Genau diese Lücke schließt dieses Tool. Gib die Ofentemperatur und -zeit aus dem Rezept ein, sag, was du zubereitest, und ob dein Gerät ein Korb- oder Ofentyp ist, und du erhältst eine Einstellung, die tatsächlich zum Garverhalten von Heißluftfritteusen passt.',
+        body: 'Ein Ofen-zu-Heißluftfritteuse-Umrechner nimmt Temperatur und Zeit eines klassischen Ofenrezepts und übersetzt sie in die passende Heißluftfritteusen-Einstellung — damit ein Rezept, das für einen 425°F-Ofen ({CRISP_RECIPE_C}°C) geschrieben wurde, nicht mit verbrannten Rändern und rohem Kern endet, nur weil es stattdessen im Korb gegart wurde. Es ist für den Moment gedacht, den jeder Hobbykoch früher oder später erlebt: Ein Lieblingsrezept nennt eine Ofentemperatur und Backzeit, aber den ganzen Ofen anzuwerfen wirkt übertrieben für vier Hähnchenschenkel oder ein Blech Pommes, und die Heißluftfritteuse auf der Arbeitsplatte kann die Aufgabe schneller und mit weniger Energie erledigen — wenn man die richtigen Einstellungen kennt. Genau diese Lücke schließt dieses Tool. Gib die Ofentemperatur und -zeit aus dem Rezept ein, sag, was du zubereitest, und ob dein Gerät ein Korb- oder Ofentyp ist, und du erhältst eine Einstellung, die tatsächlich zum Garverhalten von Heißluftfritteusen passt.',
       },
       {
         heading: 'So funktioniert die Umrechnung von Ofen zu Heißluftfritteuse',
-        body: 'Die meisten Online-Ratschläge zur Umrechnung von Ofen zu Heißluftfritteuse laufen auf einen Satz hinaus: 25°F abziehen und die Zeit um ein Fünftel kürzen. Diese Regel ist nicht direkt falsch — Heißluftfritteusen sind kleine Umluftöfen mit forcierter Luftzirkulation, sie übertragen also Wärme schneller und brauchen sowohl eine niedrigere Temperatur als auch eine kürzere Garzeit als ein klassischer Ofen. Aber jedes Lebensmittel gleich zu behandeln ist der Punkt, an dem pauschale Regeln scheitern. Eine pauschale Regel geht davon aus, dass ein Blech dünner Pommes und ein dichtes Bananenbrot gleich auf schnelleren Luftstrom reagieren. Das tun sie nicht. Dünne Lebensmittel mit großer Oberfläche wie Pommes, Bacon und Chicken Wings sind fast von allen Seiten von heißer Luft umgeben, sie garen also deutlich schneller — oft braucht es bis zu {MAX_CUT} % weniger Zeit. Ein dichter Auflauf oder ein dickes Fleischstück muss die Wärme trotzdem bis zum Kern leiten, genau wie im Ofen, also fällt die Ersparnis geringer aus, eher bei {MIN_CUT} %. Wendest du den Pommes-Multiplikator auf den Auflauf an, ziehst du ihn nicht durchgegart heraus; wendest du den Auflauf-Multiplikator auf die Pommes an, trocknest du sie aus. Deshalb braucht eine korrekte Umrechnung von klassischem Ofen zu Heißluftfritteuse einen Multiplikator pro Lebensmittelkategorie statt einer einzigen Zahl für alles — der Umrechner oben schaut sich an, was du ausgewählt hast, und wendet die Zeitreduzierung an, die diese Lebensmittelart tatsächlich braucht, zusätzlich zur standardmäßigen Temperatursenkung.',
+        body: 'Die meisten Online-Ratschläge zur Umrechnung von Ofen zu Heißluftfritteuse laufen auf einen Satz hinaus: 25°F ({FLAT_DT_C}°C) abziehen und die Zeit um ein Fünftel kürzen. Diese Regel ist nicht direkt falsch — Heißluftfritteusen sind kleine Umluftöfen mit forcierter Luftzirkulation, sie übertragen also Wärme schneller und brauchen sowohl eine niedrigere Temperatur als auch eine kürzere Garzeit als ein klassischer Ofen. Aber jedes Lebensmittel gleich zu behandeln ist der Punkt, an dem pauschale Regeln scheitern. Eine pauschale Regel geht davon aus, dass ein Blech dünner Pommes und ein dichtes Bananenbrot gleich auf schnelleren Luftstrom reagieren. Das tun sie nicht. Dünne Lebensmittel mit großer Oberfläche wie Pommes, Bacon und Chicken Wings sind fast von allen Seiten von heißer Luft umgeben, sie garen also deutlich schneller — oft braucht es bis zu {MAX_CUT} % weniger Zeit. Ein dichter Auflauf oder ein dickes Fleischstück muss die Wärme trotzdem bis zum Kern leiten, genau wie im Ofen, also fällt die Ersparnis geringer aus, eher bei {MIN_CUT} %. Wendest du den Pommes-Multiplikator auf den Auflauf an, ziehst du ihn nicht durchgegart heraus; wendest du den Auflauf-Multiplikator auf die Pommes an, trocknest du sie aus. Deshalb braucht eine korrekte Umrechnung von klassischem Ofen zu Heißluftfritteuse einen Multiplikator pro Lebensmittelkategorie statt einer einzigen Zahl für alles — der Umrechner oben schaut sich an, was du ausgewählt hast, und wendet die Zeitreduzierung an, die diese Lebensmittelart tatsächlich braucht, zusätzlich zur standardmäßigen Temperatursenkung.',
       },
       {
         heading: 'Schritt für Schritt: Ofen zu Heißluftfritteuse umrechnen',
@@ -319,11 +319,11 @@ const de: Dictionary = {
       },
       {
         heading: 'Umrechnung von Heißluftfritteuse zu Ofen (der umgekehrte Weg)',
-        body: 'Die Umrechnung funktioniert in beide Richtungen. Manchmal hast du ein Heißluftfritteusen-Rezept oder eine Voreinstellung aus der Bedienungsanleitung deines Geräts und musst sie stattdessen in Ofeneinstellungen umrechnen — weil du eine größere Menge kochst, als in den Korb passt, die Heißluftfritteuse bereits mit etwas anderem beschäftigt ist, oder du eine ganze Tafel mit dem großen Ofen versorgst. Die Umrechnung von Heißluftfritteuse zu Ofen bedeutet in der Regel, die Temperatur zu erhöhen und Garzeit wieder hinzuzufügen, da der größere Innenraum und der langsamere Luftstrom eines klassischen Ofens nicht mit der konzentrierten Hitze der Heißluftfritteuse mithalten können. Ein Heißluftfritteuse-zu-Ofen-Rechner wendet dies umgekehrt an: etwa {GEN_DT}°F wieder zur Heißluftfritteusen-Temperatur addieren, dann die Zeit um denselben lebensmittelabhängigen Prozentsatz verlängern, den die Vorwärtsumrechnung abgezogen hatte. Es ist dieselbe zugrunde liegende Logik, nur rückwärts angewendet, und genauso empfindlich gegenüber der Lebensmittelart — eine für den Ofen hochskalierte Portion Nuggets braucht eine andere Zeitanpassung als ein ganzes Hähnchen.',
+        body: 'Die Umrechnung funktioniert in beide Richtungen. Manchmal hast du ein Heißluftfritteusen-Rezept oder eine Voreinstellung aus der Bedienungsanleitung deines Geräts und musst sie stattdessen in Ofeneinstellungen umrechnen — weil du eine größere Menge kochst, als in den Korb passt, die Heißluftfritteuse bereits mit etwas anderem beschäftigt ist, oder du eine ganze Tafel mit dem großen Ofen versorgst. Die Umrechnung von Heißluftfritteuse zu Ofen bedeutet in der Regel, die Temperatur zu erhöhen und Garzeit wieder hinzuzufügen, da der größere Innenraum und der langsamere Luftstrom eines klassischen Ofens nicht mit der konzentrierten Hitze der Heißluftfritteuse mithalten können. Ein Heißluftfritteuse-zu-Ofen-Rechner wendet dies umgekehrt an: etwa {GEN_DT}°F ({GEN_DT_C}°C) wieder zur Heißluftfritteusen-Temperatur addieren, dann die Zeit um denselben lebensmittelabhängigen Prozentsatz verlängern, den die Vorwärtsumrechnung abgezogen hatte. Es ist dieselbe zugrunde liegende Logik, nur rückwärts angewendet, und genauso empfindlich gegenüber der Lebensmittelart — eine für den Ofen hochskalierte Portion Nuggets braucht eine andere Zeitanpassung als ein ganzes Hähnchen.',
       },
       {
         heading: 'Korb- vs. Ofen-Heißluftfritteusen',
-        body: 'Nicht alle Heißluftfritteusen verhalten sich gleich, deshalb fragt dieser Umrechner, welchen Typ du besitzt, bevor die Umrechnung abgeschlossen wird. Korb-Heißluftfritteusen packen das Lebensmittel in eine kleine, geschlossene Kammer mit Luft, die von allen Seiten zirkuliert — das macht sie schnell, bedeutet aber auch, dass die meisten Modelle bei etwa {CEIL_BASKET}°F an ihre Grenze stoßen, und dieses Limit zu überschreiten ist unrealistisch, egal was ein generischer Rechner vorschlägt. Ofen-artige Heißluftfritteusen (einschließlich Heißluftfritteusen-Öfen und Toaster-Ofen-artiger Körbe) haben mehr Luftvolumen um das Lebensmittel, sodass der Effekt milder ist: Temperaturen können etwas höher liegen, bis zu etwa {CEIL_OVEN}°F, bevor eine praktische Obergrenze erreicht wird. Den Gerätetyp in die Umrechnung einzubeziehen, statt ihn zu ignorieren, hält das Ergebnis realistisch.',
+        body: 'Nicht alle Heißluftfritteusen verhalten sich gleich, deshalb fragt dieser Umrechner, welchen Typ du besitzt, bevor die Umrechnung abgeschlossen wird. Korb-Heißluftfritteusen packen das Lebensmittel in eine kleine, geschlossene Kammer mit Luft, die von allen Seiten zirkuliert — das macht sie schnell, bedeutet aber auch, dass die meisten Modelle bei etwa {CEIL_BASKET}°F ({CEIL_BASKET_C}°C) an ihre Grenze stoßen, und dieses Limit zu überschreiten ist unrealistisch, egal was ein generischer Rechner vorschlägt. Ofen-artige Heißluftfritteusen (einschließlich Heißluftfritteusen-Öfen und Toaster-Ofen-artiger Körbe) haben mehr Luftvolumen um das Lebensmittel, sodass der Effekt milder ist: Temperaturen können etwas höher liegen, bis zu etwa {CEIL_OVEN}°F ({CEIL_OVEN_C}°C), bevor eine praktische Obergrenze erreicht wird. Den Gerätetyp in die Umrechnung einzubeziehen, statt ihn zu ignorieren, hält das Ergebnis realistisch.',
       },
       {
         heading: 'Tipps für die besten Ergebnisse',
@@ -342,16 +342,16 @@ const de: Dictionary = {
       'Gib Ofentemperatur und -zeit aus jedem Rezept ein. Erhalte die passende Heißluftfritteusen-Einstellung, angepasst an Lebensmittelart und Korb- vs. Ofentyp — mit einer Obergrenze, damit nie eine Temperatur vorgeschlagen wird, die dein Gerät nicht erreichen kann.',
     aboutHeading: 'Über die Umrechnung von Ofen zu Heißluftfritteuse',
     aboutBody:
-      'Die meisten Ofen-zu-Heißluftfritteuse-Rechner wenden eine einzige pauschale Regel auf jedes Lebensmittel an: 25°F abziehen, Zeit um 20 % kürzen. Das ist ein vernünftiger Ausgangspunkt, behandelt aber ein Blech dünner Pommes genauso wie einen dichten Auflauf und prüft nie, ob das Ergebnis eine Temperatur ist, die deine Heißluftfritteuse tatsächlich erreichen kann. Dieses Tool macht zwei Dinge anders: Es passt den Multiplikator je nach Lebensmittelart an und begrenzt das Ergebnis auf die reale Obergrenze deines Geräts, statt eine Zahl zurückzugeben, die es auf deinem Regler gar nicht gibt.',
+      'Die meisten Ofen-zu-Heißluftfritteuse-Rechner wenden eine einzige pauschale Regel auf jedes Lebensmittel an: 25°F ({FLAT_DT_C}°C) abziehen, Zeit um 20 % kürzen. Das ist ein vernünftiger Ausgangspunkt, behandelt aber ein Blech dünner Pommes genauso wie einen dichten Auflauf und prüft nie, ob das Ergebnis eine Temperatur ist, die deine Heißluftfritteuse tatsächlich erreichen kann. Dieses Tool macht zwei Dinge anders: Es passt den Multiplikator je nach Lebensmittelart an und begrenzt das Ergebnis auf die reale Obergrenze deines Geräts, statt eine Zahl zurückzugeben, die es auf deinem Regler gar nicht gibt.',
     multipliersHeading: 'So funktionieren die Multiplikatoren je Lebensmittelart',
     multipliersBody:
       'Die kompakte Kammer und die forcierte Luft einer Heißluftfritteuse übertragen Wärme viel schneller auf das Lebensmittel als ein normal großer Ofen, deshalb sinken die Garzeiten immer — aber wie stark, hängt von Oberfläche und Dichte des Lebensmittels ab. Dünne Lebensmittel mit großer Oberfläche wie Pommes oder Bacon verlieren am meisten Zeit (ein Abzug von etwa {MAX_CUT} %), weil die heiße Luft fast sofort jede Seite erreicht. Dichte Lebensmittel wie Aufläufe oder Gebäck verlieren am wenigsten (etwa {MIN_CUT} %), weil sich die Wärme noch bis zum Kern vorarbeiten muss. Hähnchen, Fisch und Gemüse liegen dazwischen. Der Umrechner sucht den richtigen Multiplikator für dein ausgewähltes Lebensmittel, statt eine einzige Zahl auf alles anzuwenden.',
     basketVsOvenHeading: 'Luftstrom: Korb vs. Ofen-Typ',
     basketVsOvenBody:
-      'Eine Korb-Heißluftfritteuse packt das Lebensmittel in eine kleine Kammer mit Luft, die von allen Seiten zirkuliert — das gart schnell, hat aber eine niedrigere sichere Obergrenze, die meisten Körbe stoßen bei etwa {CEIL_BASKET}°F an ihre Grenze. Ofen-artige Geräte (Heißluftfritteusen-Öfen und Toaster-Ofen-artige Körbe) haben mehr Luftvolumen um das Lebensmittel, sodass der Effekt etwas milder ist: Dieses Tool zieht {OS_DT}°F weniger von der Ofentemperatur ab und fügt für Ofen-artige Geräte etwas zusätzliche Zeit hinzu, und lässt das Ergebnis bis zu {CEIL_OVEN}°F steigen, bevor es begrenzt wird.',
+      'Eine Korb-Heißluftfritteuse packt das Lebensmittel in eine kleine Kammer mit Luft, die von allen Seiten zirkuliert — das gart schnell, hat aber eine niedrigere sichere Obergrenze, die meisten Körbe stoßen bei etwa {CEIL_BASKET}°F ({CEIL_BASKET_C}°C) an ihre Grenze. Ofen-artige Geräte (Heißluftfritteusen-Öfen und Toaster-Ofen-artige Körbe) haben mehr Luftvolumen um das Lebensmittel, sodass der Effekt etwas milder ist: Dieses Tool zieht {OS_DT}°F ({OS_DT_C}°C) weniger von der Ofentemperatur ab und fügt für Ofen-artige Geräte etwas zusätzliche Zeit hinzu, und lässt das Ergebnis bis zu {CEIL_OVEN}°F ({CEIL_OVEN_C}°C) steigen, bevor es begrenzt wird.',
     whatHappensHeading: 'Was passiert, wenn ein Rezept mehr Hitze braucht, als deine Heißluftfritteuse geben kann',
     whatHappensBody:
-      'Ein 450°F-Rezept, das mit einer pauschalen Regel für eine Korb-Heißluftfritteuse mit maximal {CEIL_BASKET}°F umgerechnet wird, würde 425°F ergeben — eine Einstellung, die es auf dem Regler gar nicht gibt. Dieses Tool begrenzt das Ergebnis auf die reale Obergrenze des Geräts ({CEIL_BASKET}°F Korb, {CEIL_OVEN}°F Ofen-Typ) und fügt Zeit hinzu, um die niedrigere Hitze auszugleichen, mit einem klar formulierten Hinweis, was passiert ist und was zu erwarten ist (eine etwas weniger knusprige Oberfläche, also etwas früher prüfen). Es ist die häufigste Lücke bei anderen Heißluftfritteusen-Rechnern und der Grund, warum es dieses Tool gibt.',
+      'Ein 450°F-Rezept ({HOT_RECIPE_C}°C), das mit einer pauschalen Regel für eine Korb-Heißluftfritteuse mit maximal {CEIL_BASKET}°F ({CEIL_BASKET_C}°C) umgerechnet wird, würde 425°F ({CRISP_RECIPE_C}°C) ergeben — eine Einstellung, die es auf dem Regler gar nicht gibt. Dieses Tool begrenzt das Ergebnis auf die reale Obergrenze des Geräts ({CEIL_BASKET_C}°C Korb, {CEIL_OVEN}°F / {CEIL_OVEN_C}°C Ofen-Typ) und fügt Zeit hinzu, um die niedrigere Hitze auszugleichen, mit einem klar formulierten Hinweis, was passiert ist und was zu erwarten ist (eine etwas weniger knusprige Oberfläche, also etwas früher prüfen). Es ist die häufigste Lücke bei anderen Heißluftfritteusen-Rechnern und der Grund, warum es dieses Tool gibt.',
     relatedChartLink: 'Druckbare Umrechnungstabelle',
     relatedReverseLink: 'Heißluftfritteuse-zu-Ofen-Umrechner',
     relatedConvectionLink: "Umluft-zu-Heißluftfritteuse-Umrechner",
@@ -359,12 +359,12 @@ const de: Dictionary = {
     faqHeading: 'Häufig gestellte Fragen',
     faqs: [
       {
-        q: 'Warum nicht einfach 25°F abziehen und die Zeit für alles um 20 % kürzen?',
+        q: 'Warum nicht einfach 25°F ({FLAT_DT_C}°C) abziehen und die Zeit für alles um 20 % kürzen?',
         a: 'Weil unterschiedliche Lebensmittel unterschiedlich auf den schnelleren Luftstrom der Heißluftfritteuse reagieren. Ein dünnes Lebensmittel mit großer Oberfläche wie Pommes braucht einen größeren Zeitabzug (etwa {MAX_CUT} %), sonst trocknet es aus; ein dichter Auflauf braucht kaum einen (etwa {MIN_CUT} %). Dieser Umrechner wendet einen eigenen Multiplikator je Lebensmittelart an statt einer einzigen pauschalen Regel.',
       },
       {
         q: 'Was passiert, wenn die umgerechnete Temperatur höher ist, als meine Heißluftfritteuse erreichen kann?',
-        a: 'Das Ergebnis wird auf die realistische Obergrenze deines Geräts begrenzt — {CEIL_BASKET}°F für eine Korb-Heißluftfritteuse, {CEIL_OVEN}°F für Ofen-Typ — und es werden ein paar Minuten zusätzlich hinzugefügt, um das auszugleichen, mit einem Hinweis, der erklärt, warum. Die meisten Rechner geben stillschweigend eine Zahl aus, die dein Gerät in Wirklichkeit gar nicht erreichen kann.',
+        a: 'Das Ergebnis wird auf die realistische Obergrenze deines Geräts begrenzt — {CEIL_BASKET}°F ({CEIL_BASKET_C}°C) für eine Korb-Heißluftfritteuse, {CEIL_OVEN}°F ({CEIL_OVEN_C}°C) für Ofen-Typ — und es werden ein paar Minuten zusätzlich hinzugefügt, um das auszugleichen, mit einem Hinweis, der erklärt, warum. Die meisten Rechner geben stillschweigend eine Zahl aus, die dein Gerät in Wirklichkeit gar nicht erreichen kann.',
       },
       {
         q: 'Was ist der Unterschied zwischen Korb- und Ofen-Einstellungen?',
@@ -393,11 +393,11 @@ const de: Dictionary = {
       },
       {
         q: 'Ist 200 Grad in einer Heißluftfritteuse dasselbe wie im Ofen?',
-        a: 'Nein. Heißluftfritteusen lassen heiße Luft direkt um das Lebensmittel in einer kleinen Kammer zirkulieren, sodass 200° in einer Heißluftfritteuse merklich schneller gart und stärker bräunt als 200° in einem klassischen Ofen. Als Faustregel: die Temperatur um etwa {GEN_DT}°F senken (aus 200°C werden etwa {C200_AF}°C) und die Zeit zum Ausgleich verkürzen — nutze den Rechner oben für eine auf dein spezifisches Gericht abgestimmte Zahl.',
+        a: 'Nein. Heißluftfritteusen lassen heiße Luft direkt um das Lebensmittel in einer kleinen Kammer zirkulieren, sodass 200° in einer Heißluftfritteuse merklich schneller gart und stärker bräunt als 200° in einem klassischen Ofen. Als Faustregel: die Temperatur um etwa {GEN_DT}°F ({GEN_DT_C}°C) senken (aus 200°C werden etwa {C200_AF}°C) und die Zeit zum Ausgleich verkürzen — nutze den Rechner oben für eine auf dein spezifisches Gericht abgestimmte Zahl.',
       },
       {
         q: 'Was ist die 20/20-Regel für Heißluftfritteusen?',
-        a: 'Die 20/20-Regel ist eine beliebte Faustformel für die Umrechnung von Ofen zu Heißluftfritteuse: die Ofentemperatur um 20°F senken und die Garzeit um 20 % kürzen. Das ist eine vernünftige schnelle Schätzung, wendet aber dieselbe Anpassung auf jedes Lebensmittel an — dieser Umrechner verfeinert sie mit einem eigenen Zeit-Multiplikator je Lebensmittelart statt einer einzigen festen Zahl.',
+        a: 'Die 20/20-Regel ist eine beliebte Faustformel für die Umrechnung von Ofen zu Heißluftfritteuse: die Ofentemperatur um 20°F ({FLAT_DT_LOW_C}°C) senken und die Garzeit um 20 % kürzen. Das ist eine vernünftige schnelle Schätzung, wendet aber dieselbe Anpassung auf jedes Lebensmittel an — dieser Umrechner verfeinert sie mit einem eigenen Zeit-Multiplikator je Lebensmittelart statt einer einzigen festen Zahl.',
       },
       {
         q: 'Was sind 30 Minuten im Ofen in der Heißluftfritteuse?',
@@ -459,12 +459,12 @@ const de: Dictionary = {
     aboutHeading: 'Über die Umrechnung von Heißluftfritteuse zu Ofen',
     aboutBody:
       'Die meisten Ofen-zu-Heißluftfritteuse-Tools funktionieren nur in eine Richtung, aber der umgekehrte Weg kommt genauso oft vor. Eine Rezeptkarte, eine Voreinstellung aus der Bedienungsanleitung deiner Heißluftfritteuse oder ein Tipp von einem Freund gibt dir eine Temperatur und Zeit für die Heißluftfritteuse, und du brauchst stattdessen die Werte für den normalen Ofen — weil du für mehr Leute kochst, als der Korb fasst, die Heißluftfritteuse schon mit etwas anderem beschäftigt ist, oder der Ofen für das, was du heute zubereitest, einfach das richtige Werkzeug ist. Dieser Umrechner lässt die Engine des Haupt-Umrechners von Ofen zu Heißluftfritteuse rückwärts laufen: Gib Temperatur und Zeit der Heißluftfritteuse ein, wähle die Lebensmittelart und ob dein Gerät ein Korb- oder Ofen-Typ ist, und du erhältst die Ofen-Einstellung, die dieses Rezept bräuchte — mit denselben Multiplikatoren je Lebensmittel wie beim Umrechner in die andere Richtung, nicht mit einer einfach umgekehrten Pauschalzahl.',
-    roundingHeading: 'Warum das Ofen-Ergebnis auf 25°F gerundet wird, nicht auf 5°F',
+    roundingHeading: 'Warum das Ofen-Ergebnis auf 25°F (14°C) gerundet wird, nicht auf 5°F (3°C)',
     roundingBody:
-      'Das digitale Display einer Heißluftfritteuse kann jede 5°-Stufe anzeigen, aber ein echter Ofenregler oder -knopf rastet nur in 25°-Schritten ein — 325, 350, 375, 400 und so weiter. Rundet man eine umgekehrte Umrechnung auf das feinere 5°-Raster der Heißluftfritteuse, bekommt man Zahlen wie 405°F oder 415°F, die es auf einem Ofenregler gar nicht gibt, und ein Rezept, das man in beide Richtungen umrechnet — vom Ofen zur Heißluftfritteuse und zurück zum Ofen —, würde bei jedem Richtungswechsel ein Stück weiter vom ursprünglichen Wert abdriften. Rundet man das Ofen-Ergebnis stattdessen auf die nächsten 25°, bleibt jedes Ergebnis eine Einstellung, die man tatsächlich am Regler einstellen kann, und deshalb landet dasselbe Rezept, in beide Richtungen umgerechnet, wieder in der Nähe seines Ausgangswerts, statt abzudriften.',
+      'Das digitale Display einer Heißluftfritteuse kann jede 5°-Stufe anzeigen, aber ein echter Ofenregler oder -knopf rastet nur in 25°-Schritten ein — 325, 350, 375, 400 und so weiter. Rundet man eine umgekehrte Umrechnung auf das feinere 5°-Raster der Heißluftfritteuse, bekommt man Zahlen wie 405°F (207°C) oder 415°F (213°C), die es auf einem Ofenregler gar nicht gibt, und ein Rezept, das man in beide Richtungen umrechnet — vom Ofen zur Heißluftfritteuse und zurück zum Ofen —, würde bei jedem Richtungswechsel ein Stück weiter vom ursprünglichen Wert abdriften. Rundet man das Ofen-Ergebnis stattdessen auf die nächsten 25°, bleibt jedes Ergebnis eine Einstellung, die man tatsächlich am Regler einstellen kann, und deshalb landet dasselbe Rezept, in beide Richtungen umgerechnet, wieder in der Nähe seines Ausgangswerts, statt abzudriften.',
     workedExampleHeading: 'Durchgerechnetes Beispiel',
     workedExampleTemplate:
-      'Nimm ein Korb-Heißluftfritteusen-Rezept mit allgemeinem Lebensmittel bei 375°F für 20 Minuten: rechnet man es zurück, ergibt sich eine Ofen-Einstellung von {GENERAL_OVEN_F}°F für {GENERAL_OVEN_MIN} Minuten — der übliche 25°-Temperaturabzug und die 20 % Zeitersparnis der Heißluftfritteuse wieder hinzugerechnet. Pommes verhalten sich anders: 400°F für 12 Minuten im Korb werden zu {FRIES_OVEN_F}°F für {FRIES_OVEN_MIN} Minuten im Ofen, eine größere Zeiterhöhung, weil Pommes beim Wechsel in die Heißluftfritteuse überdurchschnittlich viel Zeit verlieren und beim Zurückwechseln entsprechend mehr davon zurückbekommen müssen.',
+      'Nimm ein Korb-Heißluftfritteusen-Rezept mit allgemeinem Lebensmittel bei 375°F (190°C) für 20 Minuten: rechnet man es zurück, ergibt sich eine Ofen-Einstellung von {GENERAL_OVEN_F}°F ({GENERAL_OVEN_C}°C) für {GENERAL_OVEN_MIN} Minuten — der übliche 25°-Temperaturabzug und die 20 % Zeitersparnis der Heißluftfritteuse wieder hinzugerechnet. Pommes verhalten sich anders: 400°F (200°C) für 12 Minuten im Korb werden zu {FRIES_OVEN_F}°F ({FRIES_OVEN_C}°C) für {FRIES_OVEN_MIN} Minuten im Ofen, eine größere Zeiterhöhung, weil Pommes beim Wechsel in die Heißluftfritteuse überdurchschnittlich viel Zeit verlieren und beim Zurückwechseln entsprechend mehr davon zurückbekommen müssen.',
     whenOvenBetterHeading: 'Wann der Ofen wirklich die bessere Wahl ist',
     whenOvenBetterBody:
       'Die Heißluftfritteuse gewinnt bei der Geschwindigkeit für eine einzelne, nicht überfüllte Schicht Essen, aber der Ofen ist in einigen häufigen Situationen weiterhin das bessere Werkzeug: mehr kochen, als der Korb in einer Ladung fasst, zwei Gerichte gleichzeitig auf verschiedenen Einschüben garen, eine Heißluftfritteuse, die gerade mit etwas anderem beschäftigt ist, oder ein Stück, das gar nicht in einen Korb passt — ein ganzes Hähnchen, ein volles Blech Kekse, ein großes Tablett Gemüse für viele Leute. In all diesen Fällen ist es schneller, die bereits bekannte Heißluftfritteusen-Einstellung zurück in eine Ofen-Zahl umzurechnen, als von vorne zu raten, und die Logik je Lebensmittelart — Pommes brauchen mehr Zeit zurück als ein Auflauf — bleibt dabei in beide Richtungen erhalten.',
@@ -478,11 +478,11 @@ const de: Dictionary = {
     faqs: [
       {
         q: 'Wie rechne ich Heißluftfritteusen-Einstellungen in einen normalen Ofen um?',
-        a: 'Addiere denselben lebensmittelabhängigen Temperaturunterschied wieder zur Heißluftfritteusen-Temperatur (25°F für die meisten Lebensmittel, 20°F für Steak, Fisch, Gebäck und Aufläufe), und teile die Heißluftfritteusen-Zeit durch den Zeitmultiplikator dieses Lebensmittels, statt damit zu multiplizieren. Der Rechner oben macht das automatisch und rundet die Ofentemperatur auf eine echte 25°-Reglerstufe.',
+        a: 'Addiere denselben lebensmittelabhängigen Temperaturunterschied wieder zur Heißluftfritteusen-Temperatur (25°F / 14°C für die meisten Lebensmittel, 20°F / 11°C für Steak, Fisch, Gebäck und Aufläufe), und teile die Heißluftfritteusen-Zeit durch den Zeitmultiplikator dieses Lebensmittels, statt damit zu multiplizieren. Der Rechner oben macht das automatisch und rundet die Ofentemperatur auf eine echte 25°-Reglerstufe.',
       },
       {
         q: 'Warum wird die Ofentemperatur auf eine 25°-Stufe gerundet statt auf eine genaue Zahl?',
-        a: 'Weil ein echter Ofenregler oder eine digitale Steuerung nur in 25°F-Schritten einrastet — 350, 375, 400 —, nicht in den feineren 5°-Schritten einer Heißluftfritteuse. Auf das zu runden, was der Regler tatsächlich anzeigen kann, sorgt außerdem dafür, dass ein in beide Richtungen umgerechnetes Rezept (Ofen zu Heißluftfritteuse und zurück zum Ofen) nahe am Ausgangswert bleibt, statt abzudriften.',
+        a: 'Weil ein echter Ofenregler oder eine digitale Steuerung nur in 25°F-Schritten (14°C) einrastet — 350, 375, 400 —, nicht in den feineren 5°-Schritten einer Heißluftfritteuse. Auf das zu runden, was der Regler tatsächlich anzeigen kann, sorgt außerdem dafür, dass ein in beide Richtungen umgerechnetes Rezept (Ofen zu Heißluftfritteuse und zurück zum Ofen) nahe am Ausgangswert bleibt, statt abzudriften.',
       },
       {
         q: 'Liefert der Ofen genau das gleiche Ergebnis wie die Heißluftfritteuse?',
@@ -498,7 +498,7 @@ const de: Dictionary = {
       },
       {
         q: 'Welche Kerntemperatur sollte ich unabhängig vom Gerät weiterhin prüfen?',
-        a: 'Die Ziel-Kerntemperaturen ändern sich zwischen Heißluftfritteuse und Ofen nicht — nimm Geflügel bei 165°F Kerntemperatur heraus und Fisch, Steak oder Koteletts bei 145°F. Das Gerät ändert Zeit und Reglereinstellung, um dorthin zu kommen; es ändert nicht, was „gar“ bedeutet.',
+        a: 'Die Ziel-Kerntemperaturen ändern sich zwischen Heißluftfritteuse und Ofen nicht — nimm Geflügel bei 165°F (74°C) Kerntemperatur heraus und Fisch, Steak oder Koteletts bei 145°F (63°C). Das Gerät ändert Zeit und Reglereinstellung, um dorthin zu kommen; es ändert nicht, was „gar“ bedeutet.',
       },
     ],
   },
@@ -510,13 +510,13 @@ const de: Dictionary = {
     heading: "Umluft-zu-Heißluftfritteuse-Umrechner",
     subDesc: "Gib Temperatur und Zeit eines Umluftrezepts ein. Du bekommst die Einstellung für die Heißluftfritteuse mit dem kleineren Abzug, den ein bereits ventilatorangepasstes Rezept braucht — nach Lebensmittel und Korb- oder Ofen-Typ.",
     aboutHeading: "Warum Umluftrezepte eine eigene Umrechnung brauchen",
-    aboutBody: "Ein Umluftofen und eine Heißluftfritteuse arbeiten nach demselben Prinzip: Ein Ventilator bewegt heiße Luft um das Essen, damit die Wärme schneller ankommt als in stehender Luft. Ein Rezept für Umluft hat den Großteil des Fritteusen-Vorteils also schon eingebaut — es liegt meist etwa 25°F unter der Ober-/Unterhitze-Version desselben Gerichts und ist oft etwas kürzer. Schickst du dieses Rezept durch eine normale Ofen-zu-Heißluftfritteuse-Umrechnung, ziehst du die 25°F ein zweites Mal ab — so kommen Umluftrezepte blass und nicht durchgegart aus dem Korb. Dieser Umrechner startet beim Umluftwert und wendet nur den Abstand an, der tatsächlich übrig ist.",
+    aboutBody: "Ein Umluftofen und eine Heißluftfritteuse arbeiten nach demselben Prinzip: Ein Ventilator bewegt heiße Luft um das Essen, damit die Wärme schneller ankommt als in stehender Luft. Ein Rezept für Umluft hat den Großteil des Fritteusen-Vorteils also schon eingebaut — es liegt meist etwa 25°F (14°C) unter der Ober-/Unterhitze-Version desselben Gerichts und ist oft etwas kürzer. Schickst du dieses Rezept durch eine normale Ofen-zu-Heißluftfritteuse-Umrechnung, ziehst du die 14°C ein zweites Mal ab — so kommen Umluftrezepte blass und nicht durchgegart aus dem Korb. Dieser Umrechner startet beim Umluftwert und wendet nur den Abstand an, der tatsächlich übrig ist.",
     whyGentlerHeading: "Warum der Abzug kleiner ist",
-    whyGentlerBody: "Was zwischen Umluftofen und Heißluftfritteuse noch bleibt, sind Größe und Abstand. Der Garraum einer Heißluftfritteuse hat nur einen Bruchteil des Volumens, und das Essen liegt wenige Zentimeter von Ventilator und Heizelement entfernt — die Luft erreicht es schneller, die Oberfläche bräunt früher. Das entspricht etwa 0–15°F und 5–10 % der Zeit, je nach Lebensmittel. Pommes und Chicken Wings behalten fast ihre ganze Hitze — sie brauchen sie, um knusprig zu werden und Fett auszulassen — und sparen stattdessen Zeit. Gebäck und Aufläufe bekommen den größten Temperaturabzug, 15°F, weil in einem kleinen Garraum die Oberfläche bräunt, bevor die Mitte fest wird. Heißluftfritteusen im Ofen-Typ sind einem Umluftofen noch näher, ihr Abzug sinkt daher um weitere 5°F.",
+    whyGentlerBody: "Was zwischen Umluftofen und Heißluftfritteuse noch bleibt, sind Größe und Abstand. Der Garraum einer Heißluftfritteuse hat nur einen Bruchteil des Volumens, und das Essen liegt wenige Zentimeter von Ventilator und Heizelement entfernt — die Luft erreicht es schneller, die Oberfläche bräunt früher. Das entspricht etwa 0–15°F (0–8°C) und 5–10 % der Zeit, je nach Lebensmittel. Pommes und Chicken Wings behalten fast ihre ganze Hitze — sie brauchen sie, um knusprig zu werden und Fett auszulassen — und sparen stattdessen Zeit. Gebäck und Aufläufe bekommen den größten Temperaturabzug, 15°F (8°C), weil in einem kleinen Garraum die Oberfläche bräunt, bevor die Mitte fest wird. Heißluftfritteusen im Ofen-Typ sind einem Umluftofen noch näher, ihr Abzug sinkt daher um weitere 5°F (3°C).",
     workedExampleHeading: "Rechenbeispiel",
-    workedExampleTemplate: "Ein Umluftrezept mit 350°F für 30 Minuten, allgemeines Lebensmittel, in einer Korb-Heißluftfritteuse ergibt {GENERAL_AF_F}°F für {GENERAL_AF_MIN} Minuten. Mit denselben Werten im Umrechner für Ober-/Unterhitze bekämst du {FLAGSHIP_AF_F}°F für {FLAGSHIP_AF_MIN} Minuten — zu niedrig und zu kurz für ein Rezept, das schon für den Ventilator angepasst war. Chicken Wings mit 425°F Umluft für 40 Minuten liegen über dem, was ein 400°F-Korb schafft, also hält der Umrechner sie bei {WINGS_AF_F}°F und gibt Zeit zurück: {WINGS_AF_MIN} Minuten, mit einem Hinweis, dass er das getan hat.",
+    workedExampleTemplate: "Ein Umluftrezept mit 350°F (175°C) für 30 Minuten, allgemeines Lebensmittel, in einer Korb-Heißluftfritteuse ergibt {GENERAL_AF_F}°F ({GENERAL_AF_C}°C) für {GENERAL_AF_MIN} Minuten. Mit denselben Werten im Umrechner für Ober-/Unterhitze bekämst du {FLAGSHIP_AF_F}°F ({FLAGSHIP_AF_C}°C) für {FLAGSHIP_AF_MIN} Minuten — zu niedrig und zu kurz für ein Rezept, das schon für den Ventilator angepasst war. Chicken Wings mit 425°F (220°C) Umluft für 40 Minuten liegen über dem, was ein 400°F-Korb (200°C) schafft, also hält der Umrechner sie bei {WINGS_AF_F}°F ({WINGS_AF_C}°C) und gibt Zeit zurück: {WINGS_AF_MIN} Minuten, mit einem Hinweis, dass er das getan hat.",
     spotHeading: "So erkennst du, ob ein Rezept für Umluft geschrieben ist",
-    spotBody: "Achte zuerst auf die Wörter: „Umluft“, „Heißluft“, „Ventilator“, „Konvektion“ oder eine Temperatur wie „180°C Umluft“. Deutsche Rezepte und viele Verpackungen nennen oft zwei Werte, Ober-/Unterhitze und Umluft, und der Umluftwert ist der niedrigere. Steht nichts dabei, vergleiche die Temperatur mit dem, was das Gericht sonst braucht: Ofenkartoffeln bei 400°F statt 425°F oder Plätzchen bei 325°F statt 350°F deuten darauf hin, dass das Rezept schon einen Ventilator voraussetzt. Rezeptbücher, die einem Backofen beiliegen, sind meist für dessen Umluftstufe geschrieben.",
+    spotBody: "Achte zuerst auf die Wörter: „Umluft“, „Heißluft“, „Ventilator“, „Konvektion“ oder eine Temperatur wie „180°C Umluft“. Deutsche Rezepte und viele Verpackungen nennen oft zwei Werte, Ober-/Unterhitze und Umluft, und der Umluftwert ist der niedrigere. Steht nichts dabei, vergleiche die Temperatur mit dem, was das Gericht sonst braucht: Ofenkartoffeln bei 400°F (205°C) statt 425°F (220°C) oder Plätzchen bei 325°F (165°C) statt 350°F (175°C) deuten darauf hin, dass das Rezept schon einen Ventilator voraussetzt. Rezeptbücher, die einem Backofen beiliegen, sind meist für dessen Umluftstufe geschrieben.",
     conventionalHeading: "Wenn das Rezept kein Umluftrezept ist",
     conventionalBody: "Ein Rezept für Ober-/Unterhitze, ohne Ventilator, braucht die volle Umrechnung — den größeren Temperaturabzug und die stärkere Zeitkürzung, die der Ofen-zu-Heißluftfritteuse-Umrechner anwendet. Nutzt du diese Seite für ein Ober-/Unterhitze-Rezept, wird das Essen etwas zu heiß und zu lange gegart; nutzt du den normalen Umrechner für ein Umluftrezept, bleibt es zu roh. Wähle den Umrechner nach dem Rezept, nicht nach deinem Gerät.",
     relatedFlagshipLink: "Ofen-zu-Heißluftfritteuse-Umrechner (Ober-/Unterhitze)",
@@ -528,11 +528,11 @@ const de: Dictionary = {
     faqs: [
       {
         q: "Wie rechne ich ein Umluftrezept für die Heißluftfritteuse um?",
-        a: "Senke die Temperatur je nach Lebensmittel um 0–15°F und kürze die Zeit um 5–10 %. Alles, was knusprig werden soll, wie Pommes und Chicken Wings, behält die Hitze und verliert etwas Zeit; Gebäck und Aufläufe bekommen den größten Temperaturabzug. Der Umrechner oben wendet die Werte pro Lebensmittel an und prüft das Ergebnis gegen die Höchsttemperatur deiner Heißluftfritteuse.",
+        a: "Senke die Temperatur je nach Lebensmittel um 0–15°F (0–8°C) und kürze die Zeit um 5–10 %. Alles, was knusprig werden soll, wie Pommes und Chicken Wings, behält die Hitze und verliert etwas Zeit; Gebäck und Aufläufe bekommen den größten Temperaturabzug. Der Umrechner oben wendet die Werte pro Lebensmittel an und prüft das Ergebnis gegen die Höchsttemperatur deiner Heißluftfritteuse.",
       },
       {
-        q: "Ziehe ich bei einem Umluftrezept 25°F für die Heißluftfritteuse ab?",
-        a: "Nein. Diese 25°F sind die übliche Anpassung von Ober-/Unterhitze auf Umluft, und ein Umluftrezept hat sie schon gemacht. Ziehst du sie noch einmal ab, zählst du den Ventilator doppelt und das Essen bleibt zu roh. Ab Umluft bleibt höchstens ein Abzug von 15°F.",
+        q: "Ziehe ich bei einem Umluftrezept 25°F (14°C) für die Heißluftfritteuse ab?",
+        a: "Nein. Diese 25°F (14°C) sind die übliche Anpassung von Ober-/Unterhitze auf Umluft, und ein Umluftrezept hat sie schon gemacht. Ziehst du sie noch einmal ab, zählst du den Ventilator doppelt und das Essen bleibt zu roh. Ab Umluft bleibt höchstens ein Abzug von 15°F (8°C).",
       },
       {
         q: "Ist Heißluft dasselbe wie Umluft?",
@@ -540,15 +540,15 @@ const de: Dictionary = {
       },
       {
         q: "Was, wenn das Umluftrezept heißer ist, als meine Heißluftfritteuse kann?",
-        a: "Der Umrechner hält die Temperatur an der Obergrenze deines Geräts — 400°F bei den meisten Korbmodellen, 450°F bei Geräten im Ofen-Typ — und gibt etwa 8 % Zeit zum Ausgleich zurück, mit einem Hinweis unter dem Ergebnis. Schau früher nach; die Oberfläche bräunt eventuell etwas weniger.",
+        a: "Der Umrechner hält die Temperatur an der Obergrenze deines Geräts — 400°F (200°C) bei den meisten Korbmodellen, 450°F (230°C) bei Geräten im Ofen-Typ — und gibt etwa 8 % Zeit zum Ausgleich zurück, mit einem Hinweis unter dem Ergebnis. Schau früher nach; die Oberfläche bräunt eventuell etwas weniger.",
       },
       {
         q: "Kann ich Umluftwerte in einer Heißluftfritteuse im Ofen-Typ einfach übernehmen?",
-        a: "Fast. Eine Heißluftfritteuse im Ofen-Typ ist im Grunde ein kleiner Umluftofen, der Abzug wird also kleiner: 0–10°F und eine Zeit nahe am Original. Pommes und Chicken Wings können bei der Umlufttemperatur bleiben, mit nur ein paar Minuten weniger.",
+        a: "Fast. Eine Heißluftfritteuse im Ofen-Typ ist im Grunde ein kleiner Umluftofen, der Abzug wird also kleiner: 0–10°F (0–6°C) und eine Zeit nahe am Original. Pommes und Chicken Wings können bei der Umlufttemperatur bleiben, mit nur ein paar Minuten weniger.",
       },
       {
         q: "Ändern sich die Kerntemperaturen zwischen Umluft und Heißluftfritteuse?",
-        a: "Nein. Geflügel ist bei 165°F Kerntemperatur fertig, Fisch, Steak oder Koteletts bei 145°F — egal in welchem Gerät. Der Umrechner ändert Einstellung und Zeit, um dorthin zu kommen, nicht, was „gar“ bedeutet.",
+        a: "Nein. Geflügel ist bei 165°F (74°C) Kerntemperatur fertig, Fisch, Steak oder Koteletts bei 145°F (63°C) — egal in welchem Gerät. Der Umrechner ändert Einstellung und Zeit, um dorthin zu kommen, nicht, was „gar“ bedeutet.",
       },
     ],
   },
@@ -564,11 +564,11 @@ const de: Dictionary = {
     whenConvectionHeading: "Wann der Umluftofen den Korb schlägt",
     whenConvectionBody: "Die Menge ist der Hauptgrund: Ein Umluftofen gart zwei oder drei Bleche gleichzeitig, wobei der Ventilator jede Schiene nahezu auf derselben Temperatur hält, während eine Heißluftfritteuse drei Durchgänge hintereinander bräuchte. Große Stücke — ein ganzes Hähnchen, ein Blech Plätzchen, ein Blechgericht — passen in einen Ofen, nicht in einen Korb. Und wenn die Heißluftfritteuse mit einer Beilage belegt ist, kommen beide gleichzeitig auf den Tisch, wenn das Hauptgericht in den Umluftofen wandert. Blechgerichte, bei denen Gemüse und Fleisch sich ein Blech teilen und zusammen fertig werden, lassen sich im Ofen ebenfalls leichter timen. Für eine Portion Pommes oder Chicken Wings gewinnt die Heißluftfritteuse aber weiter bei Tempo und Knusprigkeit.",
     roundingHeading: "Warum sich die Temperatur oft nicht ändert",
-    roundingBody: "Der Abstand zwischen Heißluftfritteuse und Umluftofen beträgt 0–15°F, und ein Ofenregler rastet in 25°F-Stufen. Rechne 10°F auf eine Fritteuseneinstellung von 375°F, und die nächste Stufe am Regler ist immer noch 375°F. Für viele Lebensmittel gibt dieser Umrechner deshalb dieselbe Temperatur zurück und steckt die ganze Anpassung in die Zeit. Das ist die ehrliche Antwort: Der Unterschied zwischen beiden Geräten liegt vor allem darin, wie schnell die Luft das Essen erreicht, und eine etwas längere Garzeit im größeren Garraum ist der Weg, wie der Ofen das ausgleicht. Das Runden auf Reglerstufen sorgt außerdem dafür, dass ein hin und zurück umgerechnetes Rezept wieder beim Ausgangswert landet.",
+    roundingBody: "Der Abstand zwischen Heißluftfritteuse und Umluftofen beträgt 0–15°F (0–8°C), und ein Ofenregler rastet in 25°F-Stufen (14°C). Rechne 10°F (6°C) auf eine Fritteuseneinstellung von 375°F (190°C), und die nächste Stufe am Regler ist immer noch 190°C. Für viele Lebensmittel gibt dieser Umrechner deshalb dieselbe Temperatur zurück und steckt die ganze Anpassung in die Zeit. Das ist die ehrliche Antwort: Der Unterschied zwischen beiden Geräten liegt vor allem darin, wie schnell die Luft das Essen erreicht, und eine etwas längere Garzeit im größeren Garraum ist der Weg, wie der Ofen das ausgleicht. Das Runden auf Reglerstufen sorgt außerdem dafür, dass ein hin und zurück umgerechnetes Rezept wieder beim Ausgangswert landet.",
     workedExampleHeading: "Rechenbeispiel",
-    workedExampleTemplate: "Eine allgemeine Korb-Einstellung von 340°F für 27 Minuten wird im Umluftofen zu {GENERAL_CONV_F}°F für {GENERAL_CONV_MIN} Minuten — wahrscheinlich genau das Umluftrezept, aus dem sie stammt. Pommes mit 390°F für 18 Minuten werden zu {FRIES_CONV_F}°F für {FRIES_CONV_MIN} Minuten: Der Regler landet auf der nächsten Stufe, und der Ofen bekommt ein paar Minuten mehr, weil die Luft über ein volles Blech langsamer strömt als durch einen Korb.",
+    workedExampleTemplate: "Eine allgemeine Korb-Einstellung von 340°F (170°C) für 27 Minuten wird im Umluftofen zu {GENERAL_CONV_F}°F ({GENERAL_CONV_C}°C) für {GENERAL_CONV_MIN} Minuten — wahrscheinlich genau das Umluftrezept, aus dem sie stammt. Pommes mit 390°F (200°C) für 18 Minuten werden zu {FRIES_CONV_F}°F ({FRIES_CONV_C}°C) für {FRIES_CONV_MIN} Minuten: Der Regler landet auf der nächsten Stufe, und der Ofen bekommt ein paar Minuten mehr, weil die Luft über ein volles Blech langsamer strömt als durch einen Korb.",
     ceilingHeading: "Einstellungen am Maximum deiner Heißluftfritteuse",
-    ceilingBody: "Liegt die Fritteuseneinstellung an der Obergrenze des Geräts — 400°F bei den meisten Körben, 450°F bei Geräten im Ofen-Typ —, kann sie selbst schon ein umgerechneter Wert sein: ein heißeres Umluftrezept, heruntergehalten auf das, was die Fritteuse schafft, mit etwa 8 % zusätzlicher Zeit. Der Umrechner kann das nicht unterscheiden und zeigt deshalb einen Hinweis. Weißt du, dass das Rezept heißer angefangen hat, nimm die ursprüngliche Umluft-Einstellung, statt zurückzurechnen.",
+    ceilingBody: "Liegt die Fritteuseneinstellung an der Obergrenze des Geräts — 400°F (200°C) bei den meisten Körben, 450°F (230°C) bei Geräten im Ofen-Typ —, kann sie selbst schon ein umgerechneter Wert sein: ein heißeres Umluftrezept, heruntergehalten auf das, was die Fritteuse schafft, mit etwa 8 % zusätzlicher Zeit. Der Umrechner kann das nicht unterscheiden und zeigt deshalb einen Hinweis. Weißt du, dass das Rezept heißer angefangen hat, nimm die ursprüngliche Umluft-Einstellung, statt zurückzurechnen.",
     relatedFlagshipLink: "Ofen-zu-Heißluftfritteuse-Umrechner",
     relatedReverseLink: "Heißluftfritteuse-zu-Ofen-Umrechner (Ober-/Unterhitze)",
     relatedSiblingLink: "Umluft-zu-Heißluftfritteuse-Umrechner",
@@ -578,15 +578,15 @@ const de: Dictionary = {
     faqs: [
       {
         q: "Wie rechne ich Zeit und Temperatur der Heißluftfritteuse auf Umluft um?",
-        a: "Rechne je nach Lebensmittel 0–15°F dazu, runde auf die nächste 25°F-Reglerstufe und verlängere die Zeit um 5–10 %. Der Umrechner oben macht alle drei Schritte mit derselben Lebensmitteltabelle wie der Umluft-zu-Heißluftfritteuse-Umrechner, damit beide Richtungen übereinstimmen.",
+        a: "Rechne je nach Lebensmittel 0–15°F (0–8°C) dazu, runde auf die nächste 25°F-Reglerstufe (14°C) und verlängere die Zeit um 5–10 %. Der Umrechner oben macht alle drei Schritte mit derselben Lebensmitteltabelle wie der Umluft-zu-Heißluftfritteuse-Umrechner, damit beide Richtungen übereinstimmen.",
       },
       {
         q: "Ist Heißluftfritteuse zu Umluft dasselbe wie Heißluftfritteuse zu Ofen?",
-        a: "Nein. Ober-/Unterhitze ohne Ventilator braucht 20–25°F und 15–30 % der Zeit zurück. Ein Umluftofen hat schon einen Ventilator und braucht daher deutlich weniger. Hat dein Ofen keine Umluft, nimm den Heißluftfritteuse-zu-Ofen-Umrechner.",
+        a: "Nein. Ober-/Unterhitze ohne Ventilator braucht 20–25°F (11–14°C) und 15–30 % der Zeit zurück. Ein Umluftofen hat schon einen Ventilator und braucht daher deutlich weniger. Hat dein Ofen keine Umluft, nimm den Heißluftfritteuse-zu-Ofen-Umrechner.",
       },
       {
         q: "Warum kommt dieselbe Temperatur wie in meiner Heißluftfritteuse heraus?",
-        a: "Weil der Abstand zwischen beiden Geräten kleiner ist als eine 25°F-Stufe am Ofenregler. Rundet man auf eine Einstellung, die der Ofen anzeigen kann, landet man oft wieder beim Fritteusenwert — die Anpassung wandert dann in die Zeit.",
+        a: "Weil der Abstand zwischen beiden Geräten kleiner ist als eine 25°F-Stufe (14°C) am Ofenregler. Rundet man auf eine Einstellung, die der Ofen anzeigen kann, landet man oft wieder beim Fritteusenwert — die Anpassung wandert dann in die Zeit.",
       },
       {
         q: "Umluft oder Umluft mit Grill?",
@@ -598,7 +598,7 @@ const de: Dictionary = {
       },
       {
         q: "Ändern sich die Ziel-Kerntemperaturen?",
-        a: "Nein. Geflügel ist bei 165°F Kerntemperatur gar, Fisch, Steak oder Koteletts bei 145°F — in der Heißluftfritteuse wie im Umluftofen.",
+        a: "Nein. Geflügel ist bei 165°F (74°C) Kerntemperatur gar, Fisch, Steak oder Koteletts bei 145°F (63°C) — in der Heißluftfritteuse wie im Umluftofen.",
       },
     ],
   },
@@ -610,11 +610,11 @@ const de: Dictionary = {
     heading: "Tiefkühl-Umrechner für die Heißluftfritteuse",
     subDesc: "Gib Ofentemperatur und Zeit von der Packung ein. Du bekommst die Einstellung für die Heißluftfritteuse für Essen direkt aus dem Tiefkühler, mit Zeitpunkten zum Schütteln oder Wenden und der Kerntemperatur, wo sie zählt.",
     aboutHeading: "Warum Tiefkühlkost anders umgerechnet wird",
-    aboutBody: "Die meisten Umrechner behandeln Tiefkühlkost als weiteres Lebensmittel und wenden die übliche Regel an: 25°F abziehen und die Zeit um ein Fünftel kürzen. Für Essen direkt aus dem Tiefkühler ist das verkehrt herum. Die Ofenangaben auf der Packung wurden für Lebensmittel geschrieben, die gefroren in den Ofen kommen — die Temperatur auf dem Karton ist also schon die, die die Panade braucht, um knusprig zu werden, bevor das Innere übergart. Was die Heißluftfritteuse ändert, ist das Tempo: Ein kleiner Garraum und schnelle Luft treiben das Eis rasch aus der Oberfläche. Deshalb hält dieser Umrechner die Packungstemperatur fast ganz — meist 10°F weniger — und kürzt kräftig bei der Zeit, um etwa 30 %. Rohes tiefgekühltes Hähnchen ist die Ausnahme und gart niedriger und langsamer.",
+    aboutBody: "Die meisten Umrechner behandeln Tiefkühlkost als weiteres Lebensmittel und wenden die übliche Regel an: 25°F (14°C) abziehen und die Zeit um ein Fünftel kürzen. Für Essen direkt aus dem Tiefkühler ist das verkehrt herum. Die Ofenangaben auf der Packung wurden für Lebensmittel geschrieben, die gefroren in den Ofen kommen — die Temperatur auf dem Karton ist also schon die, die die Panade braucht, um knusprig zu werden, bevor das Innere übergart. Was die Heißluftfritteuse ändert, ist das Tempo: Ein kleiner Garraum und schnelle Luft treiben das Eis rasch aus der Oberfläche. Deshalb hält dieser Umrechner die Packungstemperatur fast ganz — meist 10°F (6°C) weniger — und kürzt kräftig bei der Zeit, um etwa 30 %. Rohes tiefgekühltes Hähnchen ist die Ausnahme und gart niedriger und langsamer.",
     packHeading: "Packungen aus Deutschland, Großbritannien und den USA lesen",
     packBody: "US-Packungen nennen eine einzige Ofentemperatur in °F, gedacht für Ober-/Unterhitze. Deutsche, britische und andere europäische Packungen nennen meist °C und oft zwei Werte: Ober-/Unterhitze und einen niedrigeren Umluftwert, typischerweise 20°C darunter, mit derselben Zeit für beide. Wähle mit dem Packungsschalter die Zeile, die du gerade liest. Ein Umluftwert ist schon an den Ventilator angepasst, deshalb gibt der Umrechner für dieses Lebensmittel den Abstand zwischen Ober-/Unterhitze und Umluft zurück, statt noch einmal abzuziehen — derselbe Abstand pro Lebensmittel, den auch der Umluft-Umrechner verwendet. Packungen mit Gasstufe gelten für Ober-/Unterhitze: Rechne die Stufe zuerst in eine Temperatur um, oder nutze die Gasstufe unter jedem Ergebnis zur Kontrolle.",
     workedExampleHeading: "Rechenbeispiel",
-    workedExampleTemplate: "Ein US-Beutel Tiefkühl-Pommes nennt 425°F für 20 Minuten. Eine Korb-Heißluftfritteuse schafft höchstens 400°F, also hält der Umrechner sie dort und gibt etwas Zeit zurück: {US_AF_F}°F für {US_AF_MIN} Minuten, zweimal schütteln. Ein britischer oder deutscher Beutel derselben Pommes nennt 200°C Umluft für 20 Minuten; mit dem Umluft-Schalter wird daraus {UK_AF_F}°F ({UK_AF_C}°C) für {UK_AF_MIN} Minuten — etwas kürzer, weil die Zeit, die die Temperaturgrenze zurückgegeben hat, nicht mehr nötig ist.",
+    workedExampleTemplate: "Ein US-Beutel Tiefkühl-Pommes nennt 425°F (220°C) für 20 Minuten. Eine Korb-Heißluftfritteuse schafft höchstens 400°F (200°C), also hält der Umrechner sie dort und gibt etwas Zeit zurück: {US_AF_F}°F ({US_AF_C}°C) für {US_AF_MIN} Minuten, zweimal schütteln. Ein britischer oder deutscher Beutel derselben Pommes nennt 200°C Umluft für 20 Minuten; mit dem Umluft-Schalter wird daraus {UK_AF_F}°F ({UK_AF_C}°C) für {UK_AF_MIN} Minuten — etwas kürzer, weil die Zeit, die die Temperaturgrenze zurückgegeben hat, nicht mehr nötig ist.",
     crowdingHeading: "Den Korb nicht überladen",
     crowdingBody: "Tiefkühlkost gibt beim Auftauen Wasser ab, und in einem vollen Korb kann dieses Wasser nirgendwohin. Übereinanderliegende Stücke dämpfen, statt knusprig zu werden, und die unterste Schicht bleibt blass, egal wie lange du garst. Pommes, Nuggets und Wings möglichst in einer Schicht garen und eine große Packung in zwei Durchgängen — der zweite ist meist ein bis zwei Minuten schneller, weil der Korb schon heiß ist. Die Schüttelzeiten im Ergebnis lösen zusammengefrorene Stücke und bringen die untere Schicht nach oben in die Luft.",
     rawHeading: "Rohes Hähnchen aus dem Tiefkühler",
@@ -628,15 +628,15 @@ const de: Dictionary = {
     faqs: [
       {
         q: "Wie rechne ich Packungsangaben von Tiefkühlkost für die Heißluftfritteuse um?",
-        a: "Behalte die Packungstemperatur oder zieh etwa 10°F ab, kürze die Zeit um rund 30 % und schüttle oder wende zu den Zeitpunkten, die der Umrechner zeigt. Liegt die Packungstemperatur über dem, was deine Heißluftfritteuse schafft, hält der Umrechner sie am Maximum und gibt etwas Zeit zurück.",
+        a: "Behalte die Packungstemperatur oder zieh etwa 10°F (6°C) ab, kürze die Zeit um rund 30 % und schüttle oder wende zu den Zeitpunkten, die der Umrechner zeigt. Liegt die Packungstemperatur über dem, was deine Heißluftfritteuse schafft, hält der Umrechner sie am Maximum und gibt etwas Zeit zurück.",
       },
       {
         q: "Wie lange brauchen Tiefkühl-Pommes in der Heißluftfritteuse?",
-        a: "Meist 12–16 Minuten bei 400°F für einen Standardbeutel, der 425°F für 20 Minuten im Ofen angibt, zweimal geschüttelt. Dicke Pommes brauchen länger als dünne. Gib oben die Werte deiner Packung ein, um die genaue Einstellung zu bekommen.",
+        a: "Meist 12–16 Minuten bei 400°F (200°C) für einen Standardbeutel, der 425°F (220°C) für 20 Minuten im Ofen angibt, zweimal geschüttelt. Dicke Pommes brauchen länger als dünne. Gib oben die Werte deiner Packung ein, um die genaue Einstellung zu bekommen.",
       },
       {
         q: "Wie lange braucht rohes tiefgekühltes Hähnchen in der Heißluftfritteuse?",
-        a: "Länger, als die 30-%-Regel vermuten lässt. Rohe tiefgekühlte Brust gart bei niedrigerer Temperatur und nur etwa 15 % kürzer als auf der Packung, damit der Kern 165°F erreicht, bevor die Außenseite austrocknet. Immer mit dem Thermometer prüfen.",
+        a: "Länger, als die 30-%-Regel vermuten lässt. Rohe tiefgekühlte Brust gart bei niedrigerer Temperatur und nur etwa 15 % kürzer als auf der Packung, damit der Kern 165°F (74°C) erreicht, bevor die Außenseite austrocknet. Immer mit dem Thermometer prüfen.",
       },
       {
         q: "Muss ich Tiefkühlkost vor der Heißluftfritteuse auftauen?",
@@ -671,23 +671,23 @@ const de: Dictionary = {
       'Temperatur-, Zeit- und Lebensmittel-Multiplikatortabellen für die Umrechnung von Ofen zu Heißluftfritteuse auf einer druckbaren Seite. Jede spezialisierte Tabellen-Website in diesem Bereich sperrt ihre druckbare Version hinter eine E-Mail-Anmeldung — diese nicht.',
     printButton: 'Diese Tabelle drucken',
     tempTableHeading: 'Temperatur — Ofen → Heißluftfritteuse (Korb)',
-    tempHeaders: { ovenF: 'Ofen °F', airFryerF: 'Fritteuse °F', airFryerC: 'Fritteuse °C', gasMark: 'Gasstufe' },
-    tempFootnote: '† Auf die 400°F-Korbgrenze begrenzt — siehe Hinweis unten.',
+    tempHeaders: { ovenF: 'Ofen °F / °C', airFryerF: 'Fritteuse °F', airFryerC: 'Fritteuse °C', gasMark: 'Gasstufe' },
+    tempFootnote: '† Auf die 400°F-Korbgrenze (200°C) begrenzt — siehe Hinweis unten.',
     timeTableHeading: 'Zeit — Allgemein / gemischt, Korb',
     timeHeaders: { ovenTime: 'Ofenzeit', airFryerTime: 'Fritteusenzeit' },
     foodTableHeading: 'Multiplikatoren nach Lebensmittelart',
     foodHeaders: { food: 'Lebensmittel', tempAdjustment: 'Temp.-Anpassung', timeMultiplier: 'Zeit-Multiplikator', note: 'Hinweis' },
     ceilingNoteTemplate:
-      'Korb-Heißluftfritteusen erreichen maximal etwa 400°F; Ofen-artige Geräte etwa 450°F. Wenn diese Tabelle eine Temperatur zeigt, die dein Gerät nicht erreicht, nutze den {link} — er begrenzt das Ergebnis auf die reale Obergrenze deines Geräts und gleicht die Zeit automatisch aus.',
+      'Korb-Heißluftfritteusen erreichen maximal etwa 400°F (200°C); Ofen-artige Geräte etwa 450°F (230°C). Wenn diese Tabelle eine Temperatur zeigt, die dein Gerät nicht erreicht, nutze den {link} — er begrenzt das Ergebnis auf die reale Obergrenze deines Geräts und gleicht die Zeit automatisch aus.',
     liveConverterLabel: 'Live-Umrechner',
     howToReadHeading: 'So liest du diese Tabelle',
     howToReadBody:
       'Jede Tabelle oben geht von einer Korb-Heißluftfritteuse mit der Einstellung „Allgemein / gemischt" aus, derselben Basis, von der auch der Live-Umrechner ausgeht. Finde deine Ofentemperatur oder -zeit in der linken Spalte und lies nach rechts für das Äquivalent in Fahrenheit, Celsius und britischer Gasstufe. Die Tabelle nach Lebensmittelart passt diese Basis für zwölf Kategorien an, von Pommes bis Aufläufe, weil ein einziger fester Abzug nicht wiedergibt, wie unterschiedlich sich diese Lebensmittel in einer Kammer mit forcierter Luft verhalten. Ein Kreuz neben einer Temperatur bedeutet, dass die Umrechnung über das hinausging, was ein Korbgerät erreichen kann — die Tabelle hält sie an der Obergrenze, statt eine Einstellung zu drucken, die es an deinem Gerät nicht gibt.',
-    whyFlatRuleHeading: 'Warum die feste Regel von −25°F / −20% bei flüssigem Teig und Gebäck versagt',
+    whyFlatRuleHeading: 'Warum die feste Regel von −25°F (−14°C) / −20% bei flüssigem Teig und Gebäck versagt',
     whyFlatRuleBody:
-      'Die meisten druckbaren Tabellen in diesem Bereich wenden eine einzige Regel auf jedes Lebensmittel an: 25°F abziehen, die Zeit um ein Fünftel kürzen. Das ist ein guter Durchschnitt für Gemüse, versagt aber bei allem mit feuchtem Inneren, das erst noch fest werden muss, bevor es fertig ist — Kuchenteig, Muffins, Aufläufe, dichtes Gebäck. Die forcierte Luft einer Korb-Heißluftfritteuse bräunt die Oberfläche von Teig fast sofort, und ein fester Zeitabzug von 20% verwechselt diese frühe Bräunung mit „fertig", lange bevor die Mitte fest geworden ist — die Kruste ist gar, die Mitte roh.',
+      'Die meisten druckbaren Tabellen in diesem Bereich wenden eine einzige Regel auf jedes Lebensmittel an: 25°F (14°C) abziehen, die Zeit um ein Fünftel kürzen. Das ist ein guter Durchschnitt für Gemüse, versagt aber bei allem mit feuchtem Inneren, das erst noch fest werden muss, bevor es fertig ist — Kuchenteig, Muffins, Aufläufe, dichtes Gebäck. Die forcierte Luft einer Korb-Heißluftfritteuse bräunt die Oberfläche von Teig fast sofort, und ein fester Zeitabzug von 20% verwechselt diese frühe Bräunung mit „fertig", lange bevor die Mitte fest geworden ist — die Kruste ist gar, die Mitte roh.',
     workedExampleTemplate:
-      'Nimm ein Gebäckrezept mit 350°F für 30 Minuten. Die feste Regel rechnet es auf {FLAT_F}°F für {FLAT_MIN} Minuten um. Der Gebäck-Multiplikator dieser Tabelle hält es näher an der ursprünglichen Hitze, bei {BAKED_F}°F für {BAKED_MIN} Minuten — ein kleinerer Zeitabzug und ein paar Grad wärmer, weil der Teig diese zusätzlichen Minuten braucht, um fest zu werden, während die Oberfläche schnell bräunt. Dieselbe Logik gilt für jede Kategorie: dünne Lebensmittel mit großer Oberfläche wie Pommes und Bacon verlieren fast 30% ihrer Zeit, während dichte Lebensmittel wie Aufläufe und Gebäck eher 15% verlieren, weil die Hitze erst noch die Mitte erreichen muss, bevor es fertig ist.',
+      'Nimm ein Gebäckrezept mit 350°F (175°C) für 30 Minuten. Die feste Regel rechnet es auf {FLAT_F}°F ({FLAT_C}°C) für {FLAT_MIN} Minuten um. Der Gebäck-Multiplikator dieser Tabelle hält es näher an der ursprünglichen Hitze, bei {BAKED_F}°F ({BAKED_C}°C) für {BAKED_MIN} Minuten — ein kleinerer Zeitabzug und ein paar Grad wärmer, weil der Teig diese zusätzlichen Minuten braucht, um fest zu werden, während die Oberfläche schnell bräunt. Dieselbe Logik gilt für jede Kategorie: dünne Lebensmittel mit großer Oberfläche wie Pommes und Bacon verlieren fast 30% ihrer Zeit, während dichte Lebensmittel wie Aufläufe und Gebäck eher 15% verlieren, weil die Hitze erst noch die Mitte erreichen muss, bevor es fertig ist.',
     faqHeading: 'Häufig gestellte Fragen',
     faqs: [
       {
@@ -695,12 +695,12 @@ const de: Dictionary = {
         a: 'Nein. Jede spezialisierte Tabellen-Website in diesem Bereich sperrt ihre druckbare Version hinter eine E-Mail-Anmeldung oder ein Pop-up. Diese nicht — die Tabellen oben sind die ganze Tabelle, und der Drucken-Button schickt sie direkt an deinen Drucker.',
       },
       {
-        q: 'Warum zeigt die Tabelle sowohl bei 425°F als auch bei 450°F Ofentemperatur 400°F an?',
-        a: 'Eine Korb-Heißluftfritteuse erreicht maximal etwa 400°F. Sobald die rohe Umrechnung darüber liegt, hält die Tabelle das Ergebnis an der Obergrenze, statt eine Einstellung zu drucken, die dein Gerät nicht erreicht. Das Kreuz markiert, welche Zeilen so begrenzt wurden.',
+        q: 'Warum zeigt die Tabelle sowohl bei 425°F (220°C) als auch bei 450°F (230°C) Ofentemperatur 400°F (200°C) an?',
+        a: 'Eine Korb-Heißluftfritteuse erreicht maximal etwa 400°F (200°C). Sobald die rohe Umrechnung darüber liegt, hält die Tabelle das Ergebnis an der Obergrenze, statt eine Einstellung zu drucken, die dein Gerät nicht erreicht. Das Kreuz markiert, welche Zeilen so begrenzt wurden.',
       },
       {
         q: 'Gilt diese Tabelle auch für Ofen-artige Heißluftfritteusen?',
-        a: 'Diese Tabellen sind auf Korbgeräte abgestimmt, die bei etwa 400°F liegen. Ofen-artige Geräte lassen die Luft sanfter zirkulieren und können bis etwa 450°F erreichen, bevor sie begrenzen — für genaue Werte für Ofen-artige Geräte nutze den Live-Umrechner und wechsle den Gerätetyp.',
+        a: 'Diese Tabellen sind auf Korbgeräte abgestimmt, die bei etwa 400°F (200°C) liegen. Ofen-artige Geräte lassen die Luft sanfter zirkulieren und können bis etwa 450°F (230°C) erreichen, bevor sie begrenzen — für genaue Werte für Ofen-artige Geräte nutze den Live-Umrechner und wechsle den Gerätetyp.',
       },
       {
         q: 'Warum ist der Zeitabzug bei Pommes anders als bei einem Auflauf?',
@@ -712,7 +712,7 @@ const de: Dictionary = {
       },
       {
         q: 'Was, wenn meine genaue Ofentemperatur oder -zeit nicht in der Tabelle steht?',
-        a: 'Diese Tabelle deckt gängige Werte in 25°F-Schritten und runden Zeitangaben ab, um auf eine Seite zu passen. Für eine genaue Zahl übernimmt der Live-Umrechner jede Ofentemperatur und -zeit und passt sich bei jedem Tastendruck an.',
+        a: 'Diese Tabelle deckt gängige Werte in 25°F-Schritten (14°C) und runden Zeitangaben ab, um auf eine Seite zu passen. Für eine genaue Zahl übernimmt der Live-Umrechner jede Ofentemperatur und -zeit und passt sich bei jedem Tastendruck an.',
       },
     ],
     relatedHeading: 'Verwandte Tools',

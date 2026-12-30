@@ -23,10 +23,13 @@ const wingsAf = computeAirFryerSettingFromConvection({ ovenTemp: 425, unit: 'F',
 
 const workedExampleBody = dict.workedExampleTemplate
   .replace('{GENERAL_AF_F}', String(generalAf.outF))
+  .replace('{GENERAL_AF_C}', String(generalAf.outC))
   .replace('{GENERAL_AF_MIN}', String(generalAf.outMinutes))
   .replace('{FLAGSHIP_AF_F}', String(flagshipAf.outF))
+  .replace('{FLAGSHIP_AF_C}', String(flagshipAf.outC))
   .replace('{FLAGSHIP_AF_MIN}', String(flagshipAf.outMinutes))
   .replace('{WINGS_AF_F}', String(wingsAf.outF))
+  .replace('{WINGS_AF_C}', String(wingsAf.outC))
   .replace('{WINGS_AF_MIN}', String(wingsAf.outMinutes));
 
 const links = [

@@ -26,7 +26,7 @@ const preheat: PreheatCopy = {
     'La plupart des conseils donnent un seul chiffre pour toutes les recettes. Les deux notices Cosori qui impriment un tableau de préchauffage le lient à la température : {PRE_MIN} minutes en bas du cadran et {PRE_MAX} en haut. Ces mêmes notices disent pourquoi c’est important : sans préchauffage, les aliments ne cuisent pas à cœur. Les temps du convertisseur et des presets de ce site supposent un panier déjà chaud.',
   defaultHeading: 'La durée par défaut selon la température',
   defaultBody:
-    'Les tableaux du Pro LE et du TurboBlaze divergent sur deux plages. À {EX_F}°F ({EX_C}°C), le Pro LE indique {EX_PRO} minutes et le TurboBlaze {EX_TB} ; plus bas, à {EX2_F}°F ({EX2_C}°C), ils indiquent {EX2_PRO} et {EX2_TB}. Là où ils divergent, cette page retient le plus long des deux, pour que le panier ne manque jamais de chaleur. Sous {MIN_F}°F ou au-dessus de {MAX_F}°F, aucun tableau n’a de ligne, et l’outil le dit au lieu de deviner.',
+    'Les tableaux du Pro LE et du TurboBlaze divergent sur deux plages. À {EX_F}°F ({EX_C}°C), le Pro LE indique {EX_PRO} minutes et le TurboBlaze {EX_TB} ; plus bas, à {EX2_F}°F ({EX2_C}°C), ils indiquent {EX2_PRO} et {EX2_TB}. Là où ils divergent, cette page retient le plus long des deux, pour que le panier ne manque jamais de chaleur. Sous {MIN_F}°F ({MIN_C}°C) ou au-dessus de {MAX_F}°F ({MAX_C}°C), aucun tableau n’a de ligne, et l’outil le dit au lieu de deviner.',
   chartsHeading: 'Les deux tableaux Cosori, tels qu’imprimés',
   chartsBody:
     'Les deux accompagnent les instructions du bouton Preheat : en appuyant, la durée se règle sur la température choisie et la friteuse bipe à la fin. Aucune des autres notices lues pour cette page n’en imprime un.',

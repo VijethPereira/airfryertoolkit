@@ -14,6 +14,7 @@ import {
   cToF,
   convertTempUnit,
   fToC,
+  fToCDialFloor,
   ovenMarkFor,
   type ConversionResult,
   type FoodKey,
@@ -96,13 +97,16 @@ export function tempLandingValues(landing: TempLanding, locale: LocaleCode = DEF
     OS_PCT: String(timeCutPercent(tempF, 'general', 'oven')),
     PREHEAT: String(basketPreheatMinutes(basket.outF!)),
     CEILING: String(basket.ceiling),
+    CEILING_C: String(fToCDialFloor(basket.ceiling)),
     OS_CEILING: String(oven.ceiling),
+    OS_CEILING_C: String(fToCDialFloor(oven.ceiling)),
     EX_OVEN_MIN: String(example.ovenMinutes),
     EX_F: String(exBasket.outF),
     EX_C: String(exBasket.outC),
     EX_MIN: String(exBasket.outMinutes),
     EX_CHECK: String(exBasket.checkAtMinutes),
     EX_OS_F: String(exOven.outF),
+    EX_OS_C: String(exOven.outC),
     EX_OS_MIN: String(exOven.outMinutes),
   };
 }
@@ -241,7 +245,9 @@ export function cTempLandingValues(landing: CTempLanding, locale: LocaleCode = D
     PREHEAT: String(basketPreheatMinutes(basketConv.outF!)),
     // Ceilings
     CEILING: String(basketConv.ceiling),
+    CEILING_C: String(fToCDialFloor(basketConv.ceiling)),
     OS_CEILING: String(ovenConv.ceiling),
+    OS_CEILING_C: String(fToCDialFloor(ovenConv.ceiling)),
     // Nearest °F page for cross-link
     NEAREST_F: String(nearestF),
   };

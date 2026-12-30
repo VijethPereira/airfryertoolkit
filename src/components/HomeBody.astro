@@ -2,7 +2,7 @@
 import ConverterWidget from './ConverterWidget.astro';
 import Breadcrumb from './Breadcrumb.astro';
 import { getDictionary } from '../i18n/dictionaries';
-import { DEFAULT_LOCALE, type LocaleCode } from '../i18n/locales';
+import { DEFAULT_LOCALE, RECIPE_UNIT, type LocaleCode } from '../i18n/locales';
 import { localizedPath } from '../i18n/utils';
 import { LIVE_PAGES, TRANSLATED_PAGES } from '../site.config';
 import { computeAirFryerSetting, type FrozenFoodKey } from '../lib/converter';
@@ -36,12 +36,15 @@ const translatedSlugs = new Set(TRANSLATED_PAGES.map((p) => p.slug));
 const hrefFor = (href: string) => (translatedSlugs.has(href) ? localizedPath(locale, href) : href);
 
 // One rail row per landing temperature; value and note from the engine (the note names the ceiling where the output is capped).
+// Locales that cook in °C see both units.
+const both = (f: number | string, c: string) => (RECIPE_UNIT[locale] === 'C' ? `${f}°F / ${c}°C` : `${f}°F`);
 const commonConversions = TEMP_LANDINGS.map((landing) => {
+  const values = tempLandingValues(landing);
   const basket = computeAirFryerSetting({ ovenTemp: landing.tempF, unit: 'F', ovenMinutes: TEMP_LANDING_MINUTES, food: 'general', style: 'basket' });
   return {
     href: tempLandingSlug(landing.tempF),
-    from: `${landing.tempF}°F`,
-    to: `${tempLandingValues(landing).AF_F}°F`,
+    from: both(landing.tempF, values.OVEN_C),
+    to: both(values.AF_F, values.AF_C),
     note: basket.capped
       ? dict.commonConversions.ceiling
       : fillPlaceholders(dict.commonConversions.timeCut, { PCT: String(timeCutPercent(landing.tempF, 'general', 'basket')) }),

@@ -21,8 +21,10 @@ const friesOven = computeOvenSetting({ airFryerTemp: 400, unit: 'F', airFryerMin
 
 const workedExampleBody = dict.workedExampleTemplate
   .replace('{GENERAL_OVEN_F}', String(generalOven.outF))
+  .replace('{GENERAL_OVEN_C}', String(generalOven.outC))
   .replace('{GENERAL_OVEN_MIN}', String(generalOven.outMinutes))
   .replace('{FRIES_OVEN_F}', String(friesOven.outF))
+  .replace('{FRIES_OVEN_C}', String(friesOven.outC))
   .replace('{FRIES_OVEN_MIN}', String(friesOven.outMinutes));
 
 const flagshipLive = LIVE_PAGES.has('/oven-to-air-fryer');

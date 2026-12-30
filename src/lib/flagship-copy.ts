@@ -10,7 +10,7 @@
  *   its answer. FAQ_INPUTS holds them and tests check the question text matches;
  * - homepage guide inputs: the "425°F oven" recipe and the "45-minute oven bake" (FAQ_INPUTS.homeBakeMinutes).
  */
-import { DIAL_STEP, FOODS, FROZEN_FOODS, OVEN_STYLE_ADJUST, STYLE_CEILING_F, computeAirFryerSetting, type FoodKey } from './converter';
+import { DIAL_STEP, FOODS, FROZEN_FOODS, OVEN_STYLE_ADJUST, STYLE_CEILING_F, computeAirFryerSetting, dFToC, fToCDial, fToCDialFloor, type FoodKey } from './converter';
 import { COST_PATH, formatDate, whichSavingRange } from './cost';
 import { pct } from './cost-page';
 import { fillPlaceholders } from './temp-landings';
@@ -49,12 +49,21 @@ export function flagshipValues(locale: LocaleCode): Record<string, string> {
     MIN_CUT: cut(FOODS[SLOWEST_FOOD].f),
     CEIL_BASKET: String(STYLE_CEILING_F.basket),
     CEIL_OVEN: String(STYLE_CEILING_F.oven),
+    CEIL_BASKET_C: String(fToCDialFloor(STYLE_CEILING_F.basket)),
+    CEIL_OVEN_C: String(fToCDialFloor(STYLE_CEILING_F.oven)),
     OS_DT: String(OVEN_STYLE_ADJUST.dT),
+    OS_DT_C: String(dFToC(OVEN_STYLE_ADJUST.dT)),
     DIAL: String(DIAL_STEP),
     FZ_CUT_MIN: cut(Math.max(...frozenF)),
     FZ_CUT_MAX: cut(Math.min(...frozenF)),
     GEN_DT: String(FOODS.general.dT),
+    GEN_DT_C: String(dFToC(FOODS.general.dT)),
     GEN_CUT: cut(FOODS.general.f),
+    // °C twins of the °F figures the copy quotes: the flat rule's 25°F and 20°F, and its 450°F and 425°F recipes.
+    FLAT_DT_C: String(dFToC(25)),
+    FLAT_DT_LOW_C: String(dFToC(20)),
+    HOT_RECIPE_C: String(fToCDial(450)),
+    CRISP_RECIPE_C: String(fToCDial(425)),
     C200_AF: String(c200.outC),
     C200_MIN: String(c200.outMinutes),
     C200_DROP: String(FAQ_INPUTS.celsius.ovenTemp - c200.outC!),
